@@ -76,18 +76,38 @@ function chooseAction() {
 function startActivity(a: Action, automatic = false) {
   if (game.active || !canStart(a)) return;
   const v = selected(a);
+  let duration = v.minutes;
+  if (a.id === "work") {
+    const contract = game.employments.find(x => x.jobId === game.selectedJobId);
+    const job = jobs.find(x => x.id === game.selectedJobId);
+    if (contract && job) {
+      if (contract.period !== currentWeek()) { contract.period = currentWeek(); contract.hours = 0; }
+      duration = Math.min(duration, Math.max(0, job.weeklyHours - contract.hours) * 60);
+    }
+  }
+  if (a.id === "study") {
+    const enrolment = game.enrolments.find(x => x.courseId === game.selectedCourseId);
+    const course = courses.find(x => x.id === game.selectedCourseId);
+    if (enrolment && course) {
+      if (enrolment.period !== currentMonth()) { enrolment.period = currentMonth(); enrolment.monthHours = 0; }
+      duration = Math.min(duration, Math.max(0, course.monthlyHours - enrolment.monthHours) * 60);
+    }
+  }
+  if (duration <= 0) return;
   game.cash -= v.cost;
-  game.active = { actionId: a.id, variantId: v.id, remaining: v.minutes, total: v.minutes };
+  game.active = { actionId: a.id, variantId: v.id, remaining: duration, total: duration };
   game.current = `${a.name} · ${v.label}`;
   addLog(`${automatic ? "Auto-started" : "Started"} ${a.name.toLowerCase()} — ${v.label}.`);
   save();
 }
 function finishActivity() {
   if (!game.active) return;
+  const completedMinutes = game.active.total;
   const a = game.actions.find(x => x.id === game.active!.actionId);
   const v = a?.variants.find(x => x.id === game.active!.variantId);
   if (!a || !v) { game.active = null; return; }
-  for (const [key, amount] of Object.entries(v.effects)) if (key in game.needs) game.needs[key] = clamp(game.needs[key] + amount!);
+  const effectScale = Math.min(1, completedMinutes / v.minutes);
+  for (const [key, amount] of Object.entries(v.effects)) if (key in game.needs) game.needs[key] = clamp(game.needs[key] + amount! * effectScale);
   if (a.id === "study" && "stimulation" in game.needs) game.needs.stimulation = clamp(game.needs.stimulation + 12);
   if (a.id === "work" && "purpose" in game.needs) game.needs.purpose = clamp(game.needs.purpose + 14);
   if (a.id === "sleep" && "comfort" in game.needs) game.needs.comfort = clamp(game.needs.comfort + 10);
@@ -95,12 +115,12 @@ function finishActivity() {
   if (a.id === "study" && "routine" in game.needs) game.needs.routine = clamp(game.needs.routine + 4);
   if (a.id === "work" && "routine" in game.needs) game.needs.routine = clamp(game.needs.routine + 5);
   const gain = v.skill ?? 0;
-  if (a.id === "work") { gainSkill("discipline", gain * .35); gainSkill("accounting", gain * .25); gainSkill("business", gain * .4); const job = jobs.find(x => x.id === game.selectedJobId); const contract = game.employments.find(x => x.jobId === game.selectedJobId); if (job && contract) { if (contract.period !== currentWeek()) { contract.period = currentWeek(); contract.hours = 0; } const needs = activeNeedKeys(game.traits).reduce((sum, key) => sum + (game.needs[key] ?? 70), 0) / Math.max(1, activeNeedKeys(game.traits).length); game.workPerformance = Math.round(Math.max(50, Math.min(115, 65 + needs * .35))); const hours = v.minutes / 60; const paidHours = Math.min(hours, Math.max(0, job.weeklyHours - contract.hours)); const pay = job.wage * paidHours * (game.workPerformance / 100); game.cash += pay; contract.hours = Math.min(job.weeklyHours, contract.hours + hours); game.jobExperience += paidHours; addLog(`${job.employer} paid €${pay.toFixed(2)} for your shift (${game.workPerformance}% performance).`); if (contract.hours >= job.weeklyHours) addLog(`Weekly hours target met at ${job.employer}.`); } }
-  if (a.id === "study") { gainSkill("discipline", gain * .25); gainSkill("accounting", gain * .45); gainSkill("business", gain * .3); }
+  if (a.id === "work") { gainSkill("discipline", gain * .35); gainSkill("accounting", gain * .25); gainSkill("business", gain * .4); const job = jobs.find(x => x.id === game.selectedJobId); const contract = game.employments.find(x => x.jobId === game.selectedJobId); if (job && contract) { if (contract.period !== currentWeek()) { contract.period = currentWeek(); contract.hours = 0; } const needs = activeNeedKeys(game.traits).reduce((sum, key) => sum + (game.needs[key] ?? 70), 0) / Math.max(1, activeNeedKeys(game.traits).length); game.workPerformance = Math.round(Math.max(50, Math.min(115, 65 + needs * .35))); const hours = completedMinutes / 60; const paidHours = Math.min(hours, Math.max(0, job.weeklyHours - contract.hours)); const pay = job.wage * paidHours * (game.workPerformance / 100); game.cash += pay; contract.hours = Math.min(job.weeklyHours, contract.hours + hours); game.jobExperience += paidHours; addLog(`${job.employer} paid €${pay.toFixed(2)} for your shift (${game.workPerformance}% performance).`); if (contract.hours >= job.weeklyHours) addLog(`Weekly hours target met at ${job.employer}.`); } }
+  if (a.id === "study") { const course = courses.find(x => x.id === game.selectedCourseId); if (course) gainSkill(course.skill, gain * (completedMinutes / v.minutes)); gainSkill("discipline", gain * .15 * (completedMinutes / v.minutes)); }
   if (a.id === "workout") gainSkill("fitness", gain);
   if (a.id === "eat" && v.id === "cook") gainSkill("cooking", 1.5);
-  if (a.id === "study") { const course = courses.find(x => x.id === game.selectedCourseId); const enrolment = game.enrolments.find(x => x.courseId === game.selectedCourseId); if (course && enrolment) { if (enrolment.period !== currentMonth()) { enrolment.period = currentMonth(); enrolment.monthHours = 0; } const minutes = v.minutes * learningMultiplier("business-management", game.traits, game.qualifications, game.skillLevels); enrolment.progressMinutes = Math.min(course.totalHours * 60, enrolment.progressMinutes + minutes); enrolment.monthHours += v.minutes / 60; if (enrolment.progressMinutes >= course.totalHours * 60) addLog(`Qualification completed: ${course.title}.`); if (enrolment.monthHours >= course.monthlyHours) addLog(`Monthly study target met: ${course.title}.`); if (course.id === "business-management") { game.courseMinutes = enrolment.progressMinutes; game.aspirationProgress = Math.min(100, game.courseMinutes / (120 * 60) * 100); if (game.courseMinutes >= 120 * 60 && !game.aspirationRewardClaimed) { game.aspirationRewardClaimed = true; game.cash += 250; game.fulfilment = Math.min(100, game.fulfilment + 20); addLog("Aspiration achieved: qualified business graduate. Reward: €250 and fulfilment boost."); } game.diplomaEarned = game.courseMinutes >= 120 * 60; } } }
-  const stats = game.activityStats[a.id] ?? { totalMinutes: 0, sessions: 0 }; stats.totalMinutes += v.minutes; stats.sessions += 1; game.activityStats[a.id] = stats;
+  if (a.id === "study") { const course = courses.find(x => x.id === game.selectedCourseId); const enrolment = game.enrolments.find(x => x.courseId === game.selectedCourseId); if (course && enrolment) { if (enrolment.period !== currentMonth()) { enrolment.period = currentMonth(); enrolment.monthHours = 0; } const minutes = completedMinutes * learningMultiplier(course.skill, game.traits, game.qualifications, game.skillLevels); enrolment.progressMinutes = Math.min(course.totalHours * 60, enrolment.progressMinutes + minutes); enrolment.monthHours += completedMinutes / 60; if (enrolment.progressMinutes >= course.totalHours * 60) addLog(`Qualification completed: ${course.title}.`); if (enrolment.monthHours >= course.monthlyHours) addLog(`Monthly study target met: ${course.title}.`); if (course.id === "business-management") { game.courseMinutes = enrolment.progressMinutes; game.aspirationProgress = Math.min(100, game.courseMinutes / (120 * 60) * 100); if (game.courseMinutes >= 120 * 60 && !game.aspirationRewardClaimed) { game.aspirationRewardClaimed = true; game.cash += 250; game.fulfilment = Math.min(100, game.fulfilment + 20); addLog("Aspiration achieved: qualified business graduate. Reward: €250 and fulfilment boost."); } game.diplomaEarned = game.courseMinutes >= 120 * 60; } } }
+  const stats = game.activityStats[a.id] ?? { totalMinutes: 0, sessions: 0 }; stats.totalMinutes += completedMinutes; stats.sessions += 1; game.activityStats[a.id] = stats;
   addLog(`Completed ${a.name.toLowerCase()} — ${v.label} (${v.minutes} min).`);
   game.active = null;
   game.current = "Free time";
