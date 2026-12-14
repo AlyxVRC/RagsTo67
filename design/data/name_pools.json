@@ -1,0 +1,271 @@
+{
+  "_doc": "Pools for generated company/building names. Pick deterministically from the city seed. {surname}/{street}/{adj} placeholders fill from the lists. Never reuse a name in one city.",
+  "patterns": {
+    "apartment_block": [
+      "{street} Court",
+      "{surname} House",
+      "{adj} Heights"
+    ],
+    "tower": [
+      "{adj} Tower",
+      "The {surname}"
+    ],
+    "terraced_row": [
+      "{street} Terrace",
+      "{surname} Row"
+    ],
+    "hostel": [
+      "{adj} Bunks",
+      "{street} Hostel"
+    ],
+    "retail_parade": [
+      "{street} Parade",
+      "{surname} Arcade"
+    ],
+    "office_building": [
+      "{surname} House",
+      "{street} Plaza",
+      "{adj} Point"
+    ],
+    "industrial_estate": [
+      "{street} Trading Estate",
+      "{surname} Yard"
+    ],
+    "market_hall": [
+      "{street} Market Hall"
+    ],
+    "supermarket": [
+      "{adj}Mart",
+      "{surname}'s Supermarket",
+      "Value{adj}"
+    ],
+    "corner_shop": [
+      "{surname}'s Corner",
+      "{street} Stores"
+    ],
+    "furniture_store": [
+      "{surname} & Sons Furniture",
+      "Flat{adj}",
+      "{adj} Living"
+    ],
+    "electronics_store": [
+      "{adj} Electrics",
+      "Volt{adj}"
+    ],
+    "clothing_store": [
+      "{surname} Outfitters",
+      "{adj} Threads"
+    ],
+    "hardware_store": [
+      "{surname} Hardware"
+    ],
+    "wholesaler": [
+      "{adj}Bulk",
+      "{surname} Trade Supply"
+    ],
+    "car_dealer": [
+      "{surname} Motors"
+    ],
+    "bank": [
+      "{surname} Savings",
+      "{adj} Bank",
+      "{street} Building Society"
+    ],
+    "letting_agent": [
+      "{surname} Lettings",
+      "{adj}Homes"
+    ],
+    "commercial_agent": [
+      "{surname} Commercial"
+    ],
+    "pawn_shop": [
+      "{surname}'s Pawn"
+    ],
+    "cafe": [
+      "{adj} Bean",
+      "Café {surname}",
+      "{street} Coffee"
+    ],
+    "restaurant": [
+      "The {adj} Table",
+      "{surname}'s",
+      "Lantern on {street}"
+    ],
+    "takeaway": [
+      "{adj} Wok",
+      "{surname} Fry"
+    ],
+    "bar": [
+      "The {adj} Owl",
+      "{surname}'s Tap"
+    ],
+    "nightclub": [
+      "Club {adj}"
+    ],
+    "cinema": [
+      "{adj} Pictures"
+    ],
+    "arcade": [
+      "{adj} Arcade"
+    ],
+    "gym": [
+      "{adj} Fitness",
+      "{surname} Gym"
+    ],
+    "park": [
+      "{street} Park",
+      "{surname} Green"
+    ],
+    "museum": [
+      "{surname} Museum"
+    ],
+    "stadium": [
+      "{surname} Stadium"
+    ],
+    "primary_school": [
+      "{street} Primary"
+    ],
+    "secondary_school": [
+      "{surname} Academy"
+    ],
+    "college": [
+      "{street} College"
+    ],
+    "university": [
+      "University of {surname}"
+    ],
+    "vocational_school": [
+      "{surname} Trade School"
+    ],
+    "library": [
+      "{street} Library"
+    ],
+    "clinic": [
+      "{street} Clinic"
+    ],
+    "hospital": [
+      "{surname} General Hospital"
+    ],
+    "pharmacy": [
+      "{surname} Pharmacy"
+    ],
+    "factory": [
+      "{surname} Manufacturing",
+      "{adj} Works"
+    ],
+    "bakery_plant": [
+      "{surname} Bakeries"
+    ],
+    "print_works": [
+      "{adj} Print Works"
+    ],
+    "warehouse": [
+      "{adj} Logistics",
+      "{surname} Distribution"
+    ],
+    "power_plant": [
+      "{street} Power Station"
+    ],
+    "recycling": [
+      "{adj} Recycling"
+    ],
+    "city_hall": [
+      "City Hall"
+    ],
+    "tax_office": [
+      "Revenue Office"
+    ],
+    "job_centre": [
+      "Job Centre"
+    ],
+    "police_station": [
+      "{street} Police Station"
+    ],
+    "courthouse": [
+      "Crown Court"
+    ],
+    "party_office": [
+      "{adj} Party Office",
+      "{surname} Party HQ"
+    ],
+    "union_hall": [
+      "{surname} Union Hall"
+    ],
+    "community_centre": [
+      "{street} Community Centre"
+    ],
+    "bus_station": [
+      "{street} Bus Station"
+    ],
+    "train_station": [
+      "Central Station"
+    ],
+    "garage": [
+      "{surname}'s Garage"
+    ],
+    "back_alley": [
+      "Behind {street}"
+    ],
+    "casino": [
+      "The {adj} Casino"
+    ]
+  },
+  "surname": [
+    "Ashby",
+    "Brook",
+    "Calder",
+    "Dunmore",
+    "Ellison",
+    "Fairley",
+    "Garrick",
+    "Holt",
+    "Iverson",
+    "Jessop",
+    "Kendrick",
+    "Lowther",
+    "Marsh",
+    "Northam",
+    "Okafor",
+    "Pryce",
+    "Quill",
+    "Radley",
+    "Sutton",
+    "Thorne",
+    "Upton",
+    "Vance",
+    "Whitlock",
+    "Yardley"
+  ],
+  "street": [
+    "Mill Lane",
+    "Tannery Row",
+    "Quarry",
+    "Harbour",
+    "Station Road",
+    "Kingsway",
+    "Elm Street",
+    "Canal Side",
+    "Market Street",
+    "Old Docks",
+    "Hillcrest",
+    "Foundry"
+  ],
+  "adj": [
+    "Bright",
+    "Golden",
+    "Silver",
+    "Green",
+    "Northern",
+    "Corner",
+    "Daily",
+    "Urban",
+    "Prime",
+    "Thrift",
+    "Royal",
+    "Blue",
+    "Iron",
+    "Copper",
+    "Night",
+    "Sunny"
+  ]
+}

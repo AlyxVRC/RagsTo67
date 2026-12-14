@@ -3,6 +3,24 @@
 Status: `open` → `doing` → `done` (add a one-line note) or `blocked` (explain in QUESTIONS.md).
 Work top to bottom. Keep `npm run qa` green; update `scripts/qa.mjs` where it greps for literals that moved to JSON.
 
+## T-000 · URGENT: phone layout is unusable — open (do before everything else)
+Owner's phone screenshot: `design/ui/screens/bug-2026-12-14-city-phone.jpg` (Android, ~412px wide). Fix now, before T-001; T-005 does the full redesign later.
+
+1. **Clock bug:** top bar shows `07:4.410900000331765`. `clock()` must floor: `Math.floor(minute) % 60` (and floor hours). Check every place minutes are displayed.
+2. **Scale everything down** (target: whole UI usable at 360×740):
+   - Base font 14px; headings ≤ 18px; the "OPENLATE" logo ≤ 18px or removed on phones.
+   - Top bar = max 2 compact rows (≤ 72px total): row 1 current task + thin progress bar + wallet; row 2 day/time + speed buttons. Bank moves to Money.
+   - Needs panel must not float over content. Show needs as a compact 3-column grid (label + value + 4px bar) inside the page flow, or collapsible ("Needs ▾"), max ~90px tall.
+3. **Modals / sheets must be easy to close:**
+   - Every sheet/modal has a visible ✕ close button (44×44) in its top-right corner, always on screen (sticky header).
+   - Tapping the backdrop or the map outside the sheet closes it; Android back button / browser back closes it (push a history state when opening); Esc closes on desktop.
+   - Optional: swipe/drag the handle down to close.
+   - Sheets open at max 50% screen height with internal scroll; a drag handle at the top; never cover the bottom tab bar.
+   - Only one sheet open at a time.
+4. **City map:** labels overlap. Show labels only for the selected node, home and current location (others: dot only), or shrink to 10px and hide labels that collide. Map must fit the space between top bar and tab bar without being covered.
+5. **Tab bar:** keep 5 tabs but ≤ 56px tall; current tab clearly marked.
+6. Add a QA check at 360×740 with Playwright if available in CI (or a CSS check otherwise): no element wider than the viewport, top bar height ≤ 80px, modal has a close button.
+
 ## T-001 · Load live data from design/data — open
 Replace hard-coded arrays in `src/` with imports from `design/data/*.json`, filtered to `status: "live"`:
 `needs` (needDefinitions), `skills` (skillNames + SkillKey list), `traits` (traitInfo), `activities` (makeActions), `jobs`, `courses`, `locations` + `neighbourhoods`, `furniture` (furnitureCatalog), `homes` (starter apartment rooms).
@@ -34,4 +52,7 @@ Implement `specs/business.md` §1–4 and §7 for the owner alone (no staff yet)
 
 ## T-008 · Business events — open
 `business_events.json` as modal choices that pause time (only while a business exists). Effect strings with `if` conditions may be simplified; ask in QUESTIONS.md if unclear.
+
+## T-009 · Generated full city — open (after T-005)
+Implement `specs/city.md`: seeded generation from `districts.json` + `building_types.json` + `name_pools.json`, landmarks kept, vacancies/homes/premises per building, job centre, category filters, `later` buildings greyed. Must stay usable on a 360px phone (T-000 rules).
 

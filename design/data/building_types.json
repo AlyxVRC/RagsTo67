@@ -1,0 +1,1162 @@
+{
+  "_doc": "Every kind of building the city can contain. roles: visit (has services), employer (jobs from jobs.json listed in jobs; planned ids may not exist yet), lease_residential (vacant homes of homeTiers), lease_commercial (vacant premises of premisesKinds), buy (property sale), supplier (wholesale for businesses), rival (can host an AI competitor business), civic. later: true = placeholder for a future system; generate the building and show it on the map with 'Coming later', no actions.",
+  "items": [
+    {
+      "id": "apartment_block",
+      "label": "Apartment block",
+      "category": "Residential",
+      "roles": [
+        "lease_residential"
+      ],
+      "description": "Flats for rent; each has a few vacant units.",
+      "status": "planned",
+      "units": {
+        "homeTiers": [
+          "shared",
+          "studio",
+          "flat"
+        ],
+        "vacancies": [
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "id": "terraced_row",
+      "label": "Terraced houses",
+      "category": "Residential",
+      "roles": [
+        "lease_residential",
+        "buy"
+      ],
+      "description": "Houses to rent or buy.",
+      "status": "planned",
+      "units": {
+        "homeTiers": [
+          "house"
+        ],
+        "vacancies": [
+          0,
+          2
+        ]
+      }
+    },
+    {
+      "id": "tower",
+      "label": "Residential tower",
+      "category": "Residential",
+      "roles": [
+        "lease_residential",
+        "buy"
+      ],
+      "description": "Upmarket flats and penthouses.",
+      "status": "planned",
+      "units": {
+        "homeTiers": [
+          "flat",
+          "penthouse"
+        ],
+        "vacancies": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "hostel",
+      "label": "Hostel",
+      "category": "Residential",
+      "roles": [
+        "lease_residential",
+        "visit"
+      ],
+      "description": "Beds by the week. Rock bottom.",
+      "status": "planned",
+      "open": [
+        0,
+        24
+      ],
+      "services": [
+        "sleep_paid"
+      ],
+      "units": {
+        "homeTiers": [
+          "shared"
+        ],
+        "vacancies": [
+          2,
+          4
+        ]
+      }
+    },
+    {
+      "id": "retail_parade",
+      "label": "Retail parade",
+      "category": "Commercial property",
+      "roles": [
+        "lease_commercial"
+      ],
+      "description": "A row of shop units.",
+      "status": "planned",
+      "units": {
+        "premisesKinds": [
+          "shop",
+          "kiosk"
+        ],
+        "vacancies": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "office_building",
+      "label": "Office building",
+      "category": "Commercial property",
+      "roles": [
+        "lease_commercial",
+        "employer"
+      ],
+      "description": "Floors of office suites; some tenants hire.",
+      "status": "planned",
+      "jobs": [
+        "office",
+        "bookkeeper",
+        "dev"
+      ],
+      "units": {
+        "premisesKinds": [
+          "office"
+        ],
+        "vacancies": [
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "id": "industrial_estate",
+      "label": "Industrial estate",
+      "category": "Commercial property",
+      "roles": [
+        "lease_commercial",
+        "employer"
+      ],
+      "description": "Workshops and small units.",
+      "status": "planned",
+      "jobs": [
+        "warehouse",
+        "forklift"
+      ],
+      "units": {
+        "premisesKinds": [
+          "workshop"
+        ],
+        "vacancies": [
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "id": "market_hall",
+      "label": "Market hall",
+      "category": "Commercial property",
+      "roles": [
+        "lease_commercial",
+        "visit"
+      ],
+      "description": "Cheap stall pitches and a busy floor.",
+      "status": "planned",
+      "open": [
+        7,
+        18
+      ],
+      "services": [
+        "groceries"
+      ],
+      "units": {
+        "premisesKinds": [
+          "kiosk"
+        ],
+        "vacancies": [
+          2,
+          4
+        ]
+      }
+    },
+    {
+      "id": "supermarket",
+      "label": "Supermarket",
+      "category": "Retail",
+      "roles": [
+        "visit",
+        "employer",
+        "rival"
+      ],
+      "description": "Groceries and household basics.",
+      "status": "planned",
+      "open": [
+        7,
+        22
+      ],
+      "services": [
+        "groceries"
+      ],
+      "jobs": [
+        "retail"
+      ]
+    },
+    {
+      "id": "corner_shop",
+      "label": "Corner shop",
+      "category": "Retail",
+      "roles": [
+        "visit",
+        "employer"
+      ],
+      "description": "Small, close, pricier.",
+      "status": "planned",
+      "open": [
+        7,
+        23
+      ],
+      "services": [
+        "groceries"
+      ],
+      "jobs": [
+        "retail"
+      ]
+    },
+    {
+      "id": "furniture_store",
+      "label": "Furniture store",
+      "category": "Retail",
+      "roles": [
+        "visit",
+        "employer"
+      ],
+      "description": "Furniture by tier.",
+      "status": "planned",
+      "open": [
+        9,
+        20
+      ],
+      "services": [
+        "furniture"
+      ],
+      "jobs": [
+        "retail"
+      ]
+    },
+    {
+      "id": "electronics_store",
+      "label": "Electronics store",
+      "category": "Retail",
+      "roles": [
+        "visit",
+        "employer"
+      ],
+      "description": "TVs, computers, phones.",
+      "status": "planned",
+      "open": [
+        10,
+        20
+      ],
+      "services": [
+        "furniture"
+      ],
+      "jobs": [
+        "retail"
+      ]
+    },
+    {
+      "id": "clothing_store",
+      "label": "Clothing store",
+      "category": "Retail",
+      "roles": [
+        "visit",
+        "employer"
+      ],
+      "description": "Clothes (future: appearance, interview bonus).",
+      "status": "planned",
+      "open": [
+        10,
+        20
+      ],
+      "services": [
+        "clothes"
+      ],
+      "jobs": [
+        "retail"
+      ]
+    },
+    {
+      "id": "hardware_store",
+      "label": "Hardware store",
+      "category": "Retail",
+      "roles": [
+        "visit",
+        "employer",
+        "supplier"
+      ],
+      "description": "Tools and parts; repair supplies.",
+      "status": "planned",
+      "open": [
+        8,
+        18
+      ],
+      "services": [
+        "wholesale"
+      ],
+      "jobs": [
+        "retail"
+      ]
+    },
+    {
+      "id": "wholesaler",
+      "label": "Wholesaler",
+      "category": "Retail",
+      "roles": [
+        "supplier",
+        "employer"
+      ],
+      "description": "Bulk supplies for businesses.",
+      "status": "planned",
+      "open": [
+        6,
+        16
+      ],
+      "services": [
+        "wholesale"
+      ],
+      "jobs": [
+        "warehouse"
+      ]
+    },
+    {
+      "id": "car_dealer",
+      "label": "Car dealer",
+      "category": "Retail",
+      "roles": [
+        "visit",
+        "employer"
+      ],
+      "description": "Vehicles (Phase 5).",
+      "status": "planned",
+      "open": [
+        9,
+        19
+      ],
+      "services": [
+        "vehicles"
+      ],
+      "jobs": [
+        "retail"
+      ],
+      "later": true
+    },
+    {
+      "id": "bank",
+      "label": "Bank branch",
+      "category": "Finance",
+      "roles": [
+        "visit",
+        "employer"
+      ],
+      "description": "Accounts and loans.",
+      "status": "planned",
+      "open": [
+        9,
+        17
+      ],
+      "services": [
+        "bank"
+      ],
+      "jobs": [
+        "bookkeeper"
+      ]
+    },
+    {
+      "id": "letting_agent",
+      "label": "Letting agent",
+      "category": "Finance",
+      "roles": [
+        "visit"
+      ],
+      "description": "Rents out homes in nearby residential buildings.",
+      "status": "planned",
+      "open": [
+        9,
+        18
+      ],
+      "services": [
+        "letting"
+      ]
+    },
+    {
+      "id": "commercial_agent",
+      "label": "Commercial agent",
+      "category": "Finance",
+      "roles": [
+        "visit"
+      ],
+      "description": "Leases shops, kiosks, workshops and offices.",
+      "status": "planned",
+      "open": [
+        9,
+        18
+      ],
+      "services": [
+        "premises"
+      ]
+    },
+    {
+      "id": "pawn_shop",
+      "label": "Pawn shop",
+      "category": "Finance",
+      "roles": [
+        "visit"
+      ],
+      "description": "Quick cash for possessions. Shady edges (see illegal, later).",
+      "status": "planned",
+      "open": [
+        10,
+        19
+      ],
+      "services": [
+        "pawn"
+      ]
+    },
+    {
+      "id": "cafe",
+      "label": "Café",
+      "category": "Food & drink",
+      "roles": [
+        "visit",
+        "employer",
+        "rival"
+      ],
+      "description": "Coffee and snacks.",
+      "status": "planned",
+      "open": [
+        7,
+        19
+      ],
+      "services": [
+        "cafe"
+      ],
+      "jobs": [
+        "barista"
+      ]
+    },
+    {
+      "id": "restaurant",
+      "label": "Restaurant",
+      "category": "Food & drink",
+      "roles": [
+        "visit",
+        "employer",
+        "rival"
+      ],
+      "description": "Sit-down meals.",
+      "status": "planned",
+      "open": [
+        12,
+        23
+      ],
+      "services": [
+        "eat_out"
+      ],
+      "jobs": [
+        "cook"
+      ]
+    },
+    {
+      "id": "takeaway",
+      "label": "Takeaway",
+      "category": "Food & drink",
+      "roles": [
+        "visit",
+        "employer",
+        "rival"
+      ],
+      "description": "Cheap hot food late.",
+      "status": "planned",
+      "open": [
+        11,
+        24
+      ],
+      "services": [
+        "eat_out"
+      ],
+      "jobs": [
+        "cook"
+      ]
+    },
+    {
+      "id": "bar",
+      "label": "Bar",
+      "category": "Nightlife",
+      "roles": [
+        "visit",
+        "employer"
+      ],
+      "description": "Drinks and socialising.",
+      "status": "planned",
+      "open": [
+        16,
+        24
+      ],
+      "services": [
+        "socialise"
+      ],
+      "jobs": [
+        "bar"
+      ]
+    },
+    {
+      "id": "nightclub",
+      "label": "Nightclub",
+      "category": "Nightlife",
+      "roles": [
+        "visit",
+        "employer"
+      ],
+      "description": "Late nights.",
+      "status": "planned",
+      "open": [
+        22,
+        24
+      ],
+      "services": [
+        "socialise"
+      ],
+      "jobs": [
+        "bar"
+      ]
+    },
+    {
+      "id": "cinema",
+      "label": "Cinema",
+      "category": "Leisure",
+      "roles": [
+        "visit",
+        "employer"
+      ],
+      "description": "Films.",
+      "status": "planned",
+      "open": [
+        12,
+        24
+      ],
+      "services": [
+        "movie"
+      ],
+      "jobs": [
+        "retail"
+      ]
+    },
+    {
+      "id": "arcade",
+      "label": "Arcade",
+      "category": "Leisure",
+      "roles": [
+        "visit"
+      ],
+      "description": "Games.",
+      "status": "planned",
+      "open": [
+        12,
+        24
+      ],
+      "services": [
+        "arcade"
+      ]
+    },
+    {
+      "id": "gym",
+      "label": "Gym",
+      "category": "Leisure",
+      "roles": [
+        "visit",
+        "employer"
+      ],
+      "description": "Training and showers.",
+      "status": "planned",
+      "open": [
+        6,
+        22
+      ],
+      "services": [
+        "workout",
+        "shower"
+      ],
+      "jobs": [
+        "gym-instructor"
+      ]
+    },
+    {
+      "id": "park",
+      "label": "Park",
+      "category": "Leisure",
+      "roles": [
+        "visit"
+      ],
+      "description": "Walks, fresh air, free.",
+      "status": "planned",
+      "services": [
+        "walk"
+      ]
+    },
+    {
+      "id": "museum",
+      "label": "Museum",
+      "category": "Leisure",
+      "roles": [
+        "visit",
+        "employer"
+      ],
+      "description": "Culture; stimulation.",
+      "status": "planned",
+      "open": [
+        10,
+        18
+      ],
+      "services": [
+        "museum"
+      ]
+    },
+    {
+      "id": "stadium",
+      "label": "Stadium",
+      "category": "Leisure",
+      "roles": [
+        "visit",
+        "employer"
+      ],
+      "description": "Matches on weekends.",
+      "status": "planned",
+      "open": [
+        12,
+        22
+      ],
+      "services": [
+        "event"
+      ],
+      "later": true
+    },
+    {
+      "id": "primary_school",
+      "label": "Primary school",
+      "category": "Education",
+      "roles": [
+        "employer"
+      ],
+      "description": "Teaching jobs (needs teaching cert).",
+      "status": "planned",
+      "open": [
+        8,
+        16
+      ],
+      "jobs": [
+        "tutor"
+      ]
+    },
+    {
+      "id": "secondary_school",
+      "label": "Secondary school",
+      "category": "Education",
+      "roles": [
+        "employer"
+      ],
+      "description": "Subject teaching jobs.",
+      "status": "planned",
+      "open": [
+        8,
+        16
+      ],
+      "jobs": [
+        "tutor"
+      ]
+    },
+    {
+      "id": "college",
+      "label": "College",
+      "category": "Education",
+      "roles": [
+        "visit",
+        "employer"
+      ],
+      "description": "Certificates and diplomas.",
+      "status": "planned",
+      "open": [
+        8,
+        21
+      ],
+      "services": [
+        "courses",
+        "study"
+      ],
+      "jobs": [
+        "tutor"
+      ]
+    },
+    {
+      "id": "university",
+      "label": "University",
+      "category": "Education",
+      "roles": [
+        "visit",
+        "employer"
+      ],
+      "description": "Degrees; expensive, prestigious.",
+      "status": "planned",
+      "open": [
+        8,
+        22
+      ],
+      "services": [
+        "courses",
+        "study"
+      ],
+      "jobs": [
+        "tutor"
+      ]
+    },
+    {
+      "id": "vocational_school",
+      "label": "Trade school",
+      "category": "Education",
+      "roles": [
+        "visit"
+      ],
+      "description": "Practical licences (food hygiene, forklift, repair).",
+      "status": "planned",
+      "open": [
+        8,
+        20
+      ],
+      "services": [
+        "courses"
+      ]
+    },
+    {
+      "id": "library",
+      "label": "Library",
+      "category": "Education",
+      "roles": [
+        "visit"
+      ],
+      "description": "Free study space; +stimulation.",
+      "status": "planned",
+      "open": [
+        9,
+        20
+      ],
+      "services": [
+        "study"
+      ]
+    },
+    {
+      "id": "clinic",
+      "label": "GP clinic",
+      "category": "Health",
+      "roles": [
+        "visit",
+        "employer"
+      ],
+      "description": "Treat illness.",
+      "status": "planned",
+      "open": [
+        8,
+        20
+      ],
+      "services": [
+        "clinic"
+      ]
+    },
+    {
+      "id": "hospital",
+      "label": "Hospital",
+      "category": "Health",
+      "roles": [
+        "visit",
+        "employer"
+      ],
+      "description": "Serious illness, injuries; many jobs.",
+      "status": "planned",
+      "open": [
+        0,
+        24
+      ],
+      "services": [
+        "clinic"
+      ]
+    },
+    {
+      "id": "pharmacy",
+      "label": "Pharmacy",
+      "category": "Health",
+      "roles": [
+        "visit",
+        "employer"
+      ],
+      "description": "Medicine shortens illness.",
+      "status": "planned",
+      "open": [
+        8,
+        21
+      ],
+      "services": [
+        "medicine"
+      ],
+      "jobs": [
+        "retail"
+      ]
+    },
+    {
+      "id": "factory",
+      "label": "Factory",
+      "category": "Manufacturing",
+      "roles": [
+        "employer",
+        "supplier"
+      ],
+      "description": "Shift work; makes goods that shops resell (Phase 4 production chains).",
+      "status": "planned",
+      "open": [
+        6,
+        22
+      ],
+      "jobs": [
+        "factory_worker",
+        "line_supervisor"
+      ]
+    },
+    {
+      "id": "bakery_plant",
+      "label": "Industrial bakery",
+      "category": "Manufacturing",
+      "roles": [
+        "employer",
+        "supplier"
+      ],
+      "description": "Bread and pastries for cafés and kiosks.",
+      "status": "planned",
+      "open": [
+        4,
+        14
+      ],
+      "jobs": [
+        "factory_worker"
+      ]
+    },
+    {
+      "id": "print_works",
+      "label": "Print works",
+      "category": "Manufacturing",
+      "roles": [
+        "employer",
+        "supplier"
+      ],
+      "description": "Bulk printing; paper supplier.",
+      "status": "planned",
+      "open": [
+        7,
+        19
+      ],
+      "jobs": [
+        "factory_worker"
+      ]
+    },
+    {
+      "id": "warehouse",
+      "label": "Distribution warehouse",
+      "category": "Manufacturing",
+      "roles": [
+        "employer"
+      ],
+      "description": "Picking and packing.",
+      "status": "planned",
+      "open": [
+        6,
+        22
+      ],
+      "jobs": [
+        "warehouse",
+        "forklift"
+      ]
+    },
+    {
+      "id": "power_plant",
+      "label": "Power plant",
+      "category": "Manufacturing",
+      "roles": [
+        "employer"
+      ],
+      "description": "Utilities; future: utility prices.",
+      "status": "planned",
+      "open": [
+        0,
+        24
+      ],
+      "jobs": [
+        "technician"
+      ],
+      "later": true
+    },
+    {
+      "id": "recycling",
+      "label": "Recycling centre",
+      "category": "Manufacturing",
+      "roles": [
+        "employer",
+        "visit"
+      ],
+      "description": "Sell scrap; jobs.",
+      "status": "planned",
+      "open": [
+        7,
+        17
+      ],
+      "jobs": [
+        "factory_worker"
+      ]
+    },
+    {
+      "id": "city_hall",
+      "label": "City hall",
+      "category": "Civic & political",
+      "roles": [
+        "visit",
+        "employer",
+        "civic"
+      ],
+      "description": "Register businesses, permits, council meetings.",
+      "status": "planned",
+      "open": [
+        8,
+        18
+      ],
+      "services": [
+        "registerBusiness",
+        "permits"
+      ],
+      "jobs": [
+        "clerk"
+      ]
+    },
+    {
+      "id": "tax_office",
+      "label": "Tax office",
+      "category": "Civic & political",
+      "roles": [
+        "visit",
+        "civic"
+      ],
+      "description": "Business tax returns (future).",
+      "status": "planned",
+      "open": [
+        9,
+        17
+      ],
+      "services": [
+        "tax"
+      ],
+      "later": true
+    },
+    {
+      "id": "job_centre",
+      "label": "Job centre",
+      "category": "Civic & political",
+      "roles": [
+        "visit",
+        "civic"
+      ],
+      "description": "Lists all vacancies in the city; benefits when unemployed.",
+      "status": "planned",
+      "open": [
+        9,
+        17
+      ],
+      "services": [
+        "jobs_board",
+        "benefits"
+      ]
+    },
+    {
+      "id": "police_station",
+      "label": "Police station",
+      "category": "Civic & political",
+      "roles": [
+        "visit",
+        "employer",
+        "civic"
+      ],
+      "description": "Report crime; jobs. Matters for illegal activities later.",
+      "status": "planned",
+      "open": [
+        0,
+        24
+      ],
+      "later": true
+    },
+    {
+      "id": "courthouse",
+      "label": "Courthouse",
+      "category": "Civic & political",
+      "roles": [
+        "visit",
+        "civic"
+      ],
+      "description": "Fines, disputes, trials (later).",
+      "status": "planned",
+      "open": [
+        9,
+        17
+      ],
+      "later": true
+    },
+    {
+      "id": "party_office",
+      "label": "Party office",
+      "category": "Civic & political",
+      "roles": [
+        "visit"
+      ],
+      "description": "Join a party, volunteer, campaign (political activities, later).",
+      "status": "planned",
+      "open": [
+        10,
+        20
+      ],
+      "services": [
+        "politics"
+      ],
+      "later": true
+    },
+    {
+      "id": "union_hall",
+      "label": "Union hall",
+      "category": "Civic & political",
+      "roles": [
+        "visit"
+      ],
+      "description": "Labour organising; affects wages and strikes (later).",
+      "status": "planned",
+      "open": [
+        10,
+        20
+      ],
+      "later": true
+    },
+    {
+      "id": "community_centre",
+      "label": "Community centre",
+      "category": "Civic & political",
+      "roles": [
+        "visit"
+      ],
+      "description": "Volunteering, social events; +social, +reputation.",
+      "status": "planned",
+      "open": [
+        9,
+        21
+      ],
+      "services": [
+        "volunteer",
+        "socialise"
+      ]
+    },
+    {
+      "id": "bus_station",
+      "label": "Bus station",
+      "category": "Transport",
+      "roles": [
+        "visit",
+        "employer"
+      ],
+      "description": "Bus routes (Phase 5 travel modes).",
+      "status": "planned",
+      "open": [
+        5,
+        24
+      ],
+      "jobs": [
+        "driver"
+      ],
+      "later": true
+    },
+    {
+      "id": "train_station",
+      "label": "Train station",
+      "category": "Transport",
+      "roles": [
+        "visit",
+        "employer"
+      ],
+      "description": "Fast cross-city travel; huge foot traffic for nearby kiosks.",
+      "status": "planned",
+      "open": [
+        5,
+        24
+      ],
+      "jobs": [
+        "retail"
+      ],
+      "later": true
+    },
+    {
+      "id": "garage",
+      "label": "Garage",
+      "category": "Transport",
+      "roles": [
+        "visit",
+        "employer"
+      ],
+      "description": "Vehicle repair and fuel (Phase 5).",
+      "status": "planned",
+      "open": [
+        8,
+        18
+      ],
+      "jobs": [
+        "technician"
+      ],
+      "later": true
+    },
+    {
+      "id": "back_alley",
+      "label": "Back alley",
+      "category": "Underground",
+      "roles": [
+        "visit"
+      ],
+      "description": "Illegal activities hub (later): fencing, gambling, unlicensed trade.",
+      "status": "planned",
+      "open": [
+        22,
+        24
+      ],
+      "later": true
+    },
+    {
+      "id": "casino",
+      "label": "Casino",
+      "category": "Underground",
+      "roles": [
+        "visit",
+        "employer"
+      ],
+      "description": "Legal gambling; edge of the underground economy (later).",
+      "status": "planned",
+      "open": [
+        18,
+        24
+      ],
+      "later": true
+    }
+  ]
+}

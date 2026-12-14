@@ -1,0 +1,373 @@
+{
+  "_doc": "City composition for seeded generation. mix: building type id -> [min,max] count in that district. rentMult multiplies home/premises rents of units there; footTraffic multiplies business arrivals; crime 0-1 is reserved for illegal activities (later). Existing neighbourhood ids are kept.",
+  "items": [
+    {
+      "id": "centre",
+      "name": "City Centre",
+      "character": "Busy streets, shops, offices and government.",
+      "rentMult": 1.45,
+      "footTraffic": 1.4,
+      "crime": 0.3,
+      "mix": {
+        "apartment_block": [
+          1,
+          2
+        ],
+        "tower": [
+          1,
+          1
+        ],
+        "retail_parade": [
+          2,
+          3
+        ],
+        "office_building": [
+          2,
+          3
+        ],
+        "supermarket": [
+          1,
+          1
+        ],
+        "furniture_store": [
+          1,
+          2
+        ],
+        "electronics_store": [
+          1,
+          1
+        ],
+        "clothing_store": [
+          1,
+          2
+        ],
+        "bank": [
+          2,
+          2
+        ],
+        "letting_agent": [
+          1,
+          1
+        ],
+        "commercial_agent": [
+          1,
+          1
+        ],
+        "cafe": [
+          2,
+          3
+        ],
+        "restaurant": [
+          2,
+          3
+        ],
+        "bar": [
+          1,
+          2
+        ],
+        "nightclub": [
+          1,
+          1
+        ],
+        "cinema": [
+          1,
+          1
+        ],
+        "museum": [
+          1,
+          1
+        ],
+        "city_hall": [
+          1,
+          1
+        ],
+        "tax_office": [
+          1,
+          1
+        ],
+        "courthouse": [
+          1,
+          1
+        ],
+        "police_station": [
+          1,
+          1
+        ],
+        "party_office": [
+          2,
+          2
+        ],
+        "train_station": [
+          1,
+          1
+        ],
+        "pharmacy": [
+          1,
+          1
+        ],
+        "casino": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "residential",
+      "name": "Residential",
+      "character": "Everyday homes and local amenities.",
+      "rentMult": 1.0,
+      "footTraffic": 1.0,
+      "crime": 0.2,
+      "mix": {
+        "apartment_block": [
+          3,
+          4
+        ],
+        "terraced_row": [
+          1,
+          2
+        ],
+        "hostel": [
+          0,
+          1
+        ],
+        "retail_parade": [
+          1,
+          1
+        ],
+        "corner_shop": [
+          2,
+          3
+        ],
+        "supermarket": [
+          1,
+          1
+        ],
+        "cafe": [
+          1,
+          2
+        ],
+        "takeaway": [
+          1,
+          2
+        ],
+        "bar": [
+          1,
+          1
+        ],
+        "primary_school": [
+          1,
+          1
+        ],
+        "secondary_school": [
+          1,
+          1
+        ],
+        "library": [
+          1,
+          1
+        ],
+        "clinic": [
+          1,
+          1
+        ],
+        "pharmacy": [
+          1,
+          1
+        ],
+        "park": [
+          1,
+          1
+        ],
+        "community_centre": [
+          1,
+          1
+        ],
+        "letting_agent": [
+          1,
+          1
+        ],
+        "job_centre": [
+          1,
+          1
+        ],
+        "bus_station": [
+          1,
+          1
+        ],
+        "pawn_shop": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "suburbs",
+      "name": "Outer Suburbs",
+      "character": "Quieter streets with more space.",
+      "rentMult": 0.75,
+      "footTraffic": 0.7,
+      "crime": 0.1,
+      "mix": {
+        "terraced_row": [
+          2,
+          3
+        ],
+        "apartment_block": [
+          1,
+          1
+        ],
+        "supermarket": [
+          1,
+          1
+        ],
+        "corner_shop": [
+          1,
+          1
+        ],
+        "cafe": [
+          1,
+          1
+        ],
+        "restaurant": [
+          1,
+          1
+        ],
+        "gym": [
+          1,
+          2
+        ],
+        "park": [
+          1,
+          2
+        ],
+        "college": [
+          1,
+          1
+        ],
+        "university": [
+          1,
+          1
+        ],
+        "primary_school": [
+          1,
+          1
+        ],
+        "hospital": [
+          1,
+          1
+        ],
+        "stadium": [
+          0,
+          1
+        ],
+        "garage": [
+          1,
+          1
+        ],
+        "car_dealer": [
+          1,
+          1
+        ],
+        "furniture_store": [
+          0,
+          1
+        ],
+        "union_hall": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "industrial",
+      "name": "Industrial Quarter",
+      "character": "Warehouses, factories and workshops.",
+      "rentMult": 0.8,
+      "footTraffic": 0.6,
+      "crime": 0.5,
+      "mix": {
+        "industrial_estate": [
+          2,
+          3
+        ],
+        "office_building": [
+          1,
+          1
+        ],
+        "factory": [
+          2,
+          3
+        ],
+        "bakery_plant": [
+          1,
+          1
+        ],
+        "print_works": [
+          1,
+          1
+        ],
+        "warehouse": [
+          1,
+          2
+        ],
+        "wholesaler": [
+          2,
+          2
+        ],
+        "hardware_store": [
+          1,
+          1
+        ],
+        "recycling": [
+          1,
+          1
+        ],
+        "power_plant": [
+          1,
+          1
+        ],
+        "vocational_school": [
+          1,
+          1
+        ],
+        "market_hall": [
+          1,
+          1
+        ],
+        "takeaway": [
+          1,
+          1
+        ],
+        "bar": [
+          1,
+          2
+        ],
+        "nightclub": [
+          0,
+          1
+        ],
+        "arcade": [
+          1,
+          1
+        ],
+        "union_hall": [
+          1,
+          1
+        ],
+        "hostel": [
+          1,
+          1
+        ],
+        "back_alley": [
+          1,
+          2
+        ],
+        "apartment_block": [
+          1,
+          1
+        ]
+      }
+    }
+  ]
+}
