@@ -27,7 +27,5 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
-      - name: Type-check and build
-        run: npm run build
-      - name: Run QA smoke tests
-        run: node scripts/qa.mjs
+      - name: Run full QA suite
+        run: npm run qa
