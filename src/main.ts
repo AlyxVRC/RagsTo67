@@ -47,6 +47,8 @@ function tickNeeds(minutes: number) {
   game.needs.energy = clamp(game.needs.energy - minutes * .018);
   game.needs.hygiene = clamp(game.needs.hygiene - minutes * .009);
   game.needs.mood = clamp(game.needs.mood - minutes * .006);
+  const averageNeeds = Object.values(game.needs).reduce((sum, value) => sum + value, 0) / 4;
+  game.fulfilment = clamp(game.fulfilment + (averageNeeds - game.fulfilment) * Math.min(1, minutes / 600));
   decaySkills(game.skillLevels, minutes);
 }
 function gainSkill(key: SkillKey, amount: number) {
