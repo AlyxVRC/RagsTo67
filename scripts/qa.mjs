@@ -4,6 +4,7 @@ import { join } from "node:path";
 
 const source = await readFile("src/main.ts", "utf8");
 const styles = await readFile("src/style.css", "utf8");
+const refitStyles = await readFile("src/ui-refit.css", "utf8");
 const html = await readFile("dist/index.html", "utf8");
 const assets = await readdir("dist/assets");
 const jsFiles = assets.filter((name) => name.endsWith(".js"));
@@ -115,5 +116,5 @@ assert.match(source, /city-map-world/, "map content is a pannable and zoomable l
 assert.match(source, /refit-home-line/, "header shows home and monthly rent");
 assert.match(source, /id="weekday"/, "header shows weekday");
 assert.match(source, /class="status-activity(?: refit-current)?"/, "Do tab shows current activity status");
-assert.match(styles, /\.refit-home-line/, "compact three-row reference header styles exist");
-assert.match(styles, /#status \.needs\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/, "needs use a three-column grid");
+assert.match(refitStyles, /\.refit-home-line/, "compact three-row reference header styles exist");
+assert.match(refitStyles, /#status \.needs\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/, "needs use a three-column grid");
