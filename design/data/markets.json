@@ -1,0 +1,619 @@
+{
+  "_doc": "Goods and services traded in the city (specs/economy.md). kind: consumer = bought by residents (demand = residents x demandPerResidentPerDay, shaped by demandCurve), input = bought by firms to make/resell consumer goods, export = demand from outside the city (contracts). basePrice EUR per unit = fair price. elasticity: how strongly buyers move to cheaper sellers (0 = not at all, 1.5 = very). inputs: {inputMarket: units needed per unit sold}. importPrice: input bought from outside the city when local supply runs out (always available, so chains never deadlock). priceBand: firms may price within [min,max] x basePrice. publicFunded: price paid by the player only; firms are institutions.",
+  "items": [
+    {
+      "id": "groceries",
+      "label": "Groceries",
+      "kind": "consumer",
+      "status": "planned",
+      "unit": "portion",
+      "basePrice": 3.5,
+      "demandPerResidentPerDay": 0.9,
+      "elasticity": 0.5,
+      "inputs": {
+        "food_supplies": 2.4
+      },
+      "priceBand": [
+        0.7,
+        1.5
+      ],
+      "demandCurve": "retail"
+    },
+    {
+      "id": "coffee",
+      "label": "Coffee & snacks",
+      "kind": "consumer",
+      "status": "planned",
+      "unit": "cup",
+      "basePrice": 3,
+      "demandPerResidentPerDay": 0.35,
+      "elasticity": 1.2,
+      "inputs": {
+        "coffee_beans": 1,
+        "baked_goods": 0.4
+      },
+      "priceBand": [
+        0.7,
+        1.5
+      ],
+      "demandCurve": "morning"
+    },
+    {
+      "id": "meals",
+      "label": "Restaurant meals",
+      "kind": "consumer",
+      "status": "planned",
+      "unit": "meal",
+      "basePrice": 14,
+      "demandPerResidentPerDay": 0.12,
+      "elasticity": 1,
+      "inputs": {
+        "food_supplies": 4.5,
+        "beverages": 0.6
+      },
+      "priceBand": [
+        0.7,
+        1.5
+      ],
+      "demandCurve": "evening"
+    },
+    {
+      "id": "takeaway",
+      "label": "Takeaway & street food",
+      "kind": "consumer",
+      "status": "planned",
+      "unit": "meal",
+      "basePrice": 8,
+      "demandPerResidentPerDay": 0.16,
+      "elasticity": 1.1,
+      "inputs": {
+        "food_supplies": 3
+      },
+      "priceBand": [
+        0.7,
+        1.5
+      ],
+      "demandCurve": "lunch_evening"
+    },
+    {
+      "id": "drinks",
+      "label": "Drinks out",
+      "kind": "consumer",
+      "status": "planned",
+      "unit": "drink",
+      "basePrice": 5,
+      "demandPerResidentPerDay": 0.22,
+      "elasticity": 0.9,
+      "inputs": {
+        "beverages": 1.4
+      },
+      "priceBand": [
+        0.7,
+        1.5
+      ],
+      "demandCurve": "night"
+    },
+    {
+      "id": "furniture",
+      "label": "Furniture",
+      "kind": "consumer",
+      "status": "planned",
+      "unit": "item",
+      "basePrice": 180,
+      "demandPerResidentPerDay": 0.002,
+      "elasticity": 1.3,
+      "inputs": {
+        "furnishings": 1
+      },
+      "priceBand": [
+        0.7,
+        1.5
+      ],
+      "demandCurve": "retail"
+    },
+    {
+      "id": "electronics",
+      "label": "Electronics",
+      "kind": "consumer",
+      "status": "planned",
+      "unit": "item",
+      "basePrice": 250,
+      "demandPerResidentPerDay": 0.0015,
+      "elasticity": 1.4,
+      "inputs": {
+        "electronics_goods": 1
+      },
+      "priceBand": [
+        0.7,
+        1.5
+      ],
+      "demandCurve": "retail"
+    },
+    {
+      "id": "clothing",
+      "label": "Clothing",
+      "kind": "consumer",
+      "status": "planned",
+      "unit": "item",
+      "basePrice": 35,
+      "demandPerResidentPerDay": 0.02,
+      "elasticity": 1.1,
+      "inputs": {
+        "apparel": 1
+      },
+      "priceBand": [
+        0.7,
+        1.5
+      ],
+      "demandCurve": "retail"
+    },
+    {
+      "id": "medicine",
+      "label": "Medicine",
+      "kind": "consumer",
+      "status": "planned",
+      "unit": "pack",
+      "basePrice": 9,
+      "demandPerResidentPerDay": 0.05,
+      "elasticity": 0.3,
+      "inputs": {
+        "medical_supplies": 1.5
+      },
+      "priceBand": [
+        0.7,
+        1.5
+      ],
+      "demandCurve": "retail"
+    },
+    {
+      "id": "fitness",
+      "label": "Gym visits",
+      "kind": "consumer",
+      "status": "planned",
+      "unit": "visit",
+      "basePrice": 6,
+      "demandPerResidentPerDay": 0.06,
+      "elasticity": 0.8,
+      "inputs": {},
+      "priceBand": [
+        0.7,
+        1.5
+      ],
+      "demandCurve": "commute"
+    },
+    {
+      "id": "entertainment",
+      "label": "Cinema & shows",
+      "kind": "consumer",
+      "status": "planned",
+      "unit": "ticket",
+      "basePrice": 11,
+      "demandPerResidentPerDay": 0.05,
+      "elasticity": 0.9,
+      "inputs": {
+        "baked_goods": 0.3
+      },
+      "priceBand": [
+        0.7,
+        1.5
+      ],
+      "demandCurve": "evening"
+    },
+    {
+      "id": "printing",
+      "label": "Printing",
+      "kind": "consumer",
+      "status": "planned",
+      "unit": "job",
+      "basePrice": 14,
+      "demandPerResidentPerDay": 0.008,
+      "elasticity": 1.2,
+      "inputs": {
+        "paper": 12
+      },
+      "priceBand": [
+        0.7,
+        1.5
+      ],
+      "demandCurve": "office"
+    },
+    {
+      "id": "repairs",
+      "label": "Repairs",
+      "kind": "consumer",
+      "status": "planned",
+      "unit": "job",
+      "basePrice": 45,
+      "demandPerResidentPerDay": 0.004,
+      "elasticity": 1,
+      "inputs": {
+        "parts": 2
+      },
+      "priceBand": [
+        0.7,
+        1.5
+      ],
+      "demandCurve": "office"
+    },
+    {
+      "id": "healthcare",
+      "label": "Clinic visits",
+      "kind": "consumer",
+      "status": "planned",
+      "unit": "visit",
+      "basePrice": 0,
+      "demandPerResidentPerDay": 0.02,
+      "elasticity": 0,
+      "inputs": {},
+      "priceBand": [
+        0.7,
+        1.5
+      ],
+      "demandCurve": "office",
+      "publicFunded": true
+    },
+    {
+      "id": "education",
+      "label": "Courses",
+      "kind": "consumer",
+      "status": "planned",
+      "unit": "course-hour",
+      "basePrice": 0,
+      "demandPerResidentPerDay": 0.03,
+      "elasticity": 0,
+      "inputs": {},
+      "priceBand": [
+        0.7,
+        1.5
+      ],
+      "demandCurve": "office",
+      "publicFunded": true
+    },
+    {
+      "id": "business_services",
+      "label": "Office contracts",
+      "kind": "export",
+      "status": "planned",
+      "unit": "billable hour",
+      "basePrice": 55,
+      "exportDemandPerDay": 900,
+      "elasticity": 0.6,
+      "inputs": {
+        "paper": 3
+      },
+      "priceBand": [
+        0.7,
+        1.5
+      ],
+      "description": "Work for clients outside the city. Demand follows economy.cycle."
+    },
+    {
+      "id": "food_supplies",
+      "label": "Food supplies",
+      "kind": "input",
+      "status": "planned",
+      "unit": "kg",
+      "basePrice": 1,
+      "importPrice": 1.25,
+      "priceBand": [
+        0.75,
+        1.6
+      ]
+    },
+    {
+      "id": "coffee_beans",
+      "label": "Coffee beans",
+      "kind": "input",
+      "status": "planned",
+      "unit": "portion",
+      "basePrice": 0.25,
+      "importPrice": 0.3,
+      "priceBand": [
+        0.75,
+        1.6
+      ]
+    },
+    {
+      "id": "baked_goods",
+      "label": "Baked goods",
+      "kind": "input",
+      "status": "planned",
+      "unit": "piece",
+      "basePrice": 0.9,
+      "importPrice": 1.1,
+      "priceBand": [
+        0.75,
+        1.6
+      ]
+    },
+    {
+      "id": "beverages",
+      "label": "Beverages",
+      "kind": "input",
+      "status": "planned",
+      "unit": "bottle",
+      "basePrice": 1.1,
+      "importPrice": 1.35,
+      "priceBand": [
+        0.75,
+        1.6
+      ]
+    },
+    {
+      "id": "furnishings",
+      "label": "Furniture stock",
+      "kind": "input",
+      "status": "planned",
+      "unit": "item",
+      "basePrice": 95,
+      "importPrice": 120,
+      "priceBand": [
+        0.75,
+        1.6
+      ]
+    },
+    {
+      "id": "electronics_goods",
+      "label": "Electronics stock",
+      "kind": "input",
+      "status": "planned",
+      "unit": "item",
+      "basePrice": 150,
+      "importPrice": 180,
+      "priceBand": [
+        0.75,
+        1.6
+      ]
+    },
+    {
+      "id": "apparel",
+      "label": "Clothing stock",
+      "kind": "input",
+      "status": "planned",
+      "unit": "item",
+      "basePrice": 14,
+      "importPrice": 18,
+      "priceBand": [
+        0.75,
+        1.6
+      ]
+    },
+    {
+      "id": "medical_supplies",
+      "label": "Medical supplies",
+      "kind": "input",
+      "status": "planned",
+      "unit": "box",
+      "basePrice": 3.5,
+      "importPrice": 4.2,
+      "priceBand": [
+        0.75,
+        1.6
+      ]
+    },
+    {
+      "id": "paper",
+      "label": "Paper & print stock",
+      "kind": "input",
+      "status": "planned",
+      "unit": "ream",
+      "basePrice": 0.4,
+      "importPrice": 0.5,
+      "priceBand": [
+        0.75,
+        1.6
+      ]
+    },
+    {
+      "id": "parts",
+      "label": "Spare parts",
+      "kind": "input",
+      "status": "planned",
+      "unit": "part",
+      "basePrice": 8,
+      "importPrice": 10,
+      "priceBand": [
+        0.75,
+        1.6
+      ]
+    },
+    {
+      "id": "freight",
+      "label": "Freight",
+      "kind": "input",
+      "status": "planned",
+      "unit": "pallet-km",
+      "basePrice": 0.6,
+      "importPrice": 0.9,
+      "priceBand": [
+        0.75,
+        1.6
+      ],
+      "description": "Moving input goods. Every input unit traded creates freightPerUnit demand (economy.json); warehouses and logistics sell it."
+    }
+  ],
+  "demandCurves": {
+    "retail": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.4,
+      0.7,
+      0.9,
+      1,
+      1.1,
+      1.2,
+      1.1,
+      1,
+      1,
+      1.1,
+      1.3,
+      1.4,
+      1.2,
+      0.8,
+      0.4,
+      0,
+      0
+    ],
+    "morning": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.3,
+      1,
+      1.4,
+      1.1,
+      0.8,
+      0.7,
+      0.8,
+      0.7,
+      0.5,
+      0.4,
+      0.3,
+      0.2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "evening": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.6,
+      0.5,
+      0.2,
+      0.1,
+      0.2,
+      0.5,
+      1.2,
+      1.5,
+      1.4,
+      1,
+      0.4,
+      0
+    ],
+    "lunch_evening": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.3,
+      1,
+      1.3,
+      0.8,
+      0.3,
+      0.2,
+      0.3,
+      0.6,
+      1.1,
+      1.2,
+      1,
+      0.7,
+      0.4,
+      0.2
+    ],
+    "night": [
+      0.8,
+      0.5,
+      0.2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.3,
+      0.6,
+      0.9,
+      1.1,
+      1.3,
+      1.5,
+      1.5,
+      1.2
+    ],
+    "commute": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8,
+      1.2,
+      0.9,
+      0.5,
+      0.4,
+      0.4,
+      0.7,
+      0.5,
+      0.4,
+      0.4,
+      0.6,
+      1.2,
+      1.4,
+      1.1,
+      0.7,
+      0.3,
+      0,
+      0
+    ],
+    "office": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.6,
+      1,
+      1.1,
+      1.1,
+      0.8,
+      1,
+      1.1,
+      1,
+      0.9,
+      0.6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}

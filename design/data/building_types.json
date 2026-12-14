@@ -1,5 +1,5 @@
 {
-  "_doc": "Every kind of building the city can contain. roles: visit (has services), employer (jobs from jobs.json listed in jobs; planned ids may not exist yet), lease_residential (vacant homes of homeTiers), lease_commercial (vacant premises of premisesKinds), buy (property sale), supplier (wholesale for businesses), rival (can host an AI competitor business), civic. later: true = placeholder for a future system; generate the building and show it on the map with 'Coming later', no actions.",
+  "_doc": "Every kind of building the city can contain. roles: visit (has services), employer (jobs from jobs.json listed in jobs; planned ids may not exist yet), lease_residential (vacant homes of homeTiers), lease_commercial (vacant premises of premisesKinds), buy (property sale), supplier (wholesale for businesses), rival (can host an AI competitor business), civic. later: true = placeholder for a future system; generate the building and show it on the map with 'Coming later', no actions. firm: the building's economic actor (specs/economy.md). kind seller (sells to residents/firms), reseller (buys and resells inputs), producer (makes input goods), institution (publicly funded: never closes, keeps staff at target, no prices). staff: jobId -> [min,max] headcount; the building hires and lays off within that range. sells/produces: market id + units per staff-hour (capacity). quality, rentPerDay: seeded [min,max]. priceMult: starting price vs market basePrice. jobs mirrors staff keys.",
   "items": [
     {
       "id": "apartment_block",
@@ -133,6 +133,38 @@
           1,
           3
         ]
+      },
+      "firm": {
+        "kind": "seller",
+        "staff": {
+          "office": [
+            3,
+            8
+          ],
+          "bookkeeper": [
+            1,
+            2
+          ],
+          "dev": [
+            0,
+            4
+          ]
+        },
+        "sells": [
+          {
+            "market": "business_services",
+            "perStaffHour": 1
+          }
+        ],
+        "quality": [
+          40,
+          85
+        ],
+        "rentPerDay": [
+          120,
+          240
+        ],
+        "note": "Tenant firm; other floors are leasable premises."
       }
     },
     {
@@ -157,6 +189,34 @@
           1,
           3
         ]
+      },
+      "firm": {
+        "kind": "seller",
+        "staff": {
+          "warehouse": [
+            2,
+            5
+          ],
+          "forklift": [
+            0,
+            2
+          ]
+        },
+        "sells": [
+          {
+            "market": "freight",
+            "perStaffHour": 120
+          }
+        ],
+        "quality": [
+          40,
+          70
+        ],
+        "rentPerDay": [
+          50,
+          100
+        ],
+        "note": "Tenant firm; the estate's other units are leasable premises."
       }
     },
     {
@@ -206,7 +266,30 @@
       ],
       "jobs": [
         "retail"
-      ]
+      ],
+      "firm": {
+        "kind": "seller",
+        "staff": {
+          "retail": [
+            4,
+            8
+          ]
+        },
+        "sells": [
+          {
+            "market": "groceries",
+            "perStaffHour": 40
+          }
+        ],
+        "quality": [
+          40,
+          70
+        ],
+        "rentPerDay": [
+          90,
+          160
+        ]
+      }
     },
     {
       "id": "corner_shop",
@@ -227,7 +310,31 @@
       ],
       "jobs": [
         "retail"
-      ]
+      ],
+      "firm": {
+        "kind": "seller",
+        "staff": {
+          "retail": [
+            1,
+            2
+          ]
+        },
+        "sells": [
+          {
+            "market": "groceries",
+            "perStaffHour": 25
+          }
+        ],
+        "priceMult": 1.15,
+        "quality": [
+          30,
+          60
+        ],
+        "rentPerDay": [
+          25,
+          45
+        ]
+      }
     },
     {
       "id": "furniture_store",
@@ -248,7 +355,30 @@
       ],
       "jobs": [
         "retail"
-      ]
+      ],
+      "firm": {
+        "kind": "seller",
+        "staff": {
+          "retail": [
+            2,
+            4
+          ]
+        },
+        "sells": [
+          {
+            "market": "furniture",
+            "perStaffHour": 0.6
+          }
+        ],
+        "quality": [
+          30,
+          85
+        ],
+        "rentPerDay": [
+          60,
+          120
+        ]
+      }
     },
     {
       "id": "electronics_store",
@@ -269,7 +399,30 @@
       ],
       "jobs": [
         "retail"
-      ]
+      ],
+      "firm": {
+        "kind": "seller",
+        "staff": {
+          "retail": [
+            2,
+            3
+          ]
+        },
+        "sells": [
+          {
+            "market": "electronics",
+            "perStaffHour": 0.4
+          }
+        ],
+        "quality": [
+          40,
+          80
+        ],
+        "rentPerDay": [
+          60,
+          110
+        ]
+      }
     },
     {
       "id": "clothing_store",
@@ -290,7 +443,30 @@
       ],
       "jobs": [
         "retail"
-      ]
+      ],
+      "firm": {
+        "kind": "seller",
+        "staff": {
+          "retail": [
+            1,
+            3
+          ]
+        },
+        "sells": [
+          {
+            "market": "clothing",
+            "perStaffHour": 4
+          }
+        ],
+        "quality": [
+          30,
+          80
+        ],
+        "rentPerDay": [
+          40,
+          90
+        ]
+      }
     },
     {
       "id": "hardware_store",
@@ -312,7 +488,30 @@
       ],
       "jobs": [
         "retail"
-      ]
+      ],
+      "firm": {
+        "kind": "seller",
+        "staff": {
+          "retail": [
+            1,
+            3
+          ]
+        },
+        "sells": [
+          {
+            "market": "parts",
+            "perStaffHour": 6
+          }
+        ],
+        "quality": [
+          40,
+          70
+        ],
+        "rentPerDay": [
+          40,
+          80
+        ]
+      }
     },
     {
       "id": "wholesaler",
@@ -332,8 +531,57 @@
         "wholesale"
       ],
       "jobs": [
-        "warehouse"
-      ]
+        "warehouse",
+        "forklift",
+        "driver"
+      ],
+      "firm": {
+        "kind": "reseller",
+        "staff": {
+          "warehouse": [
+            3,
+            6
+          ],
+          "forklift": [
+            1,
+            2
+          ],
+          "driver": [
+            0,
+            1
+          ]
+        },
+        "sells": [
+          {
+            "market": "food_supplies",
+            "perStaffHour": 400
+          },
+          {
+            "market": "coffee_beans",
+            "perStaffHour": 600
+          },
+          {
+            "market": "beverages",
+            "perStaffHour": 300
+          },
+          {
+            "market": "paper",
+            "perStaffHour": 800
+          },
+          {
+            "market": "medical_supplies",
+            "perStaffHour": 150
+          }
+        ],
+        "quality": [
+          40,
+          70
+        ],
+        "rentPerDay": [
+          70,
+          130
+        ]
+      }
     },
     {
       "id": "car_dealer",
@@ -375,15 +623,30 @@
         "bank"
       ],
       "jobs": [
-        "bookkeeper"
-      ]
+        "bookkeeper",
+        "clerk"
+      ],
+      "firm": {
+        "kind": "institution",
+        "staff": {
+          "bookkeeper": [
+            2,
+            4
+          ],
+          "clerk": [
+            1,
+            2
+          ]
+        }
+      }
     },
     {
       "id": "letting_agent",
       "label": "Letting agent",
       "category": "Finance",
       "roles": [
-        "visit"
+        "visit",
+        "employer"
       ],
       "description": "Rents out homes in nearby residential buildings.",
       "status": "planned",
@@ -393,6 +656,18 @@
       ],
       "services": [
         "letting"
+      ],
+      "firm": {
+        "kind": "institution",
+        "staff": {
+          "clerk": [
+            1,
+            2
+          ]
+        }
+      },
+      "jobs": [
+        "clerk"
       ]
     },
     {
@@ -400,7 +675,8 @@
       "label": "Commercial agent",
       "category": "Finance",
       "roles": [
-        "visit"
+        "visit",
+        "employer"
       ],
       "description": "Leases shops, kiosks, workshops and offices.",
       "status": "planned",
@@ -410,6 +686,18 @@
       ],
       "services": [
         "premises"
+      ],
+      "firm": {
+        "kind": "institution",
+        "staff": {
+          "clerk": [
+            1,
+            2
+          ]
+        }
+      },
+      "jobs": [
+        "clerk"
       ]
     },
     {
@@ -449,7 +737,30 @@
       ],
       "jobs": [
         "barista"
-      ]
+      ],
+      "firm": {
+        "kind": "seller",
+        "staff": {
+          "barista": [
+            1,
+            3
+          ]
+        },
+        "sells": [
+          {
+            "market": "coffee",
+            "perStaffHour": 20
+          }
+        ],
+        "quality": [
+          30,
+          80
+        ],
+        "rentPerDay": [
+          30,
+          70
+        ]
+      }
     },
     {
       "id": "restaurant",
@@ -470,8 +781,36 @@
         "eat_out"
       ],
       "jobs": [
-        "cook"
-      ]
+        "cook",
+        "waiter"
+      ],
+      "firm": {
+        "kind": "seller",
+        "staff": {
+          "cook": [
+            2,
+            4
+          ],
+          "waiter": [
+            2,
+            4
+          ]
+        },
+        "sells": [
+          {
+            "market": "meals",
+            "perStaffHour": 4
+          }
+        ],
+        "quality": [
+          40,
+          90
+        ],
+        "rentPerDay": [
+          60,
+          130
+        ]
+      }
     },
     {
       "id": "takeaway",
@@ -492,8 +831,36 @@
         "eat_out"
       ],
       "jobs": [
-        "cook"
-      ]
+        "cook",
+        "kitchen"
+      ],
+      "firm": {
+        "kind": "seller",
+        "staff": {
+          "cook": [
+            1,
+            2
+          ],
+          "kitchen": [
+            0,
+            2
+          ]
+        },
+        "sells": [
+          {
+            "market": "takeaway",
+            "perStaffHour": 8
+          }
+        ],
+        "quality": [
+          30,
+          70
+        ],
+        "rentPerDay": [
+          25,
+          55
+        ]
+      }
     },
     {
       "id": "bar",
@@ -514,7 +881,30 @@
       ],
       "jobs": [
         "bar"
-      ]
+      ],
+      "firm": {
+        "kind": "seller",
+        "staff": {
+          "bar": [
+            2,
+            4
+          ]
+        },
+        "sells": [
+          {
+            "market": "drinks",
+            "perStaffHour": 25
+          }
+        ],
+        "quality": [
+          30,
+          80
+        ],
+        "rentPerDay": [
+          40,
+          90
+        ]
+      }
     },
     {
       "id": "nightclub",
@@ -535,7 +925,31 @@
       ],
       "jobs": [
         "bar"
-      ]
+      ],
+      "firm": {
+        "kind": "seller",
+        "staff": {
+          "bar": [
+            3,
+            6
+          ]
+        },
+        "sells": [
+          {
+            "market": "drinks",
+            "perStaffHour": 30
+          }
+        ],
+        "priceMult": 1.3,
+        "quality": [
+          40,
+          80
+        ],
+        "rentPerDay": [
+          80,
+          150
+        ]
+      }
     },
     {
       "id": "cinema",
@@ -556,7 +970,30 @@
       ],
       "jobs": [
         "retail"
-      ]
+      ],
+      "firm": {
+        "kind": "seller",
+        "staff": {
+          "retail": [
+            2,
+            4
+          ]
+        },
+        "sells": [
+          {
+            "market": "entertainment",
+            "perStaffHour": 30
+          }
+        ],
+        "quality": [
+          50,
+          80
+        ],
+        "rentPerDay": [
+          90,
+          150
+        ]
+      }
     },
     {
       "id": "arcade",
@@ -594,8 +1031,36 @@
         "shower"
       ],
       "jobs": [
-        "gym-instructor"
-      ]
+        "gym-instructor",
+        "receptionist"
+      ],
+      "firm": {
+        "kind": "seller",
+        "staff": {
+          "gym-instructor": [
+            1,
+            3
+          ],
+          "receptionist": [
+            0,
+            1
+          ]
+        },
+        "sells": [
+          {
+            "market": "fitness",
+            "perStaffHour": 15
+          }
+        ],
+        "quality": [
+          30,
+          80
+        ],
+        "rentPerDay": [
+          50,
+          100
+        ]
+      }
     },
     {
       "id": "park",
@@ -626,6 +1091,18 @@
       ],
       "services": [
         "museum"
+      ],
+      "firm": {
+        "kind": "institution",
+        "staff": {
+          "receptionist": [
+            1,
+            2
+          ]
+        }
+      },
+      "jobs": [
+        "receptionist"
       ]
     },
     {
@@ -661,8 +1138,22 @@
         16
       ],
       "jobs": [
-        "tutor"
-      ]
+        "teacher",
+        "clerk"
+      ],
+      "firm": {
+        "kind": "institution",
+        "staff": {
+          "teacher": [
+            6,
+            12
+          ],
+          "clerk": [
+            1,
+            1
+          ]
+        }
+      }
     },
     {
       "id": "secondary_school",
@@ -678,8 +1169,22 @@
         16
       ],
       "jobs": [
-        "tutor"
-      ]
+        "teacher",
+        "clerk"
+      ],
+      "firm": {
+        "kind": "institution",
+        "staff": {
+          "teacher": [
+            8,
+            14
+          ],
+          "clerk": [
+            1,
+            2
+          ]
+        }
+      }
     },
     {
       "id": "college",
@@ -700,8 +1205,28 @@
         "study"
       ],
       "jobs": [
-        "tutor"
-      ]
+        "tutor",
+        "clerk"
+      ],
+      "firm": {
+        "kind": "institution",
+        "staff": {
+          "tutor": [
+            4,
+            8
+          ],
+          "clerk": [
+            1,
+            2
+          ]
+        },
+        "sells": [
+          {
+            "market": "education",
+            "perStaffHour": 10
+          }
+        ]
+      }
     },
     {
       "id": "university",
@@ -722,15 +1247,36 @@
         "study"
       ],
       "jobs": [
-        "tutor"
-      ]
+        "tutor",
+        "clerk"
+      ],
+      "firm": {
+        "kind": "institution",
+        "staff": {
+          "tutor": [
+            8,
+            14
+          ],
+          "clerk": [
+            2,
+            3
+          ]
+        },
+        "sells": [
+          {
+            "market": "education",
+            "perStaffHour": 12
+          }
+        ]
+      }
     },
     {
       "id": "vocational_school",
       "label": "Trade school",
       "category": "Education",
       "roles": [
-        "visit"
+        "visit",
+        "employer"
       ],
       "description": "Practical licences (food hygiene, forklift, repair).",
       "status": "planned",
@@ -740,6 +1286,29 @@
       ],
       "services": [
         "courses"
+      ],
+      "firm": {
+        "kind": "institution",
+        "staff": {
+          "tutor": [
+            2,
+            4
+          ],
+          "technician": [
+            0,
+            1
+          ]
+        },
+        "sells": [
+          {
+            "market": "education",
+            "perStaffHour": 8
+          }
+        ]
+      },
+      "jobs": [
+        "tutor",
+        "technician"
       ]
     },
     {
@@ -747,7 +1316,8 @@
       "label": "Library",
       "category": "Education",
       "roles": [
-        "visit"
+        "visit",
+        "employer"
       ],
       "description": "Free study space; +stimulation.",
       "status": "planned",
@@ -757,6 +1327,18 @@
       ],
       "services": [
         "study"
+      ],
+      "firm": {
+        "kind": "institution",
+        "staff": {
+          "clerk": [
+            1,
+            2
+          ]
+        }
+      },
+      "jobs": [
+        "clerk"
       ]
     },
     {
@@ -775,6 +1357,29 @@
       ],
       "services": [
         "clinic"
+      ],
+      "firm": {
+        "kind": "institution",
+        "staff": {
+          "nurse": [
+            2,
+            3
+          ],
+          "receptionist": [
+            1,
+            1
+          ]
+        },
+        "sells": [
+          {
+            "market": "healthcare",
+            "perStaffHour": 3
+          }
+        ]
+      },
+      "jobs": [
+        "nurse",
+        "receptionist"
       ]
     },
     {
@@ -793,6 +1398,34 @@
       ],
       "services": [
         "clinic"
+      ],
+      "firm": {
+        "kind": "institution",
+        "staff": {
+          "nurse": [
+            8,
+            14
+          ],
+          "receptionist": [
+            2,
+            3
+          ],
+          "clerk": [
+            1,
+            2
+          ]
+        },
+        "sells": [
+          {
+            "market": "healthcare",
+            "perStaffHour": 2
+          }
+        ]
+      },
+      "jobs": [
+        "nurse",
+        "receptionist",
+        "clerk"
       ]
     },
     {
@@ -814,7 +1447,30 @@
       ],
       "jobs": [
         "retail"
-      ]
+      ],
+      "firm": {
+        "kind": "seller",
+        "staff": {
+          "retail": [
+            1,
+            2
+          ]
+        },
+        "sells": [
+          {
+            "market": "medicine",
+            "perStaffHour": 12
+          }
+        ],
+        "quality": [
+          50,
+          80
+        ],
+        "rentPerDay": [
+          35,
+          70
+        ]
+      }
     },
     {
       "id": "factory",
@@ -832,8 +1488,58 @@
       ],
       "jobs": [
         "factory_worker",
-        "line_supervisor"
-      ]
+        "line_supervisor",
+        "technician",
+        "driver"
+      ],
+      "firm": {
+        "kind": "producer",
+        "staff": {
+          "factory_worker": [
+            8,
+            16
+          ],
+          "line_supervisor": [
+            1,
+            2
+          ],
+          "technician": [
+            1,
+            2
+          ],
+          "driver": [
+            1,
+            2
+          ]
+        },
+        "producesOneOf": [
+          {
+            "market": "furnishings",
+            "perStaffHour": 0.5
+          },
+          {
+            "market": "electronics_goods",
+            "perStaffHour": 0.3
+          },
+          {
+            "market": "apparel",
+            "perStaffHour": 5
+          },
+          {
+            "market": "parts",
+            "perStaffHour": 6
+          }
+        ],
+        "inputsPerUnitEUR": 0.45,
+        "quality": [
+          40,
+          80
+        ],
+        "rentPerDay": [
+          150,
+          260
+        ]
+      }
     },
     {
       "id": "bakery_plant",
@@ -850,8 +1556,41 @@
         14
       ],
       "jobs": [
-        "factory_worker"
-      ]
+        "factory_worker",
+        "driver"
+      ],
+      "firm": {
+        "kind": "producer",
+        "staff": {
+          "factory_worker": [
+            4,
+            8
+          ],
+          "driver": [
+            1,
+            1
+          ]
+        },
+        "produces": [
+          {
+            "market": "baked_goods",
+            "perStaffHour": 60
+          },
+          {
+            "market": "food_supplies",
+            "perStaffHour": 80
+          }
+        ],
+        "inputsPerUnitEUR": 0.35,
+        "quality": [
+          40,
+          80
+        ],
+        "rentPerDay": [
+          90,
+          160
+        ]
+      }
     },
     {
       "id": "print_works",
@@ -868,8 +1607,37 @@
         19
       ],
       "jobs": [
-        "factory_worker"
-      ]
+        "factory_worker",
+        "technician"
+      ],
+      "firm": {
+        "kind": "producer",
+        "staff": {
+          "factory_worker": [
+            3,
+            6
+          ],
+          "technician": [
+            0,
+            1
+          ]
+        },
+        "produces": [
+          {
+            "market": "paper",
+            "perStaffHour": 200
+          }
+        ],
+        "inputsPerUnitEUR": 0.15,
+        "quality": [
+          40,
+          80
+        ],
+        "rentPerDay": [
+          60,
+          110
+        ]
+      }
     },
     {
       "id": "warehouse",
@@ -886,8 +1654,40 @@
       ],
       "jobs": [
         "warehouse",
-        "forklift"
-      ]
+        "forklift",
+        "driver"
+      ],
+      "firm": {
+        "kind": "seller",
+        "staff": {
+          "warehouse": [
+            4,
+            8
+          ],
+          "forklift": [
+            1,
+            3
+          ],
+          "driver": [
+            1,
+            2
+          ]
+        },
+        "sells": [
+          {
+            "market": "freight",
+            "perStaffHour": 120
+          }
+        ],
+        "quality": [
+          40,
+          70
+        ],
+        "rentPerDay": [
+          80,
+          140
+        ]
+      }
     },
     {
       "id": "power_plant",
@@ -922,8 +1722,37 @@
         17
       ],
       "jobs": [
-        "factory_worker"
-      ]
+        "factory_worker",
+        "driver"
+      ],
+      "firm": {
+        "kind": "producer",
+        "staff": {
+          "factory_worker": [
+            2,
+            4
+          ],
+          "driver": [
+            1,
+            1
+          ]
+        },
+        "produces": [
+          {
+            "market": "parts",
+            "perStaffHour": 3
+          }
+        ],
+        "inputsPerUnitEUR": 0.1,
+        "quality": [
+          20,
+          50
+        ],
+        "rentPerDay": [
+          40,
+          80
+        ]
+      }
     },
     {
       "id": "city_hall",
@@ -945,8 +1774,27 @@
         "permits"
       ],
       "jobs": [
-        "clerk"
-      ]
+        "clerk",
+        "office",
+        "bookkeeper"
+      ],
+      "firm": {
+        "kind": "institution",
+        "staff": {
+          "clerk": [
+            4,
+            8
+          ],
+          "office": [
+            2,
+            4
+          ],
+          "bookkeeper": [
+            1,
+            2
+          ]
+        }
+      }
     },
     {
       "id": "tax_office",
@@ -973,7 +1821,8 @@
       "category": "Civic & political",
       "roles": [
         "visit",
-        "civic"
+        "civic",
+        "employer"
       ],
       "description": "Lists all vacancies in the city; benefits when unemployed.",
       "status": "planned",
@@ -984,6 +1833,18 @@
       "services": [
         "jobs_board",
         "benefits"
+      ],
+      "firm": {
+        "kind": "institution",
+        "staff": {
+          "clerk": [
+            2,
+            3
+          ]
+        }
+      },
+      "jobs": [
+        "clerk"
       ]
     },
     {

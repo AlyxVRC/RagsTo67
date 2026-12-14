@@ -1,5 +1,14 @@
 # Design changelog
 
+## 2026-12-14 — Living economy (buildings hire and drive markets)
+- **T-000 fixed directly in `src/` by the designer** (owner asked): floored clock, stacked phone layout, closable city sheet (✕ / map tap / Esc / Android back), quiet map labels, Play/speed always visible.
+- Added `specs/economy.md`, `markets.json` (15 consumer/export + 11 input markets, demand curves), `economy.json` (tuning + balance targets).
+- `building_types.json`: `firm` block on 36 types (staff ranges, sells/produces with capacity, quality, rent); `jobs` now mirrors `firm.staff`.
+- `jobs.json`: every job has `family`; 9 planned templates (factory_worker, line_supervisor, technician, clerk, driver, nurse, receptionist, teacher, waiter) without `employer` — any building whose firm lists them hires them. **`employer` is now legacy** (kept for live code until T-010).
+- `locations.json`: `buildingType` on landmarks. `businesses.json`: `products[].market`. `qualifications.json`: `nursing-diploma` (planned).
+- Validator checks markets, firms, buildingType, product markets.
+- Ticket T-010.
+
 ## 2026-12-14 — Urgent phone fix + full city
 - **T-000 (urgent):** the live phone build is unusable (owner screenshot `design/ui/screens/bug-2026-12-14-city-phone.jpg`): clock float bug, oversized UI, sheets hard to close, map labels overlap.
 - Added `specs/city.md`, `building_types.json` (~60 building types incl. manufacturing, education, health, civic & political; illegal/political/transport as `later` placeholders), `districts.json` (district mixes, rent/traffic/crime), `name_pools.json`.

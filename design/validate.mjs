@@ -44,7 +44,9 @@ for (const c of courses.values()) {
   req(c.requires, `courses.${c.id}.requires`, c);
 }
 for (const j of ids("jobs").values()) {
-  ref(locs, j.employer, `jobs.${j.id}.employer`, j); req(j.requires, `jobs.${j.id}.requires`, j);
+  if (j.employer) ref(locs, j.employer, `jobs.${j.id}.employer`, j);
+  if (!['unskilled', 'skilled', 'professional'].includes(j.family)) errors.push(`jobs.${j.id}: bad family ${j.family}`);
+  req(j.requires, `jobs.${j.id}.requires`, j);
   for (const k of Object.keys(j.skillXp)) ref(skills, k, `jobs.${j.id}.skillXp`, j);
 }
 for (const l of locs.values()) if (!hoods.has(l.neighbourhood)) errors.push(`locations.${l.id}: unknown neighbourhood ${l.neighbourhood}`);
@@ -73,6 +75,30 @@ for (const p of ids("premises").values()) {
 }
 const kinds = new Set([...ids("premises").values()].map(p => p.kind));
 for (const b of ids("businesses").values()) for (const k of b.premisesKinds) if (!kinds.has(k)) errors.push(`businesses.${b.id}: no premises of kind ${k}`);
+// Economy (specs/economy.md)
+const markets = ids("markets"), btypes = ids("building_types"), jobIds = ids("jobs");
+for (const m of markets.values()) {
+  if (!["consumer", "input", "export"].includes(m.kind)) errors.push(`markets.${m.id}: bad kind ${m.kind}`);
+  for (const k of Object.keys(m.inputs ?? {})) { const t = markets.get(k); if (!t) errors.push(`markets.${m.id}.inputs: unknown market ${k}`); else if (t.kind !== "input") errors.push(`markets.${m.id}.inputs: ${k} is not an input market`); }
+  if (m.demandCurve && !db.markets.demandCurves?.[m.demandCurve]) errors.push(`markets.${m.id}: unknown demandCurve ${m.demandCurve}`);
+}
+for (const [k, c] of Object.entries(db.markets?.demandCurves ?? {})) if (c.length !== 24) errors.push(`markets.demandCurves.${k}: needs 24 values`);
+for (const b of btypes.values()) {
+  const f = b.firm; if (!f) continue;
+  if (!["seller", "reseller", "producer", "institution"].includes(f.kind)) errors.push(`building_types.${b.id}.firm: bad kind ${f.kind}`);
+  for (const [j, r] of Object.entries(f.staff)) { if (!jobIds.has(j)) errors.push(`building_types.${b.id}.firm.staff: unknown job ${j}`); if (r.length !== 2 || r[0] > r[1]) errors.push(`building_types.${b.id}.firm.staff.${j}: bad range`); }
+  for (const s of [...(f.sells ?? []), ...(f.produces ?? []), ...(f.producesOneOf ?? [])]) if (!markets.has(s.market)) errors.push(`building_types.${b.id}.firm: unknown market ${s.market}`);
+  if (f.kind !== "institution" && !(f.sells?.length || f.produces?.length || f.producesOneOf?.length)) errors.push(`building_types.${b.id}.firm: ${f.kind} sells nothing`);
+}
+for (const l of locs.values()) if (l.buildingType && !btypes.has(l.buildingType)) errors.push(`locations.${l.id}: unknown buildingType ${l.buildingType}`);
+for (const b of ids("businesses").values()) for (const p of b.products) if (!markets.has(p.market)) errors.push(`businesses.${b.id}.${p.id}: unknown market ${p.market}`);
+const districtIds = new Set([...ids("districts").keys()]);
+for (const e of ids("economy").values()) for (const k of Object.keys(e.population)) if (!districtIds.has(k)) errors.push(`economy.${e.id}.population: unknown district ${k}`);
+// every consumer/input market needs at least one seller, or an import price
+for (const m of markets.values()) {
+  const sold = [...btypes.values()].some(b => [...(b.firm?.sells ?? []), ...(b.firm?.produces ?? []), ...(b.firm?.producesOneOf ?? [])].some(s => s.market === m.id)) || [...ids("businesses").values()].some(b => b.products.some(p => p.market === m.id));
+  if (!sold && !m.importPrice) warnings.push(`markets.${m.id}: nobody sells it`);
+}
 for (const w of warnings) console.warn("warn:", w);
 for (const e of errors) console.error("ERROR:", e);
 console.log(`design data: ${files.length} files, ${errors.length} errors, ${warnings.length} warnings`);

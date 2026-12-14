@@ -56,3 +56,6 @@ Implement `specs/business.md` §1–4 and §7 for the owner alone (no staff yet)
 ## T-009 · Generated full city — open (after T-005)
 Implement `specs/city.md`: seeded generation from `districts.json` + `building_types.json` + `name_pools.json`, landmarks kept, vacancies/homes/premises per building, job centre, category filters, `later` buildings greyed. Must stay usable on a 360px phone (T-000 rules).
 
+## T-010 · Living economy: buildings hire and drive markets — open (after T-009; landmarks-only version may start after T-001)
+Implement `specs/economy.md`: a firm per relevant building (`building_types.firm`, landmarks via `locations.buildingType`), daily tick (demand split by price/quality/reputation/district, inputs from suppliers with import fallback, wages, rent), vacancies opened/filled/raised by firms (job centre + building sheet "Jobs here"), layoffs with player notice + severance, weekly price moves, firm closing/opening into vacant units, monthly rents, economy cycle, market news. Player hours count as staff capacity; player purchases count as firm sales; the player's business shares demand with rivals via the same `attract` formula (replaces static `rivalShare`). QA: headless 90-day sim on a fixed seed stays inside `economy.balanceTargets`, no NaN. Phone rules from T-000 apply.
+

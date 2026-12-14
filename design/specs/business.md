@@ -126,7 +126,7 @@ Use the expected value. Add ±15% noise only if it's cheap.
 ## 8. Rivals (Phase 4 stub)
 
 Locations with `companyType: "rival:<businessType>"` are AI competitors.
-- For now they are static numbers (`price`, `quality`, `reputation`) used in `rivalShare`. Show them in the City list and in the Biz tab as "Competitors near you".
+- For now they are static numbers (`price`, `quality`, `reputation`) used in `rivalShare`. With T-010 (`specs/economy.md`) rivals become live firms and `rivalShare` is replaced by the shared `attract` market-share formula; supply prices come from input markets. Show them in the City list and in the Biz tab as "Competitors near you".
 - Phase 4 will run them through this same simulation (`AI-operated competing businesses using the same market rules`). That's why the hourly model above must not depend on the player being the owner: write it as `simulateBusinessHour(biz, ctx)`.
 
 ## 9. UI (Biz tab, see `specs/ui.md`)

@@ -9,7 +9,7 @@ The city should contain every kind of place a life needs: homes and shops to ren
 4. Give each building:
    - `open` hours from its type.
    - Its `services`.
-   - Job vacancies: 1–3 openings from the type's `jobs` that exist in `jobs.json` and are `live`. Skip ids that don't exist yet.
+   - A **firm** from the type's `firm` block (staff, vacancies, prices): see `specs/economy.md`. Buildings are the employers; vacancies come from their staffing, not a fixed roll.
    - For `lease_residential`: vacant homes, picked from `homes.json` items whose `tier` is in `units.homeTiers`. Rent = home rent × district `rentMult` × (0.9–1.1 seeded). The count comes from `units.vacancies`.
    - For `lease_commercial`: vacant premises from `premises.json` whose `kind` is in `units.premisesKinds`. Rent and foot traffic are multiplied by the district values.
 5. Landmarks from `locations.json` are added on top. A landmark with a `companyType` counts as one of that type, so `market` is a supermarket-like grocer.

@@ -1,5 +1,5 @@
 {
-  "_doc": "City destinations. x,y are 0-100 map coords (src regenerates positions per seed; these are defaults). companyType groups competitors in the same niche: the City buildings menu filters by it. open: [openHour, closeHour] (24 = midnight).",
+  "_doc": "City destinations. x,y are 0-100 map coords (src regenerates positions per seed; these are defaults). companyType groups competitors in the same niche: the City buildings menu filters by it. open: [openHour, closeHour] (24 = midnight). buildingType: the building_types id this landmark counts as, so it gets that type's firm (staff, sells, prices). rival:<business> landmarks are AI-run businesses from businesses.json.",
   "neighbourhoods": [
     {
       "id": "centre",
@@ -13,7 +13,7 @@
       "name": "Residential",
       "character": "Everyday homes and local amenities.",
       "zone": 1,
-      "rentMult": 1.0
+      "rentMult": 1
     },
     {
       "id": "suburbs",
@@ -61,7 +61,8 @@
           "quality": 1
         }
       },
-      "status": "live"
+      "status": "live",
+      "buildingType": "supermarket"
     },
     {
       "id": "discount_grocer",
@@ -83,7 +84,8 @@
           "illnessRisk": 0.04
         }
       },
-      "status": "planned"
+      "status": "planned",
+      "buildingType": "supermarket"
     },
     {
       "id": "fresh_market",
@@ -105,7 +107,8 @@
           "moodBonus": 2
         }
       },
-      "status": "planned"
+      "status": "planned",
+      "buildingType": "corner_shop"
     },
     {
       "id": "civic",
@@ -126,7 +129,8 @@
           "fee": 150,
           "minutes": 60
         }
-      }
+      },
+      "buildingType": "city_hall"
     },
     {
       "id": "cinema",
@@ -141,7 +145,8 @@
         12,
         24
       ],
-      "status": "live"
+      "status": "live",
+      "buildingType": "cinema"
     },
     {
       "id": "deli",
@@ -156,7 +161,8 @@
         7,
         21
       ],
-      "status": "live"
+      "status": "live",
+      "buildingType": "takeaway"
     },
     {
       "id": "park",
@@ -167,7 +173,8 @@
       "description": "Open space for walks and fresh air.",
       "x": 18,
       "y": 19,
-      "status": "live"
+      "status": "live",
+      "buildingType": "park"
     },
     {
       "id": "logistics",
@@ -182,7 +189,8 @@
         6,
         22
       ],
-      "status": "live"
+      "status": "live",
+      "buildingType": "warehouse"
     },
     {
       "id": "college",
@@ -197,7 +205,8 @@
         8,
         21
       ],
-      "status": "live"
+      "status": "live",
+      "buildingType": "college"
     },
     {
       "id": "culinary_school",
@@ -212,7 +221,8 @@
         9,
         20
       ],
-      "status": "planned"
+      "status": "planned",
+      "buildingType": "vocational_school"
     },
     {
       "id": "furniture",
@@ -229,9 +239,10 @@
       ],
       "services": {
         "catalog": "standard",
-        "priceMult": 1.0
+        "priceMult": 1
       },
-      "status": "live"
+      "status": "live",
+      "buildingType": "furniture_store"
     },
     {
       "id": "budget_furniture",
@@ -250,7 +261,8 @@
         "catalog": "budget",
         "priceMult": 0.75
       },
-      "status": "planned"
+      "status": "planned",
+      "buildingType": "furniture_store"
     },
     {
       "id": "design_furniture",
@@ -269,7 +281,8 @@
         "catalog": "premium",
         "priceMult": 1.6
       },
-      "status": "planned"
+      "status": "planned",
+      "buildingType": "furniture_store"
     },
     {
       "id": "office",
@@ -295,7 +308,8 @@
         7,
         19
       ],
-      "status": "live"
+      "status": "live",
+      "buildingType": "cafe"
     },
     {
       "id": "restaurant",
@@ -310,7 +324,8 @@
         12,
         23
       ],
-      "status": "live"
+      "status": "live",
+      "buildingType": "restaurant"
     },
     {
       "id": "gym",
@@ -325,7 +340,8 @@
         6,
         22
       ],
-      "status": "live"
+      "status": "live",
+      "buildingType": "gym"
     },
     {
       "id": "nightlife",
@@ -340,7 +356,8 @@
         20,
         24
       ],
-      "status": "live"
+      "status": "live",
+      "buildingType": "bar"
     },
     {
       "id": "arcade",
@@ -355,7 +372,8 @@
         12,
         24
       ],
-      "status": "live"
+      "status": "live",
+      "buildingType": "arcade"
     },
     {
       "id": "bank_high",
@@ -373,7 +391,8 @@
       "services": {
         "bank": "harbour"
       },
-      "status": "planned"
+      "status": "planned",
+      "buildingType": "bank"
     },
     {
       "id": "bank_easy",
@@ -391,7 +410,8 @@
       "services": {
         "bank": "quickloan"
       },
-      "status": "planned"
+      "status": "planned",
+      "buildingType": "bank"
     },
     {
       "id": "letting_budget",
@@ -409,7 +429,8 @@
       "services": {
         "homes": "budget"
       },
-      "status": "planned"
+      "status": "planned",
+      "buildingType": "letting_agent"
     },
     {
       "id": "letting_prime",
@@ -427,7 +448,8 @@
       "services": {
         "homes": "prime"
       },
-      "status": "planned"
+      "status": "planned",
+      "buildingType": "letting_agent"
     },
     {
       "id": "clinic",
@@ -447,7 +469,8 @@
           "fee": 45
         }
       },
-      "status": "planned"
+      "status": "planned",
+      "buildingType": "clinic"
     },
     {
       "id": "office_park",
@@ -462,7 +485,8 @@
         8,
         19
       ],
-      "status": "planned"
+      "status": "planned",
+      "buildingType": "office_building"
     },
     {
       "id": "commercial_agent",
@@ -480,7 +504,8 @@
       "services": {
         "premises": "all"
       },
-      "status": "planned"
+      "status": "planned",
+      "buildingType": "commercial_agent"
     },
     {
       "id": "wholesale_cheap",
@@ -502,7 +527,8 @@
           "minOrder": 50
         }
       },
-      "status": "planned"
+      "status": "planned",
+      "buildingType": "wholesaler"
     },
     {
       "id": "wholesale_fast",
@@ -519,12 +545,13 @@
       ],
       "services": {
         "wholesale": {
-          "priceMult": 1.0,
+          "priceMult": 1,
           "deliveryDays": 1,
           "minOrder": 10
         }
       },
-      "status": "planned"
+      "status": "planned",
+      "buildingType": "wholesaler"
     },
     {
       "id": "rival_coffee",
@@ -542,7 +569,7 @@
       "services": {
         "rival": {
           "business": "coffee_kiosk",
-          "price": 3.0,
+          "price": 3,
           "quality": 55,
           "reputation": 60
         }

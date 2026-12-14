@@ -79,6 +79,15 @@
       "sets": {
         "repair": 30
       }
+    },
+    {
+      "id": "nursing-diploma",
+      "label": "Nursing diploma",
+      "status": "planned",
+      "sets": {
+        "customer_service": 25
+      },
+      "description": "Needed for nurse jobs. Course comes with the health update."
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "_doc": "Business types the player (and later AI competitors) can run. demandCurve: 24 hourly weights (0 = closed/no demand), weekendMult applies Sat/Sun. baseCustomersPerHour = customers at weight 1.0, footTraffic 1.0, awareness 100, reputation 50, fair price. products: what is sold; unitCost = supplies per unit, fairPrice = price customers consider normal, prepMinutes = owner/staff minutes to make one unit (0 = resold as bought). requiredEquipment: furniture ids that must be placed in the premises to open. licence: qualification needed by the owner OR any staff member.",
+  "_doc": "Business types the player (and later AI competitors) can run. demandCurve: 24 hourly weights (0 = closed/no demand), weekendMult applies Sat/Sun. baseCustomersPerHour = customers at weight 1.0, footTraffic 1.0, awareness 100, reputation 50, fair price. products: what is sold; unitCost = supplies per unit, fairPrice = price customers consider normal, prepMinutes = owner/staff minutes to make one unit (0 = resold as bought). requiredEquipment: furniture ids that must be placed in the premises to open. licence: qualification needed by the owner OR any staff member. products[].market: the market (markets.json) the product competes in; rivals and NPC firms selling that market share its demand.",
   "items": [
     {
       "id": "coffee_kiosk",
@@ -23,7 +23,7 @@
         0,
         0,
         0.3,
-        1.0,
+        1,
         1.4,
         1.1,
         0.8,
@@ -48,7 +48,8 @@
           "unitCost": 0.6,
           "fairPrice": 3.2,
           "prepMinutes": 2,
-          "shelfLifeDays": 30
+          "shelfLifeDays": 30,
+          "market": "coffee"
         },
         {
           "id": "pastry",
@@ -56,7 +57,8 @@
           "unitCost": 0.9,
           "fairPrice": 2.8,
           "prepMinutes": 0,
-          "shelfLifeDays": 2
+          "shelfLifeDays": 2,
+          "market": "coffee"
         }
       ],
       "requiredEquipment": [
@@ -117,7 +119,8 @@
           "unitCost": 2.4,
           "fairPrice": 8.5,
           "prepMinutes": 6,
-          "shelfLifeDays": 1
+          "shelfLifeDays": 1,
+          "market": "takeaway"
         }
       ],
       "requiredEquipment": [
@@ -155,13 +158,13 @@
         0,
         0,
         0.6,
-        1.0,
+        1,
         1.1,
-        1.0,
+        1,
         0.8,
         0.9,
-        1.0,
-        1.0,
+        1,
+        1,
         0.8,
         0.5,
         0,
@@ -175,10 +178,11 @@
         {
           "id": "print_job",
           "label": "Print job",
-          "unitCost": 3.0,
+          "unitCost": 3,
           "fairPrice": 14,
           "prepMinutes": 12,
-          "shelfLifeDays": null
+          "shelfLifeDays": null,
+          "market": "printing"
         }
       ],
       "requiredEquipment": [
@@ -217,13 +221,13 @@
         0,
         0,
         0.8,
-        1.0,
-        1.0,
+        1,
+        1,
         0.9,
         0.9,
-        1.0,
-        1.0,
-        1.0,
+        1,
+        1,
+        1,
         0.8,
         0,
         0,
@@ -239,7 +243,8 @@
           "unitCost": 8,
           "fairPrice": 45,
           "prepMinutes": 50,
-          "shelfLifeDays": null
+          "shelfLifeDays": null,
+          "market": "repairs"
         }
       ],
       "requiredEquipment": [
