@@ -98,3 +98,26 @@ body{background:var(--bg);color:var(--text);overflow-x:hidden}
  #status .need{font-size:10px}
  #tabs button{min-height:52px;height:52px;font-size:10px}
 }
+
+/* T-005 Build sheet */
+.build-backdrop{position:fixed;inset:0;z-index:50;background:#000b}
+.build-sheet{position:fixed;z-index:51;inset:0 auto 0 50%;transform:translateX(-50%);width:min(560px,100vw);max-height:100dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-inline:1px solid var(--line);padding:0 10px calc(18px + env(safe-area-inset-bottom))}
+.build-sheet-head{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+.build-sheet-head small{color:var(--dim);font-size:8px;font-weight:800;letter-spacing:.1em}
+.build-sheet-head h2{margin:2px 0 0;font-size:17px}
+.build-property-tabs{display:flex;gap:6px;padding:9px 0}
+.build-property-tab{flex:1;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font-weight:700}
+.build-property-tab.on{border-color:var(--accent);background:#2a2418;color:var(--accent)}
+.build-content .panel{margin:8px 0}
+.build-catalog-item{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:10px 0;border-top:1px solid var(--line)}
+.build-catalog-item strong,.build-catalog-item small{display:block}
+.build-catalog-item strong{font-size:12px}
+.build-catalog-item small,.build-catalog-item p{color:var(--dim);font-size:10px;margin:3px 0}
+.build-place-actions{display:flex;flex-wrap:wrap;gap:5px}
+.build-place-actions button,.build-open-button,.finance-property button{min-height:44px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);font-size:10px;font-weight:700}
+.build-place-actions button:disabled{opacity:.4}
+.build-open-button{width:100%;margin:7px 0}
+.finance-property{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.finance-property strong,.finance-property small{display:block}
+.finance-property strong{font-size:12px}
+.finance-property small{margin-top:3px;color:var(--dim);font-size:10px}
