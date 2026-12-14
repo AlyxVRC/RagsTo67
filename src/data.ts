@@ -9,7 +9,9 @@ import furniture from "../design/data/furniture.json";
 import homes from "../design/data/homes.json";
 import qualifications from "../design/data/qualifications.json";
 
-const live = <T extends { status?: string }>(items: T[]): T[] => items.filter(item => item.status === "live");
+type Database<T> = { _doc: string; items: T[] };
+const live = <T extends { status?: string }>(database: Database<T>): T[] =>
+  database.items.filter(item => item.status === "live");
 export const liveNeeds = live(needs);
 export const liveSkills = live(skills);
 export const liveTraits = live(traits);
