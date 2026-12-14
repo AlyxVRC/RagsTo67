@@ -283,7 +283,8 @@ const furnitureCatalog: FurnitureItem[] = [
  { id: "fitness", name: "Exercise equipment", area: 5, price: 520, description: "A compact home training setup.", buff: "Unlocks home training." }
 ];
 const propertyDefinitions = { office: { id: "office", name: "Small office suite", kind: "office" as const, floorSize: 60, price: 6500 } };
-\nconst jobs: Job[] = [
+
+const jobs: Job[] = [
   { id: "retail", title: "Shop Assistant", employer: "Corner Market", wage: 11, requirement: "communication", minimum: 0, weeklyHours: 20, description: "Serve customers, restock shelves and keep the shop tidy." },
   { id: "kitchen", title: "Kitchen Assistant", employer: "Daily Deli", wage: 12, requirement: "cooking", minimum: 5, weeklyHours: 16, description: "Prepare ingredients, clean stations and support the kitchen." },
   { id: "warehouse", title: "Warehouse Picker", employer: "North Logistics", wage: 13, requirement: "fitness", minimum: 8, weeklyHours: 24, description: "Pick, pack and organise outgoing orders." },
