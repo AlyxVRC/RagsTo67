@@ -2,10 +2,12 @@ import "./style.css";
 
 type Priority = 1 | 2 | 3 | 4 | null;
 type NeedKey = "hunger" | "energy" | "hygiene" | "mood";
+type SkillKey = "discipline" | "accounting" | "cooking" | "fitness" | "business" | "communication";
+const skillNames: Record<SkillKey, string> = { discipline: "Discipline", accounting: "Accounting", cooking: "Cooking", fitness: "Fitness", business: "Business", communication: "Communication" };
 type Variant = { id: string; label: string; minutes: number; cost: number; effects: Partial<Record<NeedKey, number>>; skill?: number };
 type Action = { id: string; name: string; category: string; priority: Priority; variants: Variant[]; selectedVariant: string };
 type ActiveActivity = { actionId: string; variantId: string; remaining: number; total: number };
-type Game = { day: number; minute: number; cash: number; bank: number; needs: Record<NeedKey, number>; skills: number; running: boolean; speed: number; current: string; active: ActiveActivity | null; courseMinutes: number; diplomaEarned: boolean; log: string[]; actions: Action[] };
+type Game = { day: number; minute: number; cash: number; bank: number; needs: Record<NeedKey, number>; skills: number; skillLevels: Record<SkillKey, number>; running: boolean; speed: number; current: string; active: ActiveActivity | null; courseMinutes: number; diplomaEarned: boolean; log: string[]; actions: Action[] };
 
 const variant = (id: string, label: string, minutes: number, cost: number, effects: Partial<Record<NeedKey, number>>, skill = 0): Variant => ({ id, label, minutes, cost, effects, skill });
 const makeActions = (): Action[] => [
@@ -17,7 +19,7 @@ const makeActions = (): Action[] => [
   { id: "workout", name: "Workout", category: "Personal development", priority: 3, selectedVariant: "normal", variants: [variant("hard", "Intense", 60, 5, { energy: -26, hunger: -15, mood: 8 }, 5), variant("normal", "Normal", 40, 3, { energy: -15, hunger: -9, mood: 5 }, 3), variant("light", "Light", 20, 0, { energy: -6, hunger: -4, mood: 2 }, 1)] },
   { id: "movie", name: "Watch a movie", category: "Entertainment", priority: 4, selectedVariant: "cinema", variants: [variant("cinema", "Cinema", 120, 18, { mood: 25, energy: -5 }), variant("home", "Watch at home", 100, 0, { mood: 12, energy: -3 })] }
 ];
-const initial: Game = { day: 1, minute: 8 * 60, cash: 180, bank: 820, needs: { hunger: 72, energy: 82, hygiene: 88, mood: 70 }, skills: 0, running: false, speed: 1, current: "Free time", active: null, courseMinutes: 0, diplomaEarned: false, log: ["You moved into a small apartment. A new day begins."], actions: makeActions() };
+const initial: Game = { day: 1, minute: 8 * 60, cash: 180, bank: 820, needs: { hunger: 72, energy: 82, hygiene: 88, mood: 70 }, skills: 0, skillLevels: { discipline: 8, accounting: 0, cooking: 5, fitness: 10, business: 0, communication: 5 }, running: false, speed: 1, current: "Free time", active: null, courseMinutes: 0, diplomaEarned: false, log: ["You moved into a small apartment. A new day begins."], actions: makeActions() };
 
 let game: Game = load();
 let timer: number | undefined;
@@ -29,7 +31,7 @@ function load(): Game {
     const saved = localStorage.getItem("openlate-save");
     if (saved) {
       const parsed = JSON.parse(saved) as Partial<Game>;
-      return { ...structuredClone(initial), ...parsed, actions: parsed.actions?.length ? parsed.actions : makeActions(), speed: parsed.speed ?? 1, active: parsed.active ?? null, courseMinutes: parsed.courseMinutes ?? 0, diplomaEarned: parsed.diplomaEarned ?? false };
+      return { ...structuredClone(initial), ...parsed, actions: parsed.actions?.length ? parsed.actions : makeActions(), speed: parsed.speed ?? 1, active: parsed.active ?? null, courseMinutes: parsed.courseMinutes ?? 0, diplomaEarned: parsed.diplomaEarned ?? false, skillLevels: parsed.skillLevels ?? structuredClone(initial.skillLevels) };
     }
   } catch {}
   return structuredClone(initial);
@@ -134,7 +136,7 @@ function render() {
     <header class="top"><div><div class="brand">OPEN<span>LATE</span></div><div class="sub">DAY ${game.day} · <span id="clock">${clock(game.minute)}</span></div></div><div class="money"><small>WALLET</small><strong>€${game.cash.toFixed(0)}</strong><small>BANK €${game.bank.toFixed(0)}</small></div></header>
     <section class="needs">${needBar("energy","Energy")}${needBar("hunger","Hunger")}${needBar("hygiene","Hygiene")}${needBar("mood","Mood")}</section>
     <section class="hero"><div class="activity-info"><small>CURRENT ACTIVITY</small><strong>${game.current}</strong><span>${game.active ? `${Math.ceil(game.active.remaining)} min remaining` : "Ready for the next activity"}</span>${game.active ? `<div class="activity-progress"><i style="width:${progress}%"></i></div>` : ""}<span>Skills gained: ${game.skills}</span></div><div class="time-controls"><button id="run" class="primary">${game.running ? "Pause" : "Play"}</button><label>Speed<select id="speed">${[1,2,5,10,30,60].map(s => `<option value="${s}" ${game.speed === s ? "selected" : ""}>${s}×</option>`).join("")}</select></label></div></section>
-    <section class="course-card"><div class="course-heading"><div><small>ACTIVE EDUCATION</small><strong>Business Management Diploma</strong></div><b>${Math.floor(game.courseMinutes / 60)} / 120 h</b></div><div class="course-progress"><i style="width:${coursePercent}%"></i></div><p>${game.diplomaEarned ? "Qualification earned — new career options unlocked." : `${Math.round(coursePercent)}% complete · Progress is saved between study sessions.`}</p></section>
+    <section class="skills-card"><div class="skills-title"><strong>Character skills</strong><small>Practice improves skills; inactivity slowly erodes them.</small></div><div class="skills-grid">${(Object.keys(skillNames) as SkillKey[]).map(key => `<div class="skill"><div><span>${skillNames[key]}</span><b>${Math.round(game.skillLevels[key])}</b></div><div class="skill-track"><i style="width:${game.skillLevels[key]}%"></i></div></div>`).join("")}</div></section>\n    <section class="course-card"><div class="course-heading"><div><small>ACTIVE EDUCATION</small><strong>Business Management Diploma</strong></div><b>${Math.floor(game.courseMinutes / 60)} / 120 h</b></div><div class="course-progress"><i style="width:${coursePercent}%"></i></div><p>${game.diplomaEarned ? "Qualification earned — new career options unlocked." : `${Math.round(coursePercent)}% complete · Progress is saved between study sessions.`}</p></section>
     <section class="section-head"><div><h1>Activity priorities</h1><p>Choose what matters. The simulation handles the day.</p></div></section>
     ${groups.map(group => `<section class="group"><h2>${group}</h2>${game.actions.filter(a => a.category === group).map(actionCard).join("")}</section>`).join("")}
     <section class="log"><h2>Recent activity</h2>${game.log.map(line => `<p>${line}</p>`).join("")}</section>
