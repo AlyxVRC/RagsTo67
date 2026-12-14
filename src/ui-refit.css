@@ -134,3 +134,14 @@ body{background:var(--bg);color:var(--text);overflow-x:hidden}
 /* T-005: interactive content controls keep phone-sized hit areas. */
 #panel button,.dash button,.build-sheet button{min-width:44px;min-height:44px}
 #panel select,#panel input{min-height:44px}
+
+/* T-005: routine approach picker sheet */
+.variant-backdrop{position:fixed;inset:0 0 calc(var(--tabh) + env(safe-area-inset-bottom));z-index:54;background:#000b}
+.variant-sheet{position:fixed;z-index:55;left:50%;bottom:calc(var(--tabh) + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,100vw);max-height:50dvh;overflow-y:auto;overscroll-behavior:contain;padding:0 10px 14px;background:var(--bg);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0}
+.variant-sheet header{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+.variant-sheet header small{font-size:8px;font-weight:800;letter-spacing:.1em;color:var(--dim)}
+.variant-sheet header h2{margin:2px 0 0;font-size:16px}
+.variant-options{display:grid;gap:6px;padding-top:8px}
+.variant-option{display:grid;grid-template-columns:1fr auto;gap:3px 8px;align-items:center;width:100%;min-height:56px;padding:8px 10px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:9px;color:var(--text)}
+.variant-option strong{font-size:12px}.variant-option span{font-size:10px;color:var(--dim)}.variant-option small{grid-column:1/-1;color:var(--dim);font-size:10px}.variant-option.selected{border-color:var(--accent);background:#2a2418}
+.routine-variant{display:block;width:100%;margin-top:5px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--text);font-size:10px;text-align:left}
