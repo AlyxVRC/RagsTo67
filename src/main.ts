@@ -12,13 +12,24 @@ type Employment = { jobId: string; hours: number; period: number };
 type Course = { id: string; title: string; totalHours: number; monthlyHours: number; skill: SkillKey };
 type Enrolment = { courseId: string; progressMinutes: number; monthHours: number; period: number };
 type ActivityStats = Record<string, { totalMinutes: number; sessions: number }>;
-type CityState = { homeNeighbourhood: string; locationId: string; selectedLocationId?: string };
+type CityMapData = { seed: number; positions: Record<string,{x:number;y:number}>; roads: [string,string][]; bends: Record<string,number> };
+type CityState = { homeNeighbourhood: string; locationId: string; selectedLocationId?: string; map: CityMapData };
 type CityLocation = { id: string; name: string; neighbourhood: string; kind: string; description: string; x: number; y: number };
 type PropertyRoom = { id: string; name: string; floorSize: number; furniture: string[] };
 type Property = { id: string; name: string; kind: "home" | "office"; floorSize: number; owned: boolean; furniture: string[]; rooms: PropertyRoom[] };
 type FurnitureItem = { id: string; name: string; area: number; price: number; description: string; buff: string };
 type Game = { properties: Property[]; groceries: number; city: CityState; activityStats: ActivityStats; jobId: string | null; jobExperience: number; employments: Employment[]; selectedJobId: string | null; enrolments: Enrolment[]; selectedCourseId: string | null; workPerformance: number; fulfilment: number; aspirationProgress: number; aspirationRewardClaimed: boolean; traits: TraitId[]; qualifications: QualificationId[]; day: number; minute: number; cash: number; bank: number; needs: Record<string, number>; skills: number; skillLevels: Record<SkillKey, number>; running: boolean; speed: number; current: string; active: ActiveActivity | null; courseMinutes: number; diplomaEarned: boolean; log: string[]; actions: Action[] };
 
+function generateCityMap(seed=Math.floor(Math.random()*2147483646)+1):CityMapData {
+ let state=seed>>>0; const rand=()=>{state=(state*1664525+1013904223)>>>0;return state/4294967296;};
+ const districts:Record<string,{x:number;y:number}>={centre:{x:52,y:43},residential:{x:31,y:61},suburbs:{x:22,y:22},industrial:{x:79,y:73}};
+ const groups:Record<string,string[]>={centre:["market","civic","cinema","furniture"],residential:["home","deli"],suburbs:["park","college"],industrial:["logistics","office"]};
+ const positions:Record<string,{x:number;y:number}>={};
+ for(const [district,ids] of Object.entries(groups)){const hub=districts[district];ids.forEach((id,index)=>{const angle=(index/ids.length)*Math.PI*2+rand()*.45;const radius=4+rand()*9;positions[id]={x:Math.max(7,Math.min(93,hub.x+Math.cos(angle)*radius)),y:Math.max(7,Math.min(93,hub.y+Math.sin(angle)*radius))};});}
+ const roads:[string,string][]=[["market","civic"],["civic","cinema"],["market","furniture"],["home","deli"],["park","college"],["logistics","office"],["home","market"],["market","park"],["civic","college"],["furniture","logistics"],["deli","logistics"]];
+ const bends:Record<string,number>={}; roads.forEach(([a,b])=>{bends[a+":"+b]=rand()>.5?1:0;});
+ return {seed,positions,roads,bends};
+}
 const variant = (id: string, label: string, minutes: number, cost: number, effects: Partial<Record<NeedKey, number>>, skill = 0): Variant => ({ id, label, minutes, cost, effects, skill });
 const makeActions = (): Action[] => [
   { id: "eat", name: "Eat", category: "Essential needs", priority: 1, selectedVariant: "cheap", variants: [variant("fancy", "Fancy meal", 45, 24, { hunger: 34, mood: 8 }), variant("cheap", "Cheap meal", 30, 8, { hunger: 25 }), variant("takeaway", "Takeaway", 20, 16, { hunger: 20, mood: 3 }), variant("cook", "Cook at home", 55, 5, { hunger: 32, energy: -4 })] },
@@ -29,7 +40,7 @@ const makeActions = (): Action[] => [
   { id: "workout", name: "Workout", category: "Personal development", priority: 3, selectedVariant: "normal", variants: [variant("hard", "Intense", 60, 5, { energy: -26, hunger: -15, mood: 8 }, 5), variant("normal", "Normal", 40, 3, { energy: -15, hunger: -9, mood: 5 }, 3), variant("light", "Light", 20, 0, { energy: -6, hunger: -4, mood: 2 }, 1)] },
   { id: "movie", name: "Watch a movie", category: "Entertainment", priority: 4, selectedVariant: "cinema", variants: [variant("cinema", "Cinema", 120, 18, { mood: 25, energy: -5 }), variant("home", "Watch at home", 100, 0, { mood: 12, energy: -3 })] }
 ];
-const initial: Game = { properties: [{ id: "apartment", name: "Starter apartment", kind: "home", floorSize: 36, owned: false, furniture: [], rooms: [{id:"living",name:"Living area",floorSize:16,furniture:[]},{id:"bedroom",name:"Bedroom",floorSize:12,furniture:[]},{id:"kitchen",name:"Kitchen",floorSize:8,furniture:[]}] }], groceries: 0, city: { homeNeighbourhood: "residential", locationId: "home" }, activityStats: {}, jobId: null, jobExperience: 0, employments: [], selectedJobId: null, enrolments: [{ courseId: "business-management", progressMinutes: 0, monthHours: 0, period: 0 }], selectedCourseId: "business-management", workPerformance: 100, fulfilment: 55, aspirationProgress: 0, aspirationRewardClaimed: false, traits: ["bookworm", "disciplined"], qualifications: ["computer-science"], day: 1, minute: 8 * 60, cash: 180, bank: 820, needs: startingNeeds(["bookworm", "disciplined"]), skills: 0, skillLevels: startingSkillLevels(["bookworm", "disciplined"]), running: false, speed: 1, current: "Free time", active: null, courseMinutes: 0, diplomaEarned: false, log: ["You moved into a small apartment. A new day begins."], actions: makeActions() };
+const initial: Game = { properties: [{ id: "apartment", name: "Starter apartment", kind: "home", floorSize: 36, owned: false, furniture: [], rooms: [{id:"living",name:"Living area",floorSize:16,furniture:[]},{id:"bedroom",name:"Bedroom",floorSize:12,furniture:[]},{id:"kitchen",name:"Kitchen",floorSize:8,furniture:[]}] }], groceries: 0, city: { homeNeighbourhood: "residential", locationId: "home", map: generateCityMap() }, activityStats: {}, jobId: null, jobExperience: 0, employments: [], selectedJobId: null, enrolments: [{ courseId: "business-management", progressMinutes: 0, monthHours: 0, period: 0 }], selectedCourseId: "business-management", workPerformance: 100, fulfilment: 55, aspirationProgress: 0, aspirationRewardClaimed: false, traits: ["bookworm", "disciplined"], qualifications: ["computer-science"], day: 1, minute: 8 * 60, cash: 180, bank: 820, needs: startingNeeds(["bookworm", "disciplined"]), skills: 0, skillLevels: startingSkillLevels(["bookworm", "disciplined"]), running: false, speed: 1, current: "Free time", active: null, courseMinutes: 0, diplomaEarned: false, log: ["You moved into a small apartment. A new day begins."], actions: makeActions() };
 
 let game: Game = load();
 let timer: number | undefined;
@@ -41,7 +52,7 @@ function load(): Game {
     const saved = localStorage.getItem("openlate-save");
     if (saved) {
       const parsed = JSON.parse(saved) as Partial<Game>;
-      return { ...structuredClone(initial), ...parsed, properties: (parsed.properties ?? structuredClone(initial.properties)).map((p:any)=>({...p,rooms:p.rooms?.length?p.rooms:(p.kind==="office"?[{id:"workspace",name:"Open workspace",floorSize:40,furniture:p.furniture?.filter((id:string)=>id==="desk"||id==="fitness")??[]},{id:"meeting",name:"Meeting room",floorSize:20,furniture:p.furniture?.filter((id:string)=>id==="sofa"||id==="bookcase")??[]}]:[{id:"living",name:"Living area",floorSize:16,furniture:p.furniture?.filter((id:string)=>id==="sofa"||id==="bookcase"||id==="fitness")??[]},{id:"bedroom",name:"Bedroom",floorSize:12,furniture:p.furniture?.filter((id:string)=>id==="bed"||id==="desk")??[]},{id:"kitchen",name:"Kitchen",floorSize:8,furniture:p.furniture?.filter((id:string)=>id==="kitchen")??[]}])})), groceries: Math.max(0, Math.floor(parsed.groceries ?? 0)), city: { ...structuredClone(initial.city), ...(parsed.city ?? {}), selectedLocationId: parsed.city?.selectedLocationId ?? parsed.city?.locationId ?? "home" }, activityStats: parsed.activityStats ?? {}, fulfilment: parsed.fulfilment ?? 55, aspirationProgress: parsed.aspirationProgress ?? 0, aspirationRewardClaimed: parsed.aspirationRewardClaimed ?? false, jobId: parsed.jobId ?? null, jobExperience: parsed.jobExperience ?? 0, employments: parsed.employments ?? (parsed.jobId ? [{ jobId: parsed.jobId, hours: 0, period: Math.floor(((parsed.day ?? 1) - 1) / 7) }] : []), selectedJobId: parsed.selectedJobId ?? parsed.jobId ?? null, enrolments: parsed.enrolments ?? [{ courseId: "business-management", progressMinutes: parsed.courseMinutes ?? 0, monthHours: 0, period: Math.floor(((parsed.day ?? 1) - 1) / 30) }], selectedCourseId: parsed.selectedCourseId ?? "business-management", workPerformance: parsed.workPerformance ?? 100, traits: parsed.traits ?? initial.traits, needs: { ...startingNeeds(parsed.traits ?? initial.traits), ...(parsed.needs ?? {}) }, qualifications: parsed.qualifications ?? initial.qualifications, actions: parsed.actions?.length ? parsed.actions.map(a => ({ ...a, priority: (a.priority ?? 0) as Priority })) : makeActions(), speed: parsed.speed ?? 1, active: parsed.active ?? null, courseMinutes: parsed.courseMinutes ?? 0, diplomaEarned: parsed.diplomaEarned ?? false, skillLevels: parsed.skillLevels ?? structuredClone(initial.skillLevels) };
+      return { ...structuredClone(initial), ...parsed, properties: (parsed.properties ?? structuredClone(initial.properties)).map((p:any)=>({...p,rooms:p.rooms?.length?p.rooms:(p.kind==="office"?[{id:"workspace",name:"Open workspace",floorSize:40,furniture:p.furniture?.filter((id:string)=>id==="desk"||id==="fitness")??[]},{id:"meeting",name:"Meeting room",floorSize:20,furniture:p.furniture?.filter((id:string)=>id==="sofa"||id==="bookcase")??[]}]:[{id:"living",name:"Living area",floorSize:16,furniture:p.furniture?.filter((id:string)=>id==="sofa"||id==="bookcase"||id==="fitness")??[]},{id:"bedroom",name:"Bedroom",floorSize:12,furniture:p.furniture?.filter((id:string)=>id==="bed"||id==="desk")??[]},{id:"kitchen",name:"Kitchen",floorSize:8,furniture:p.furniture?.filter((id:string)=>id==="kitchen")??[]}])})), groceries: Math.max(0, Math.floor(parsed.groceries ?? 0)), city: { ...structuredClone(initial.city), ...(parsed.city ?? {}), map: parsed.city?.map ?? generateCityMap(), selectedLocationId: parsed.city?.selectedLocationId ?? parsed.city?.locationId ?? "home" }, activityStats: parsed.activityStats ?? {}, fulfilment: parsed.fulfilment ?? 55, aspirationProgress: parsed.aspirationProgress ?? 0, aspirationRewardClaimed: parsed.aspirationRewardClaimed ?? false, jobId: parsed.jobId ?? null, jobExperience: parsed.jobExperience ?? 0, employments: parsed.employments ?? (parsed.jobId ? [{ jobId: parsed.jobId, hours: 0, period: Math.floor(((parsed.day ?? 1) - 1) / 7) }] : []), selectedJobId: parsed.selectedJobId ?? parsed.jobId ?? null, enrolments: parsed.enrolments ?? [{ courseId: "business-management", progressMinutes: parsed.courseMinutes ?? 0, monthHours: 0, period: Math.floor(((parsed.day ?? 1) - 1) / 30) }], selectedCourseId: parsed.selectedCourseId ?? "business-management", workPerformance: parsed.workPerformance ?? 100, traits: parsed.traits ?? initial.traits, needs: { ...startingNeeds(parsed.traits ?? initial.traits), ...(parsed.needs ?? {}) }, qualifications: parsed.qualifications ?? initial.qualifications, actions: parsed.actions?.length ? parsed.actions.map(a => ({ ...a, priority: (a.priority ?? 0) as Priority })) : makeActions(), speed: parsed.speed ?? 1, active: parsed.active ?? null, courseMinutes: parsed.courseMinutes ?? 0, diplomaEarned: parsed.diplomaEarned ?? false, skillLevels: parsed.skillLevels ?? structuredClone(initial.skillLevels) };
     }
   } catch {}
   return structuredClone(initial);
@@ -275,33 +286,15 @@ const cityLocations: CityLocation[] = [
  { id: "furniture", name: "Home & Office Furnishings", neighbourhood: "centre", kind: "Furniture store", description: "Furniture for apartments, houses and offices.", x: 64, y: 47 },
  { id: "office", name: "Your Office", neighbourhood: "industrial", kind: "Property", description: "Your own business premises and workspace.", x: 89, y: 83 }
 ];
-const cityHomeCoordinates:Record<string,{x:number;y:number}> = {
- centre:{x:50,y:38}, residential:{x:42,y:54}, suburbs:{x:25,y:28}, industrial:{x:76,y:70}
-};
-const cityRoadLinks:[string,string][] = [
- ["home","market"],["market","civic"],["civic","cinema"],["home","deli"],
- ["market","furniture"],["civic","college"],["home","park"],["park","college"],
- ["home","logistics"],["logistics","office"]
-];
-function cityRouteDistance(fromId:string,toId:string,homeNeighbourhood:string):number {
- const point=(id:string)=>id==="home"?(cityHomeCoordinates[homeNeighbourhood]??cityHomeCoordinates.residential):cityLocations.find(p=>p.id===id);
- const distances=new Map<string,number>([[fromId,0]]); const pending=new Set(cityLocations.map(p=>p.id));
- while(pending.size){
-  let current:string|undefined; let best=Infinity;
-  for(const id of pending){const d=distances.get(id)??Infinity;if(d<best){best=d;current=id;}}
-  if(!current||!Number.isFinite(best)) break;
-  if(current===toId) return best/10;
-  pending.delete(current);
-  for(const [a,b] of cityRoadLinks){
-   const next=a===current?b:b===current?a:null;
-   if(!next||!pending.has(next)) continue;
-   const p=point(current),q=point(next); if(!p||!q) continue;
-   const candidate=best+Math.hypot(p.x-q.x,p.y-q.y);
-   if(candidate<(distances.get(next)??Infinity)) distances.set(next,candidate);
-  }
- }
- return 0;
+function cityRouteDistance(fromId:string,toId:string,homeNeighbourhood:string,map=game.city.map):number {
+ const point=(id:string)=>map.positions[id]??cityLocations.find(p=>p.id===id);
+ const distances=new Map<string,number>([[fromId,0]]),pending=new Set(cityLocations.map(p=>p.id));
+ while(pending.size){let current:string|undefined,best=Infinity;for(const id of pending){const d=distances.get(id)??Infinity;if(d<best){best=d;current=id;}}
+ if(!current||!Number.isFinite(best))break;if(current===toId)return best/10;pending.delete(current);
+ for(const [a,b] of map.roads){const next=a===current?b:b===current?a:null;if(!next||!pending.has(next))continue;const p=point(current),q=point(next);if(!p||!q)continue;const candidate=best+Math.hypot(p.x-q.x,p.y-q.y);if(candidate<(distances.get(next)??Infinity))distances.set(next,candidate);}
+ }return 0;
 }
+
 const furnitureCatalog: FurnitureItem[] = [
  { id: "bed", name: "Bed", area: 5, price: 350, description: "A proper bed improves sleep and recovery.", buff: "Sleep restores extra energy and comfort." },
  { id: "desk", name: "Work desk", area: 2, price: 180, description: "A dedicated workspace for focused study and planning.", buff: "Study and planning build skills faster." },
@@ -365,14 +358,13 @@ function cityView() {
  const officeOwned=game.properties.some(p=>p.id==="office");
  const visible=cityLocations.filter(x=>x.id!=="office"||officeOwned);
  const selected=visible.find(x=>x.id===game.city.selectedLocationId) ?? current;
- const homePoint=cityHomeCoordinates[game.city.homeNeighbourhood]??cityHomeCoordinates.residential;
- const pos:Record<string,{x:number;y:number}>=Object.fromEntries(cityLocations.map(p=>[p.id,p.id==="home"?homePoint:{x:p.x,y:p.y}]));
+ const pos=game.city.map.positions;
  const allX=visible.map(p=>pos[p.id].x),allY=visible.map(p=>pos[p.id].y);
  const minX=Math.min(...allX)-8,maxX=Math.max(...allX)+8,minY=Math.min(...allY)-8,maxY=Math.max(...allY)+8;
  const mapPoint=(id:string)=>({x:7+(pos[id].x-minX)/(maxX-minX)*86,y:7+(pos[id].y-minY)/(maxY-minY)*86});
- const mapDistance=(a:string,b:string)=>cityRouteDistance(a,b,game.city.homeNeighbourhood);
+ const mapDistance=(a:string,b:string)=>cityRouteDistance(a,b,game.city.homeNeighbourhood,game.city.map);
 
- const roads=cityRoadLinks.filter(([a,b])=>visible.some(p=>p.id===a)&&visible.some(p=>p.id===b)).map(([a,b])=>{const p=mapPoint(a),q=mapPoint(b);return `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}"/>`;}).join("");
+ const roads=game.city.map.roads.filter(([a,b])=>visible.some(p=>p.id===a)&&visible.some(p=>p.id===b)).map(([a,b])=>{const p=mapPoint(a),q=mapPoint(b),bend=game.city.map.bends[a+":"+b]??0;return bend?`<polyline points="${p.x},${p.y} ${q.x},${p.y} ${q.x},${q.y}"/>`:`<polyline points="${p.x},${p.y} ${p.x},${q.y} ${q.x},${q.y}"/>`;}).join("");
  const nodes=visible.map(p=>`<button class="city-map-node ${p.id===game.city.locationId?"is-here":""} ${p.id===selected.id?"is-selected":""}" style="left:${mapPoint(p.id).x}%;top:${mapPoint(p.id).y}%" data-map-node="${p.id}"><i></i><span>${p.name}</span></button>`).join("");
  const distance=mapDistance(current.id,selected.id); const walk=Math.max(3,Math.round(4+distance*7)); const bus=Math.max(2,Math.round(2+distance*3)); const fare=Number((1.5+distance*.55).toFixed(2));
  const service=cityService(selected.id); const property=propertyForLocation(selected.id);
@@ -496,7 +488,7 @@ function render() {
     if(game.active || game.running) return;
     const destination=cityLocations.find(x=>x.id===b.dataset.travel); if(!destination || destination.id===game.city.locationId) return;
     const from=cityLocations.find(x=>x.id===game.city.locationId) ?? cityLocations[0];
-    const distance=cityRouteDistance(from.id,destination.id,game.city.homeNeighbourhood); const mode=b.dataset.mode==="bus"?"bus":"walk";
+    const distance=cityRouteDistance(from.id,destination.id,game.city.homeNeighbourhood,game.city.map); const mode=b.dataset.mode==="bus"?"bus":"walk";
     const minutes=mode==="bus"?Math.max(2,Math.round(2+distance*3)):Math.max(3,Math.round(4+distance*7)); const fare=mode==="bus"?Number((1.5+distance*.55).toFixed(2)):0;
     if(game.cash<fare) return; game.cash-=fare; tickNeeds(minutes); advanceClock(minutes); game.city.locationId=destination.id; game.city.selectedLocationId=destination.id;
     addLog(`Travelled to ${destination.name} by ${mode} (${minutes} min, €${fare.toFixed(2)}).`); save(); render();
