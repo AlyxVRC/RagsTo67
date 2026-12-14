@@ -496,19 +496,53 @@ function placeholderView(page: string) {
  const descriptions: Record<string,string> = { city: "Explore neighbourhoods, destinations, shops and transport here." };
  return `<section class="panel placeholder-panel"><div class="placeholder-symbol">${page === "city" ? "⌖" : "▤"}</div><h1>${pageTitles[page]}</h1><p>${descriptions[page] ?? "This section is planned."}</p><span>Planned feature · Not implemented yet</span></section>`;
 }
+function selectMapNode(id?: string) {
+ if(!id || !cityLocations.some(x=>x.id===id) || (id==="office" && !game.properties.some(p=>p.id==="office"))) return;
+ game.city.selectedLocationId=id; openCityPopup(); save(); render();
+}
 function setupCityMapGestures() {
  const viewport=app.querySelector<HTMLElement>(".city-map");const world=app.querySelector<HTMLElement>(".city-map-world");
  if(!viewport||!world)return;
+ const MIN=.65,MAX=4;
  let {scale,tx,ty}=mapCamera;const pointers=new Map<number,{x:number;y:number}>();
- let start:{x:number;y:number;tx:number;ty:number;scale:number;distance:number}|null=null;let moved=false;
- const apply=()=>{mapCamera.scale=scale;mapCamera.tx=tx;mapCamera.ty=ty;world.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;};
+ // Gesture anchor: world point under the fingers' midpoint at gesture start, plus start spread.
+ let anchor:{wx:number;wy:number;spread:number;scale:number}|null=null;let moved=false;let downAt={x:0,y:0};
+ const clampPan=()=>{const w=viewport.clientWidth,h=viewport.clientHeight,m=60;tx=Math.min(w-m,Math.max(m-w*scale,tx));ty=Math.min(h-m,Math.max(m-h*scale,ty));};
+ const apply=()=>{clampPan();mapCamera.scale=scale;mapCamera.tx=tx;mapCamera.ty=ty;world.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;};
  apply();
- const distance=()=>{const p=[...pointers.values()];return p.length<2?0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);};
- viewport.addEventListener("pointerdown",e=>{if((e.target as HTMLElement).closest("button"))return;viewport.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;start={x:e.clientX,y:e.clientY,tx,ty,scale,distance:distance()};});
- viewport.addEventListener("pointermove",e=>{if(!pointers.has(e.pointerId)||!start)return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1){const p=pointers.get(e.pointerId)!;tx=start.tx+(p.x-start.x);ty=start.ty+(p.y-start.y);moved ||= Math.abs(p.x-start.x)+Math.abs(p.y-start.y)>4;}else{const d=distance();if(start.distance>0){scale=Math.max(.65,Math.min(3.2,start.scale*d/start.distance));moved=true;}}apply();});
- const end=(e:PointerEvent)=>{const tap=e.type==="pointerup"&&pointers.size===1&&!moved&&!!start;pointers.delete(e.pointerId);if(tap){start=null;closeCityPopup();return;}if(!pointers.size)start=null;else{const p=[...pointers.values()][0];start={x:p.x,y:p.y,tx,ty,scale,distance:0};}};
- viewport.addEventListener("pointerup",end);viewport.addEventListener("pointercancel",end);
- viewport.addEventListener("wheel",e=>{e.preventDefault();const next=Math.max(.65,Math.min(3.2,scale*(e.deltaY<0?1.12:.89)));const rect=viewport.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top,ratio=next/scale;tx=x-(x-tx)*ratio;ty=y-(y-ty)*ratio;scale=next;apply();},{passive:false});
+ const local=(x:number,y:number)=>{const r=viewport.getBoundingClientRect();return {x:x-r.left,y:y-r.top};};
+ const centre=()=>{const p=[...pointers.values()];const c={x:p.reduce((a,q)=>a+q.x,0)/p.length,y:p.reduce((a,q)=>a+q.y,0)/p.length};return local(c.x,c.y);};
+ const spread=()=>{const p=[...pointers.values()];return p.length<2?0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);};
+ const reanchor=()=>{if(!pointers.size){anchor=null;return;}const c=centre();anchor={wx:(c.x-tx)/scale,wy:(c.y-ty)/scale,spread:spread(),scale};};
+ viewport.addEventListener("pointerdown",e=>{
+  // isPrimary = first finger of a new gesture: drop any finger whose lift we never heard about.
+  if(e.isPrimary)pointers.clear();
+  if(!pointers.size){moved=false;downAt={x:e.clientX,y:e.clientY};}
+  // Don't capture when starting on a building, so its click still fires on a plain tap.
+  if(!(e.target as HTMLElement).closest("button")) viewport.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size>1)moved=true;reanchor();
+ });
+ viewport.addEventListener("pointermove",e=>{
+  if(!pointers.has(e.pointerId)||!anchor)return;e.preventDefault();
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(Math.abs(e.clientX-downAt.x)+Math.abs(e.clientY-downAt.y)>8)moved=true;
+  if(!moved)return;
+  const c=centre();
+  if(pointers.size>1&&anchor.spread>0)scale=Math.max(MIN,Math.min(MAX,anchor.scale*spread()/anchor.spread));
+  tx=c.x-anchor.wx*scale;ty=c.y-anchor.wy*scale;apply();
+ });
+ const end=(e:PointerEvent)=>{
+  if(!pointers.has(e.pointerId))return;
+  const tap=e.type==="pointerup"&&pointers.size===1&&!moved;
+  const node=(e.target as HTMLElement).closest<HTMLElement>("[data-map-node]");
+  pointers.delete(e.pointerId);reanchor();
+  // Select on pointerup rather than click: Chrome can swallow the click of a tap that follows a drag.
+  if(tap)node?selectMapNode(node.dataset.mapNode):closeCityPopup();
+ };
+ viewport.addEventListener("pointerup",end);viewport.addEventListener("pointercancel",end);viewport.addEventListener("lostpointercapture",end);
+ // Pointer clicks on buildings were already handled on pointerup; let only keyboard clicks (detail 0) through.
+ viewport.addEventListener("click",e=>{if(e.detail!==0&&(e.target as HTMLElement).closest("[data-map-node]")){e.stopPropagation();e.preventDefault();}},true);
+ viewport.addEventListener("wheel",e=>{e.preventDefault();const next=Math.max(MIN,Math.min(MAX,scale*(e.deltaY<0?1.12:.89)));const p=local(e.clientX,e.clientY),ratio=next/scale;tx=p.x-(p.x-tx)*ratio;ty=p.y-(p.y-ty)*ratio;scale=next;apply();},{passive:false});
 }
 function render() {
   const progress = game.active ? Math.round((1 - game.active.remaining / game.active.total) * 100) : 0;
@@ -598,11 +632,8 @@ function render() {
     if(id==="college"){ if("stimulation" in game.needs) game.needs.stimulation=clamp(game.needs.stimulation+15); if("routine" in game.needs) game.needs.routine=clamp(game.needs.routine+4); gainSkill("discipline",1); gainSkill("business",2); }
     addLog(`${service.label} at ${cityLocations.find(x=>x.id===id)?.name}. ${service.minutes} minutes${service.cost?`, €${service.cost.toFixed(2)}`:""}.`); save(); render();
   }));
-  app.querySelectorAll<HTMLButtonElement>("[data-map-node]").forEach(b => b.addEventListener("click", () => {
-    const id=b.dataset.mapNode;
-    if(!id || !cityLocations.some(x=>x.id===id) || (id==="office" && !game.properties.some(p=>p.id==="office"))) return;
-    game.city.selectedLocationId=id; openCityPopup(); save(); render();
-  }));
+  // Pointer taps are handled in setupCityMapGestures; this keeps keyboard (Enter/Space) working.
+  app.querySelectorAll<HTMLButtonElement>("[data-map-node]").forEach(b => b.addEventListener("click", () => selectMapNode(b.dataset.mapNode)));
   app.querySelectorAll<HTMLButtonElement>("[data-close-sheet]").forEach(b=>b.addEventListener("click",closeCityPopup));
   app.querySelectorAll<HTMLButtonElement>("[data-travel]").forEach(b => b.addEventListener("click", () => {
     if(game.active || game.running) return;

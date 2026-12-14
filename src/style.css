@@ -489,3 +489,5 @@
  .status-strip .time-controls select{width:100%;min-height:28px;padding:2px 4px;font-size:11px}
  .status-strip .needs,.city-mode .status-strip .needs{gap:3px 8px}
 }
+/* Map gestures: the browser must never pan/zoom the page while touching the map or its buildings */
+.city-map,.city-map *{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
