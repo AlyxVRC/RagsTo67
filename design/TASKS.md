@@ -36,7 +36,7 @@ Replace hard-coded arrays in `src/` with imports from `design/data/*.json`, filt
 - Add `node design/validate.mjs` to `npm run qa`.
 - Done when: game plays the same as before; QA passes; changing a wage in `jobs.json` changes it in game.
 
-## T-005 · Refit the UI to the Open Late reference layout — doing (codex)
+## T-005 · Refit the UI to the Open Late reference layout — doing (codex, solo)
 Implement `specs/ui.md`. Keep all current gameplay and the city node map; change layout, navigation and styling only. Reuse `design/ui/reference-style.css` tokens and `design/ui/reference-sprites.ts` icons (copy into `src/`). Compare against `design/ui/screens/*.png` at 390px and 360px width: no horizontal scrolling, all taps ≥44px. Update `scripts/qa.mjs` page-name checks to the new tabs (Do, Life, City, Biz, Money, Build).
 
 ## T-002 · Promote the planned skills — open
