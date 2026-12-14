@@ -389,3 +389,6 @@
 .property-room .furniture-list{gap:4px}
 .property-room .furniture-list>div{padding:4px 0;border-top:1px solid #293345}
 @media(max-width:420px){.property-rooms{grid-template-columns:1fr}}
+
+.city-map-roads polyline{fill:none;stroke:#f2f4f8;stroke-width:1.05;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;opacity:.9}
+.city-map-node{z-index:3}
