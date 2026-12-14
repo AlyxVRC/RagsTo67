@@ -4,8 +4,13 @@ This folder is the contract between the **designer** (Claude, via the owner) and
 
 | Who | Owns | Never edits |
 | --- | --- | --- |
-| Designer | `design/` (data, specs, tasks, changelog) | `src/`, `scripts/`, workflows |
-| Implementer | `src/`, `scripts/`, workflows | `design/data`, `design/specs` (ask in `QUESTIONS.md` instead) |
+| Designer (Claude) | `design/` (data, specs, tasks, changelog); also writes code for tickets it claims, preferring separate modules (`src/systems/*.ts`, `src/ui/*.ts`) | tickets claimed by someone else |
+| Implementer (Codex) | `src/`, `scripts/`, workflows | `design/data`, `design/specs` (ask in `QUESTIONS.md` instead) |
+| UI concept agent (Claude twin) | `design/ui/concepts/` (concept screens, HTML/CSS mocks, notes) | `src/`, `design/data`, `design/specs` |
+
+UI concepts are proposals. A concept becomes binding only when the owner approves it and the designer folds it into `specs/ui.md` (or a feature spec) with a ticket. Until then, the implementer follows the specs.
+
+**Claiming:** before starting a ticket, set its status to `doing (codex)` / `doing (claude)` and push that line first. Run `npm run qa` before every push to main.
 
 The implementer **may** edit `TASKS.md` (status/notes) and `QUESTIONS.md`.
 

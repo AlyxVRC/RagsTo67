@@ -1,5 +1,14 @@
 # Design changelog
 
+## 2026-12-14 — Routine: priorities on places
+- Owner: "going to work is a priority on the workplace directly, same for every relevant action."
+- New `specs/routine.md`.
+- `activities.json`: every activity has `at` (home / employer / enrolled / premises / service:<id>), and variants may narrow it. The `location` field is removed (it was only on planned biz_* items). New planned activity `walk` (park).
+- Validator checks `at` selectors against building services.
+- `src/systems/routine.ts`: logic module, scenario-tested (one work entry per job, nearest place wins ties, closed places skipped, old-save migration).
+- Ticket T-012 (claude claims the wiring after T-001).
+- README: ownership table adds the designer writing code by claim and a UI concept agent lane (`design/ui/concepts/`). Concepts become binding only after owner approval.
+
 ## 2026-12-14 — T-011 built by the designer
 - `src/ui/dashboard.ts` and its CSS. Hooks in `main.ts`: `dashHost`, `dashData`, `snapshotDay`, `bindDashboard` in `render()` and `updateDashboardLive` in `renderLive()`.
 - The old Overview page is replaced. The activity-time graph moved to Finance.

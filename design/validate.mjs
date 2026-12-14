@@ -111,6 +111,18 @@ if (db.tiles) {
   }
   for (const [id, z] of T.defaultLayout) { const t = tiles.get(id); if (!t) errors.push(`tiles.defaultLayout: unknown tile ${id}`); else { if (!t.sizes.includes(z)) errors.push(`tiles.defaultLayout: ${id} can't be ${z}`); if (t.status !== "live") errors.push(`tiles.defaultLayout: ${id} is not live`); } }
 }
+// Routine: where activities happen (specs/routine.md)
+const serviceIds = new Set([...ids("building_types").values()].flatMap(b => b.services ?? []));
+const atOk = (x, where) => {
+  if (["home", "employer", "enrolled", "premises"].includes(x)) return;
+  if (x.startsWith("service:")) { if (!serviceIds.has(x.slice(8))) errors.push(`${where}: no building offers service ${x.slice(8)}`); return; }
+  errors.push(`${where}: bad place selector ${x}`);
+};
+for (const a of ids("activities").values()) {
+  if (!a.at?.length) errors.push(`activities.${a.id}: missing at`);
+  for (const x of a.at ?? []) atOk(x, `activities.${a.id}.at`);
+  for (const v of a.variants) for (const x of v.at ?? []) { atOk(x, `activities.${a.id}.${v.id}.at`); if (!a.at?.includes(x)) errors.push(`activities.${a.id}.${v.id}.at: ${x} not in activity at`); }
+}
 for (const w of warnings) console.warn("warn:", w);
 for (const e of errors) console.error("ERROR:", e);
 console.log(`design data: ${files.length} files, ${errors.length} errors, ${warnings.length} warnings`);

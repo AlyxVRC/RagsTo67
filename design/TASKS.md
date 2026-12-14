@@ -75,3 +75,15 @@ Implement `specs/dashboard.md` with `data/tiles.json`, matching mock `ui/screens
 - Build every `status: "live"` tile now. Planned tiles appear in the Add sheet only.
 - QA: add/remove/resize/reorder survive reload; no horizontal overflow at 360 px; tile taps go to their link.
 
+## T-012 · Routine: priorities live on places — doing (claude) (Part A done; Part B starts when T-001 is `done`)
+Spec: `specs/routine.md`. Data: `activities.json → at` and `variants[].at`.
+- **Part A (done by designer):** `src/systems/routine.ts` is pure logic. It covers place slots per activity, per-place variants, `setPriority`, `defaultRoutine`, `syncRoutine` (work per job, study per course, move home, drop dead entries), `migrateRoutine` for old saves, `chooseEntry` (priority score − travel, skips closed places) and `groupByPlace`.
+- **Part B (claude, after T-001):** wire it into `main.ts`.
+  - `game.routine` with migration.
+  - Replace `chooseAction`, `selectedJobId` and `selectedCourseId` automation with `chooseEntry`; reuse `dailyScheduleScore` for the score.
+  - "Your routine here" section in the building sheet, with Do now.
+  - Do tab grouped by place, plus suggestions.
+  - Priority badges on map dots.
+  - Dashboard `next_up` shows the place.
+- **Codex: please don't refactor `chooseAction`, `canStart`, `activityTargetLocation` or `prioritiesView` until Part B lands.** Everything else in `main.ts` is fine.
+

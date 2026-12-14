@@ -1,5 +1,5 @@
 {
-  "_doc": "Mirror of makeActions() in src/main.ts. priority = default 0-4 (0 disabled, 1 highest). variants = 'approach' options; skill = skill gain per completed session.",
+  "_doc": "Activities the character can do. priority = default for new saves (0-4; 0 disabled, 1 highest), applied to the home entries only. variants = approach options; skill = skill gain per completed session. at = where it can be done (specs/routine.md): home | employer (one routine entry per job, at the job's employer) | enrolled (at the provider of each enrolled course) | premises (the player's business) | service:<id> (any building whose building_types.services lists <id>; landmarks via locations.buildingType). variant.at narrows where that variant is available (omitted = everywhere the activity is).",
   "items": [
     {
       "id": "eat",
@@ -18,7 +18,10 @@
             "hunger": 34,
             "mood": 8
           },
-          "skill": 0
+          "skill": 0,
+          "at": [
+            "service:eat_out"
+          ]
         },
         {
           "id": "cheap",
@@ -28,7 +31,11 @@
           "effects": {
             "hunger": 25
           },
-          "skill": 0
+          "skill": 0,
+          "at": [
+            "service:eat_out",
+            "service:cafe"
+          ]
         },
         {
           "id": "takeaway",
@@ -39,7 +46,10 @@
             "hunger": 20,
             "mood": 3
           },
-          "skill": 0
+          "skill": 0,
+          "at": [
+            "service:eat_out"
+          ]
         },
         {
           "id": "cook",
@@ -50,8 +60,16 @@
             "hunger": 32,
             "energy": -4
           },
-          "skill": 0
+          "skill": 0,
+          "at": [
+            "home"
+          ]
         }
+      ],
+      "at": [
+        "home",
+        "service:eat_out",
+        "service:cafe"
       ]
     },
     {
@@ -93,6 +111,10 @@
           },
           "skill": 0
         }
+      ],
+      "at": [
+        "home",
+        "service:sleep_paid"
       ]
     },
     {
@@ -124,6 +146,10 @@
           },
           "skill": 0
         }
+      ],
+      "at": [
+        "home",
+        "service:shower"
       ]
     },
     {
@@ -168,6 +194,9 @@
           },
           "skill": 1
         }
+      ],
+      "at": [
+        "employer"
       ]
     },
     {
@@ -223,6 +252,11 @@
           },
           "skill": 1
         }
+      ],
+      "at": [
+        "home",
+        "enrolled",
+        "service:study"
       ]
     },
     {
@@ -243,7 +277,10 @@
             "hunger": -15,
             "mood": 8
           },
-          "skill": 5
+          "skill": 5,
+          "at": [
+            "service:workout"
+          ]
         },
         {
           "id": "normal",
@@ -269,6 +306,10 @@
           },
           "skill": 1
         }
+      ],
+      "at": [
+        "home",
+        "service:workout"
       ]
     },
     {
@@ -288,7 +329,10 @@
             "mood": 25,
             "energy": -5
           },
-          "skill": 0
+          "skill": 0,
+          "at": [
+            "service:movie"
+          ]
         },
         {
           "id": "home",
@@ -299,8 +343,15 @@
             "mood": 12,
             "energy": -3
           },
-          "skill": 0
+          "skill": 0,
+          "at": [
+            "home"
+          ]
         }
+      ],
+      "at": [
+        "home",
+        "service:movie"
       ]
     },
     {
@@ -324,6 +375,9 @@
           },
           "skill": 0
         }
+      ],
+      "at": [
+        "home"
       ]
     },
     {
@@ -343,7 +397,10 @@
             "social": 30,
             "mood": 6
           },
-          "skill": 0
+          "skill": 0,
+          "at": [
+            "service:cafe"
+          ]
         },
         {
           "id": "night",
@@ -355,8 +412,15 @@
             "mood": 14,
             "energy": -18
           },
-          "skill": 0
+          "skill": 0,
+          "at": [
+            "service:socialise"
+          ]
         }
+      ],
+      "at": [
+        "service:socialise",
+        "service:cafe"
       ]
     },
     {
@@ -383,6 +447,9 @@
           "effects": {},
           "skill": 0
         }
+      ],
+      "at": [
+        "service:groceries"
       ]
     },
     {
@@ -393,7 +460,6 @@
       "selectedVariant": "normal",
       "status": "planned",
       "description": "Sell to waiting customers while open. Nobody serving = customers leave.",
-      "location": "premises",
       "variants": [
         {
           "id": "normal",
@@ -406,6 +472,9 @@
           },
           "skill": 2
         }
+      ],
+      "at": [
+        "premises"
       ]
     },
     {
@@ -416,7 +485,6 @@
       "selectedVariant": "normal",
       "status": "planned",
       "description": "Turn supplies into sellable units (or work the job backlog).",
-      "location": "premises",
       "variants": [
         {
           "id": "normal",
@@ -429,6 +497,9 @@
           },
           "skill": 2
         }
+      ],
+      "at": [
+        "premises"
       ]
     },
     {
@@ -439,7 +510,6 @@
       "selectedVariant": "normal",
       "status": "planned",
       "description": "Travel to a wholesaler and buy supplies (or place an order). Errand-type task.",
-      "location": "premises",
       "variants": [
         {
           "id": "normal",
@@ -451,6 +521,9 @@
           },
           "skill": 0
         }
+      ],
+      "at": [
+        "premises"
       ]
     },
     {
@@ -461,7 +534,6 @@
       "selectedVariant": "normal",
       "status": "planned",
       "description": "Flyers, posts, word of mouth. Raises awareness.",
-      "location": "premises",
       "variants": [
         {
           "id": "normal",
@@ -473,6 +545,9 @@
           },
           "skill": 2
         }
+      ],
+      "at": [
+        "premises"
       ]
     },
     {
@@ -483,7 +558,6 @@
       "selectedVariant": "normal",
       "status": "planned",
       "description": "Clear the admin backlog. Backlog > 10h on the 1st of the month = €200 fine.",
-      "location": "premises",
       "variants": [
         {
           "id": "normal",
@@ -496,6 +570,9 @@
           },
           "skill": 2
         }
+      ],
+      "at": [
+        "premises"
       ]
     },
     {
@@ -506,7 +583,6 @@
       "selectedVariant": "normal",
       "status": "planned",
       "description": "One-to-ones, training. Raises staff morale and their skill gain.",
-      "location": "premises",
       "variants": [
         {
           "id": "normal",
@@ -518,6 +594,9 @@
           },
           "skill": 2
         }
+      ],
+      "at": [
+        "premises"
       ]
     },
     {
@@ -528,7 +607,6 @@
       "selectedVariant": "normal",
       "status": "planned",
       "description": "Keeps the cleanliness score up (satisfaction factor).",
-      "location": "premises",
       "variants": [
         {
           "id": "normal",
@@ -541,6 +619,33 @@
           },
           "skill": 0
         }
+      ],
+      "at": [
+        "premises"
+      ]
+    },
+    {
+      "id": "walk",
+      "name": "Go for a walk",
+      "category": "Personal development",
+      "priority": 0,
+      "selectedVariant": "stroll",
+      "status": "planned",
+      "variants": [
+        {
+          "id": "stroll",
+          "label": "Stroll",
+          "minutes": 40,
+          "cost": 0,
+          "effects": {
+            "mood": 10,
+            "energy": -4
+          },
+          "skill": 0.2
+        }
+      ],
+      "at": [
+        "service:walk"
       ]
     }
   ]

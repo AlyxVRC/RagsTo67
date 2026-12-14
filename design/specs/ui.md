@@ -22,7 +22,7 @@ The owner prefers the UI of the earlier "Open Late" prototype. Refit the current
 | Tab | Content | Replaces |
 | --- | --- | --- |
 | **Home** | Modular tile dashboard (`specs/dashboard.md`), opens on load | Overview |
-| **Do** | Status block; fulfilment bar (compact); priority list | Overview (metrics move to Money/Life), Priorities |
+| **Do** | Status block; fulfilment bar (compact); **Your routine**: priorities grouped by place (`specs/routine.md`) | Overview (metrics move to Money/Life), Priorities |
 | **Life** | Character (traits, skills grouped by category, negative habits red), Work (jobs with weekly-hours bars, apply list), Education (courses with progress, enrol list), activity log at the bottom | Character, Work, Education |
 | **City** | The node map (keep it — it's good) above a filterable building list (chips by type, sorted by travel time). Tap a building/node → bottom sheet with its services/offerings and "Go there" / action buttons | City |
 | **Biz** | Placeholder card "Start a business (Phase 3)" until business exists | — |
@@ -30,6 +30,7 @@ The owner prefers the UI of the earlier "Open Late" prototype. Refit the current
 | **Build** (sheet, not a tab — opened from Properties tiles, home/office building sheet, Money → Properties) | Home/Office toggle; floor space bar `used / total m²`; rooms as cards with their furniture (sell), storage list, catalog | property interior views |
 
 ## Priority list (Do tab) — the key screen (`1-do.png`)
+> Since `specs/routine.md`, rows are grouped by **place** (home first) rather than by category; priorities are set per place, also from the building sheet in City. The row layout below still applies.
 - Grouped under small uppercase headings by `category` (Essential needs, Work duties, Education, …).
 - Each row: activity icon, name, second line "<location> · here / N min away" (or why unavailable), and on the right a **segmented control `1 2 3 4 –`**, each segment ≥44px tall, selected segment filled with its priority colour. Tapping sets it directly.
 - The "Approach" variant picker moves into a tap on the row (bottom sheet listing variants with minutes, cost, effects) instead of an inline `<select>`.
