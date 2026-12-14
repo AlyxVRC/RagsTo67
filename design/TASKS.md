@@ -2,6 +2,8 @@
 
 Status: `open` → `doing` → `done` (add a one-line note) or `blocked` (explain in QUESTIONS.md).
 
+**Claiming (both agents now write code):** before starting a ticket, change its status to `doing (codex)` or `doing (claude)` and push that one-line change to main first. Never start a ticket someone else has claimed. The designer (Claude) picks tickets that touch separate files where possible, e.g. `src/ui/*.ts`, and keeps `main.ts` hooks small.
+
 > **Note to Codex (2026-12-14):** the T-001 commits on main failed `npm run qa` (tsc errors in `src/systems/character.ts`), so Pages stopped deploying. The designer patched the 3 type errors in `fc6e1c4`. Please run `npm run qa` before every push to main. The designer also changed `src/main.ts` (T-000 phone layout, map gestures in `setupCityMapGestures`/`selectMapNode`): keep them when refactoring.
 Work top to bottom. Keep `npm run qa` green; update `scripts/qa.mjs` where it greps for literals that moved to JSON.
 
@@ -23,7 +25,7 @@ Owner's phone screenshot: `design/ui/screens/bug-2026-12-14-city-phone.jpg` (And
 5. **Tab bar:** keep 5 tabs but ≤ 56px tall; current tab clearly marked.
 6. Add a QA check at 360×740 with Playwright if available in CI (or a CSS check otherwise): no element wider than the viewport, top bar height ≤ 80px, modal has a close button.
 
-## T-001 · Load live data from design/data — open
+## T-001 · Load live data from design/data — doing (codex) (needs, skills, traits, qualifications done; jobs, courses, locations, furniture, activities, homes still hard-coded in main.ts)
 Replace hard-coded arrays in `src/` with imports from `design/data/*.json`, filtered to `status: "live"`:
 `needs` (needDefinitions), `skills` (skillNames + SkillKey list), `traits` (traitInfo), `activities` (makeActions), `jobs`, `courses`, `locations` + `neighbourhoods`, `furniture` (furnitureCatalog), `homes` (starter apartment rooms).
 - Job `employer` is now a location id: drop the `employerLocation` maps.
@@ -61,7 +63,7 @@ Implement `specs/city.md`: seeded generation from `districts.json` + `building_t
 ## T-010 · Living economy: buildings hire and drive markets — open (after T-009; landmarks-only version may start after T-001)
 Implement `specs/economy.md`: a firm per relevant building (`building_types.firm`, landmarks via `locations.buildingType`), daily tick (demand split by price/quality/reputation/district, inputs from suppliers with import fallback, wages, rent), vacancies opened/filled/raised by firms (job centre + building sheet "Jobs here"), layoffs with player notice + severance, weekly price moves, firm closing/opening into vacant units, monthly rents, economy cycle, market news. Player hours count as staff capacity; player purchases count as firm sales; the player's business shares demand with rivals via the same `attract` formula (replaces static `rivalShare`). QA: headless 90-day sim on a fixed seed stays inside `economy.balanceTargets`, no NaN. Phone rules from T-000 apply.
 
-## T-011 · Home dashboard with modular tiles — open (after T-001; do with or right after T-005)
+## T-011 · Home dashboard with modular tiles — done (by designer, `src/ui/dashboard.ts`; all 19 live tiles, edit mode, add sheet, long-press reorder, daily history. Not done: money-change reasons for cash flow (needed when that tile goes live), Build as a sheet (left to T-005). Home is the first tab, but the game still opens on City.)
 Implement `specs/dashboard.md` with `data/tiles.json`, matching mock `ui/screens/7-dashboard.png`:
 - Home tab first in the tab bar.
 - 4/6/8-column dense grid with sizes s/m/w/l/xl.

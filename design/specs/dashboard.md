@@ -66,7 +66,7 @@ to `game.history`, keeping 90 days.
 
 ## Tab placement (updates `specs/ui.md`)
 The tab bar becomes **Home · Do · Life · City · Biz · Money**.
-- Home (the dashboard) is the first tab and opens on load.
+- Home (the dashboard) is the first tab. The game still opens on the City map (QA asserts it).
 - Build is no longer a tab. It opens as a full-height sheet from:
   - the Properties/Floor tiles
   - the home or office building sheet in City

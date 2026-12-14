@@ -1,5 +1,11 @@
 # Design changelog
 
+## 2026-12-14 — T-011 built by the designer
+- `src/ui/dashboard.ts` and its CSS. Hooks in `main.ts`: `dashHost`, `dashData`, `snapshotDay`, `bindDashboard` in `render()` and `updateDashboardLive` in `renderLive()`.
+- The old Overview page is replaced. The activity-time graph moved to Finance.
+- The bottom-nav "Menu" is now "Home".
+- TASKS.md has a claiming rule for tickets.
+
 ## 2026-12-14 — Home dashboard + map gestures
 - **Map pinch fixed directly in `src/` by the designer** (owner report "pinching is fucked"):
   - Pinch now zooms around the fingers.

@@ -1,5 +1,6 @@
 import "./style.css";
 import { addSkill, decaySkills, skillNames, type SkillKey } from "./systems/skills";
+import { bindDashboard, dashboardPage, leaveDashboard, normaliseDashboard, pushHistory, updateDashboardLive, type DashboardState, type DashData, type HistoryPoint } from "./ui/dashboard";
 import { activityInterest, activeNeedKeys, learningMultiplier, needDefinitions, skillLearningMultiplier, startingNeeds, startingSkillLevels, traitInfo, type NeedKey, type TraitId, type QualificationId } from "./systems/character";
 
 type Priority = 0 | 1 | 2 | 3 | 4;
@@ -18,7 +19,7 @@ type CityLocation = { id: string; name: string; neighbourhood: string; kind: str
 type PropertyRoom = { id: string; name: string; floorSize: number; furniture: string[] };
 type Property = { id: string; name: string; kind: "home" | "office"; floorSize: number; owned: boolean; furniture: string[]; rooms: PropertyRoom[] };
 type FurnitureItem = { id: string; name: string; area: number; price: number; description: string; buff: string };
-type Game = { properties: Property[]; groceries: number; city: CityState; activityStats: ActivityStats; jobId: string | null; jobExperience: number; employments: Employment[]; selectedJobId: string | null; enrolments: Enrolment[]; selectedCourseId: string | null; workPerformance: number; fulfilment: number; aspirationProgress: number; aspirationRewardClaimed: boolean; traits: TraitId[]; qualifications: QualificationId[]; day: number; minute: number; cash: number; bank: number; needs: Record<string, number>; skills: number; skillLevels: Record<SkillKey, number>; running: boolean; speed: number; current: string; active: ActiveActivity | null; courseMinutes: number; diplomaEarned: boolean; log: string[]; actions: Action[] };
+type Game = { dashboard?: DashboardState; history?: HistoryPoint[]; properties: Property[]; groceries: number; city: CityState; activityStats: ActivityStats; jobId: string | null; jobExperience: number; employments: Employment[]; selectedJobId: string | null; enrolments: Enrolment[]; selectedCourseId: string | null; workPerformance: number; fulfilment: number; aspirationProgress: number; aspirationRewardClaimed: boolean; traits: TraitId[]; qualifications: QualificationId[]; day: number; minute: number; cash: number; bank: number; needs: Record<string, number>; skills: number; skillLevels: Record<SkillKey, number>; running: boolean; speed: number; current: string; active: ActiveActivity | null; courseMinutes: number; diplomaEarned: boolean; log: string[]; actions: Action[] };
 
 function buildCityRoadNetwork(positions:Record<string,{x:number;y:number}>,seed:number):{roads:[string,string][];bends:Record<string,number>} {
  const xs=[10,26,42,58,74,90],ys=[10,26,42,58,74,90];
@@ -62,6 +63,7 @@ const makeActions = (): Action[] => [
 const initial: Game = { properties: [{ id: "apartment", name: "Starter apartment", kind: "home", floorSize: 36, owned: false, furniture: [], rooms: [{id:"living",name:"Living area",floorSize:16,furniture:[]},{id:"bedroom",name:"Bedroom",floorSize:12,furniture:[]},{id:"kitchen",name:"Kitchen",floorSize:8,furniture:[]}] }], groceries: 0, city: { homeNeighbourhood: "residential", locationId: "home", map: generateCityMap() }, activityStats: {}, jobId: null, jobExperience: 0, employments: [], selectedJobId: null, enrolments: [{ courseId: "business-management", progressMinutes: 0, monthHours: 0, period: 0 }], selectedCourseId: "business-management", workPerformance: 100, fulfilment: 55, aspirationProgress: 0, aspirationRewardClaimed: false, traits: ["bookworm", "disciplined"], qualifications: ["computer-science"], day: 1, minute: 8 * 60, cash: 180, bank: 820, needs: startingNeeds(["bookworm", "disciplined"]), skills: 0, skillLevels: startingSkillLevels(["bookworm", "disciplined"]), running: false, speed: 1, current: "Free time", active: null, courseMinutes: 0, diplomaEarned: false, log: ["You moved into a small apartment. A new day begins."], actions: makeActions() };
 
 let game: Game = load();
+game.dashboard = normaliseDashboard(game.dashboard); game.history ??= [];
 let timer: number | undefined;
 let lastFrame = 0;
 const app = document.querySelector<HTMLDivElement>("#app")!;
@@ -99,7 +101,7 @@ function gainSkill(key: SkillKey, amount: number) {
 }
 function advanceClock(minutes: number) {
   game.minute += minutes;
-  while (game.minute >= 1440) { game.minute -= 1440; game.day++; addLog("A new day begins."); }
+  while (game.minute >= 1440) { game.minute -= 1440; game.day++; addLog("A new day begins."); snapshotDay(); }
 }
 function canStart(a: Action, allowTravel = false) {
   const v = selected(a);
@@ -280,38 +282,6 @@ function prioritySummary() {
 }
 function feedItem(icon: string, title: string, detail: string, tag = "") {
   return `<article class="feed-item"><span class="feed-icon">${icon}</span><div class="feed-copy"><strong>${title}</strong><small>${detail}</small></div>${tag ? `<span class="feed-tag">${tag}</span>` : ""}</article>`;
-}
-function dashboardView() {
-  const job = jobs.find(x => x.id === game.selectedJobId) ?? jobs.find(x => x.id === game.employments[0]?.jobId);
-  const recent = game.log.slice(0,3).map(line => feedItem("•", line, "Recent")).join("");
-  const selectedCourse = courses.find(x => x.id === game.selectedCourseId);
-  const selectedEnrolment = game.enrolments.find(x => x.courseId === game.selectedCourseId);
-  const learningPct = selectedCourse && selectedEnrolment ? Math.min(100, selectedEnrolment.progressMinutes / (selectedCourse.totalHours * 60) * 100) : 0;
-  const shortcuts = [
-    ["work","▣","Work",job ? job.title : "Find a job"],
-    ["priorities","◎","Priorities","Manage routine"],
-    ["character","♙","Character","Traits & skills"],
-    ["education","▤","Education",selectedCourse ? (learningPct >= 100 ? "Qualification earned" : Math.round(learningPct) + "% complete") : "Choose a course"],
-    ["city","⌖","City","Explore places"],
-    ["finance","€","Finance","Money & budget"]
-  ];
-  return `<section class="home-welcome"><div><span class="eyebrow">DAY ${game.day} · ${clock(game.minute)}</span><h1>Good day.</h1><p>${game.active ? `Currently ${game.current.toLowerCase()}.` : "Your life, at a glance. Choose what to do next."}</p></div><button class="home-play" id="home-run">${game.running ? "Ⅱ" : "▶"} <span>${game.running ? "Pause" : "Run life"}</span></button></section>
-  <section class="home-metrics">
-    <article class="metric-card"><span>WALLET</span><strong>€${game.cash.toFixed(0)}</strong><small>Available cash</small></article>
-    <article class="metric-card"><span>BANK</span><strong>€${game.bank.toFixed(0)}</strong><small>Savings</small></article>
-    <article class="metric-card"><span>FULFILMENT</span><strong>${Math.round(game.fulfilment)}%</strong><small>${fulfilmentTier(Math.round(game.fulfilment))} tier</small></article>
-    <article class="metric-card"><span>CAREER</span><strong>${game.employments.length ? "Employed" : "Unemployed"}</strong><small>${game.employments.length ? game.employments.length + " active job" + (game.employments.length === 1 ? "" : "s") : "Start earning wages"}</small></article>
-  </section>
-  <section class="home-modules">
-    <div class="section-title"><div><h2>Quick access</h2><p>Your main systems</p></div><span>6 MODULES</span></div>
-    <div class="module-grid">${shortcuts.map(([id,icon,label,detail]) => `<button class="module-card" data-page="${id}"><span class="module-icon">${icon}</span><span class="module-copy"><strong>${label}</strong><small>${detail}</small></span><span class="module-arrow">↗</span></button>`).join("")}</div>
-  </section>
-  ${activityAverageGraph()}
-  <section class="home-lower">
-    <div class="panel home-activity"><div class="section-title"><div><h2>Life feed</h2><p>Recent events and activity</p></div><span class="live-pill">● LIVE</span></div><div class="feed-list">${feedItem("◷", game.active ? game.current : "Free time", game.active ? `${Math.ceil(game.active.remaining)} min remaining` : "No activity in progress", game.active ? "ACTIVE" : "IDLE")}${recent || feedItem("•","A new day begins","Your story starts here.")}</div></div>
-    <div class="home-progress"><section class="panel home-course"><div class="section-title"><div><h2>Current goal</h2><p>${selectedCourse?.title ?? "No course selected"}</p></div><b>${Math.round(learningPct)}%</b></div><div class="course-progress"><i style="width:${learningPct}%"></i></div><small>${selectedCourse && selectedEnrolment ? (learningPct >= 100 ? "Qualification earned" : `${(selectedEnrolment.progressMinutes / 60).toFixed(1)} of ${selectedCourse.totalHours} study hours`) : "Enrol in a course to set a learning goal."}</small><button class="module-link" data-page="education">View education <span>→</span></button></section>
-    </div>
-  </section>`;
 }
 function actionRelevant(a: Action) {
  const needs=game.needs;
@@ -544,9 +514,50 @@ function setupCityMapGestures() {
  viewport.addEventListener("click",e=>{if(e.detail!==0&&(e.target as HTMLElement).closest("[data-map-node]")){e.stopPropagation();e.preventDefault();}},true);
  viewport.addEventListener("wheel",e=>{e.preventDefault();const next=Math.max(MIN,Math.min(MAX,scale*(e.deltaY<0?1.12:.89)));const p=local(e.clientX,e.clientY),ratio=next/scale;tx=p.x-(p.x-tx)*ratio;ty=p.y-(p.y-ty)*ratio;scale=next;apply();},{passive:false});
 }
+// --- Home dashboard adapter (src/ui/dashboard.ts) ---
+const jobLevelNames=["Junior","Senior","Supervisor","Manager"];
+function moodValue(){ const v=Object.values(game.needs); return v.length?v.reduce((a,b)=>a+b,0)/v.length:50; }
+function snapshotDay(){ pushHistory(game.history ??= [], { day: game.day, cash: game.cash, bank: game.bank, mood: moodValue(), fulfilment: game.fulfilment, needs: { ...game.needs } }); }
+function dashData(): DashData {
+ const current=cityLocations.find(x=>x.id===game.city.locationId) ?? cityLocations[0];
+ const officeOwned=game.properties.some(p=>p.id==="office");
+ const next=game.actions.filter(a=>a.priority>0&&actionRelevant(a)).sort((a,b)=>a.priority-b.priority).map(a=>a.name);
+ const travel=game.city.travel;
+ return {
+  day: game.day, clock: clock(game.minute),
+  now: { title: travel?`Travelling to ${cityLocations.find(x=>x.id===travel.target)?.name??"destination"}`:game.active?game.current:"Free time",
+   detail: travel?`${Math.ceil(travel.remaining)} min`:game.active?`${Math.ceil(game.active.remaining)} min`:current.name,
+   progress: travel?(1-travel.remaining/travel.total)*100:game.active?(1-game.active.remaining/game.active.total)*100:0, next },
+  needs: activeNeedKeys(game.traits).map(k=>({ id:k, label:needDefinitions[k].label, value:game.needs[k]??0 })),
+  mood: moodValue(), fulfilment: game.fulfilment, fulfilmentTier: fulfilmentTier(Math.round(game.fulfilment)),
+  skills: Object.entries(game.skillLevels).filter(([k])=>skillNames[k]).map(([id,level])=>({ id, label:skillNames[id], level })),
+  log: game.log,
+  jobs: game.employments.map(e=>{ const j=jobs.find(x=>x.id===e.jobId); return { id:e.jobId, title:j?.title??e.jobId, employer:j?.employer??"", level:jobLevelNames[e.level]??"", hours:e.period===currentWeek()?e.hours:0, quota:j?.weeklyHours??0 }; }),
+  study: game.enrolments.map(e=>{ const c=courses.find(x=>x.id===e.courseId); return { id:e.courseId, title:c?.title??e.courseId, hours:e.period===currentMonth()?e.monthHours:0, quota:c?.monthlyHours??0, progress:c?e.progressMinutes/(c.totalHours*60)*100:0 }; }),
+  cash: game.cash, bank: game.bank,
+  properties: game.properties.map(p=>({ id:p.id, name:p.name, used:usedFloor(p), total:p.floorSize, owned:p.owned })),
+  pantry: game.groceries,
+  places: cityLocations.filter(x=>x.id!=="office"||officeOwned).map(p=>({ id:p.id, name:p.name, here:p.id===current.id, minutes:Math.max(3,Math.round(4+cityRouteDistance(current.id,p.id,game.city.homeNeighbourhood,game.city.map)*7)) })),
+  history: game.history ?? []
+ };
+}
+const dashHost = {
+ data: dashData,
+ state: () => game.dashboard!,
+ save,
+ rerender: () => render(),
+ go: (link: string, tileType: string) => {
+  leaveDashboard();
+  if (link.startsWith("city:")) { const id=link.slice(5); activePage="city"; if(cityLocations.some(x=>x.id===id)){ game.city.selectedLocationId=id; openCityPopup(); } save(); render(); return; }
+  const tab=link.replace(/^(tab|sheet):/,"");
+  const page=tileType==="work_week"||tileType==="job"?"work":tileType==="study_month"?"education":({ do:"priorities", life:"character", money:"finance", city:"city", biz:"home", job_centre:"work" } as Record<string,string>)[tab];
+  if(tab==="build"){ activePage="city"; game.city.selectedLocationId="home"; openCityPopup(); render(); return; }
+  activePage=page??"home"; render();
+ }
+};
 function render() {
   const progress = game.active ? Math.round((1 - game.active.remaining / game.active.total) * 100) : 0;
-  let pageContent = activePage === "home" ? dashboardView() : activePage === "priorities" ? prioritiesView() : activePage === "character" ? characterView() : activePage === "education" ? educationView() : activePage === "work" ? workView() : activePage === "finance" ? financeView() : activePage === "city" ? cityView() : placeholderView(activePage);
+  let pageContent = activePage === "home" ? dashboardPage(dashHost) : activePage === "priorities" ? prioritiesView() : activePage === "character" ? characterView() : activePage === "education" ? educationView() : activePage === "work" ? workView() : activePage === "finance" ? financeView() + activityAverageGraph() : activePage === "city" ? cityView() : placeholderView(activePage);
   app.innerHTML = `<main class="shell ${activePage==="city"?"city-mode":""}">
     <header class="top"><div class="header-current-task"><small>CURRENT TASK</small><strong id="current-activity">${game.city.travel?`Travelling to ${cityLocations.find(x=>x.id===game.city.travel!.target)?.name??"destination"}`:game.current}</strong><span id="activity-remaining">${game.city.travel?`${Math.ceil(game.city.travel.remaining)} min travel remaining`:game.active?`${Math.ceil(game.active.remaining)} min remaining`:"Ready for the next activity"}</span><div class="activity-progress" id="activity-progress" style="${game.active||game.city.travel?"":"display:none"}"><i style="width:${game.active?Math.round((1-game.active.remaining/game.active.total)*100):game.city.travel?Math.round((1-game.city.travel.remaining/game.city.travel.total)*100):0}%"></i></div></div><div class="header-brand"><div class="brand">OPEN<span>LATE</span></div><div class="sub">DAY <span id="day">${game.day}</span> · <span id="clock">${clock(game.minute)}</span></div></div><button class="header-menu" data-page="home">Menu</button><div class="money"><small>WALLET</small><strong id="wallet">€${game.cash.toFixed(0)}</strong><small>BANK <span id="bank">${game.bank.toFixed(0)}</span></small></div></header>
     <section class="status-strip"><div class="needs">${activeNeedKeys(game.traits).map(key=>needBar(key)).join("")}</div>
@@ -555,17 +566,18 @@ function render() {
     <div class="workspace"><aside class="side-nav"><div class="nav-caption">GAME</div>${[["home","⌂","Overview"],["priorities","◎","Priorities"],["character","♙","Character"],["education","▤","Education"],["work","▣","Work"],["city","⌖","City"],["finance","€","Finance"]].map(([id,icon,label]) => `<button data-page="${id}" class="${activePage===id?"active":""}"><span>${icon}</span>${label}${id==="priorities"?`<em>${game.actions.filter(a=>a.priority>0).length}</em>`:""}</button>`).join("")}<div class="nav-foot"><button id="reset" class="text-button">Reset save</button></div></aside>
       <section class="page-area"><div class="mobile-page-title"><span>${pageTitles[activePage] ?? "Overview"}</span><button data-page="priorities">◎ Priorities</button></div>${pageContent}</section>
     </div>
-    <nav class="bottom-nav">${[["home","⌂","Menu"],["priorities","◎","Tasks"],["character","♙","Person"],["work","▣","Work"],["city","⌖","City"]].map(([id,icon,label]) => `<button data-page="${id}" class="${activePage===id?"active":""}"><span>${icon}</span><small>${label}</small></button>`).join("")}</nav>
+    <nav class="bottom-nav">${[["home","⌂","Home"],["priorities","◎","Tasks"],["character","♙","Person"],["work","▣","Work"],["city","⌖","City"]].map(([id,icon,label]) => `<button data-page="${id}" class="${activePage===id?"active":""}"><span>${icon}</span><small>${label}</small></button>`).join("")}</nav>
     <footer><span>OpenLate · Web prototype</span><span>Autosaved</span></footer>
   </main>`;
   setupCityMapGestures();
+  if (activePage === "home") bindDashboard(app);
   app.querySelectorAll<HTMLButtonElement>("[data-apply]").forEach(b => b.addEventListener("click", () => { const job = jobs.find(x => x.id === b.dataset.apply); if (!job || game.employments.some(e => e.jobId === job.id) || game.skillLevels[job.requirement] < job.minimum) return; game.employments.push({ jobId: job.id, hours: 0, period: currentWeek(), totalHours: 0, level: 0 }); game.jobId = game.jobId ?? job.id; game.selectedJobId = job.id; game.workPerformance = 100; addLog(`Hired as ${job.title} at ${job.employer} (${job.weeklyHours} h/week).`); save(); render(); }));
   app.querySelectorAll<HTMLButtonElement>("[data-quit-job]").forEach(b => b.addEventListener("click", () => { const id=b.dataset.quitJob; const job=jobs.find(x=>x.id===id); if(id&&confirm(`Resign from ${job?.employer ?? "this job"}?`)){game.employments=game.employments.filter(e=>e.jobId!==id);if(game.selectedJobId===id)game.selectedJobId=game.employments[0]?.jobId??null;game.jobId=game.employments[0]?.jobId??null;addLog(`You resigned from ${job?.employer??"your job"}.`);save();render();} }));
   app.querySelectorAll<HTMLButtonElement>("[data-select-job]").forEach(b=>b.addEventListener("click",()=>{game.selectedJobId=b.dataset.selectJob??null;save();render();}));
   app.querySelectorAll<HTMLButtonElement>("[data-enrol-course]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.enrolCourse;if(id&&!game.enrolments.some(e=>e.courseId===id)){game.enrolments.push({courseId:id,progressMinutes:0,monthHours:0,period:currentMonth()});game.selectedCourseId=id;addLog(`Enrolled in ${courses.find(c=>c.id===id)?.title}.`);save();render();}}));
   app.querySelectorAll<HTMLButtonElement>("[data-select-course]").forEach(b=>b.addEventListener("click",()=>{game.selectedCourseId=b.dataset.selectCourse??null;save();render();}));
   app.querySelectorAll<HTMLButtonElement>("[data-drop-course]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.dropCourse;if(id){game.enrolments=game.enrolments.filter(e=>e.courseId!==id);if(game.selectedCourseId===id)game.selectedCourseId=game.enrolments[0]?.courseId??null;addLog(`Withdrew from ${courses.find(c=>c.id===id)?.title??"course"}.`);save();render();}}));
-  app.querySelectorAll<HTMLButtonElement>("[data-page]").forEach(b => b.addEventListener("click", () => { activePage = b.dataset.page ?? "home"; if(cityPopupOpen){ cityPopupOpen=false; if(history.state?.rtSheet) history.replaceState(null,""); } render(); }));
+  app.querySelectorAll<HTMLButtonElement>("[data-page]").forEach(b => b.addEventListener("click", () => { if(activePage==="home") leaveDashboard(); activePage = b.dataset.page ?? "home"; if(cityPopupOpen){ cityPopupOpen=false; if(history.state?.rtSheet) history.replaceState(null,""); } render(); }));
   app.querySelectorAll<HTMLButtonElement>("[data-priority]").forEach(b => b.addEventListener("click", () => { const a = game.actions.find(x => x.id === b.dataset.action)!; a.priority = Number(b.dataset.priority) as Priority; save(); render(); }));
   app.querySelectorAll<HTMLSelectElement>("[data-variant]").forEach(s => s.addEventListener("change", () => { const a = game.actions.find(x => x.id === s.dataset.variant)!; a.selectedVariant = s.value; save(); render(); }));
   app.querySelectorAll<HTMLButtonElement>("[data-do]").forEach(b => b.addEventListener("click", () => { if (!game.active) { startActivity(game.actions.find(x => x.id === b.dataset.do)!); render(); } }));
@@ -664,6 +676,7 @@ function render() {
   app.querySelector<HTMLButtonElement>("#reset")?.addEventListener("click", () => { if (confirm("Reset your OpenLate save?")) { stopRun(); game = structuredClone(initial); save(); render(); } });
 }
 function renderLive() {
+  if (activePage === "home") updateDashboardLive(app);
   const setText = (selector: string, value: string) => {
     const element = app.querySelector<HTMLElement>(selector);
     if (element) element.textContent = value;
