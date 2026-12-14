@@ -1,0 +1,46 @@
+{
+  "_doc": "Company size and management positions. Every firm has a size tier; its firm.staff ranges (building_types) are scaled by staffMult and management slots are added on top. fields: per building_types category, the job used for each management tier and the title shown for it (titles override the generic job title). See specs/positions.md.",
+  "sizes": [
+    { "id": "micro",  "label": "Micro",  "staffMult": 0.5, "wageMult": 0.95, "supervisorPer": 0, "managers": 0, "directors": 0, "note": "Owner-run: no management posts." },
+    { "id": "small",  "label": "Small",  "staffMult": 1.0, "wageMult": 1.0,  "supervisorPer": 4, "maxSupervisors": 1, "managers": 0, "directors": 0 },
+    { "id": "medium", "label": "Medium", "staffMult": 1.8, "wageMult": 1.05, "supervisorPer": 6, "managers": 1, "directors": 0 },
+    { "id": "large",  "label": "Large",  "staffMult": 3.0, "wageMult": 1.12, "supervisorPer": 6, "managersPerSupervisors": 3, "managers": 1, "directors": 1 }
+  ],
+  "growth": {
+    "reviewEveryDays": 30,
+    "growIf": { "utilisationAbove": 0.9, "cashDays": 60 },
+    "shrinkIf": { "utilisationBelow": 0.45, "orCashBelow": 0 },
+    "maxStepPerReview": 1
+  },
+  "internalFirstDays": 3,
+  "managementEffect": {
+    "supervisorOnShiftBoost": 0.1,
+    "managerQualityDriftPerDay": 0.2,
+    "noManagerQualityDriftPerDay": -0.3,
+    "weeklyProfitBonus": { "supervisor": 0, "manager": 0.02, "director": 0.03 }
+  },
+  "defaultSizes": {
+    "Retail": ["micro", "small", "medium"],
+    "Food & drink": ["micro", "small", "medium"],
+    "Nightlife": ["small", "medium"],
+    "Leisure": ["small", "medium"],
+    "Finance": ["small", "medium", "large"],
+    "Commercial property": ["small", "medium", "large"],
+    "Education": ["medium", "large"],
+    "Health": ["small", "medium", "large"],
+    "Manufacturing": ["small", "medium", "large"],
+    "Civic & political": ["medium", "large"]
+  },
+  "fields": {
+    "Retail":              { "supervisor": { "job": "supervisor", "title": "Shift Supervisor" },  "manager": { "job": "manager", "title": "Store Manager" },        "director": { "job": "director", "title": "Regional Director" } },
+    "Food & drink":        { "supervisor": { "job": "supervisor", "title": "Floor Supervisor", "requires": { "anyOf": [ { "qual": "food-hygiene" }, { "tenure": { "hours": 40, "field": true } } ] } }, "manager": { "job": "manager", "title": "Restaurant Manager" }, "director": { "job": "director", "title": "Operations Director" } },
+    "Nightlife":           { "supervisor": { "job": "supervisor", "title": "Bar Supervisor" },    "manager": { "job": "manager", "title": "Venue Manager" },        "director": { "job": "director", "title": "Group Director" } },
+    "Leisure":             { "supervisor": { "job": "supervisor", "title": "Duty Supervisor" },   "manager": { "job": "manager", "title": "General Manager" },      "director": { "job": "director", "title": "Leisure Director" } },
+    "Finance":             { "supervisor": { "job": "supervisor", "title": "Team Leader" },       "manager": { "job": "manager", "title": "Branch Manager", "requires": { "anyOf": [ { "qual": "accounting-cert" }, { "qual": "business-management" } ] } }, "director": { "job": "director", "title": "Regional Director" } },
+    "Commercial property": { "supervisor": { "job": "supervisor", "title": "Team Leader" },       "manager": { "job": "manager", "title": "Office Manager" },       "director": { "job": "director", "title": "Managing Director" } },
+    "Education":           { "supervisor": { "job": "supervisor", "title": "Head of Department", "requires": { "qual": "teaching-cert" } }, "manager": { "job": "manager", "title": "Deputy Head" }, "director": { "job": "director", "title": "Principal" } },
+    "Health":              { "supervisor": { "job": "supervisor", "title": "Charge Nurse", "requires": { "qual": "nursing-diploma" } }, "manager": { "job": "manager", "title": "Practice Manager" }, "director": { "job": "director", "title": "Medical Director" } },
+    "Manufacturing":       { "supervisor": { "job": "line_supervisor", "title": "Line Supervisor" }, "manager": { "job": "manager", "title": "Plant Manager" },     "director": { "job": "director", "title": "Operations Director" } },
+    "Civic & political":   { "supervisor": { "job": "supervisor", "title": "Senior Officer" },    "manager": { "job": "manager", "title": "Department Head" },      "director": { "job": "director", "title": "City Director" } }
+  }
+}

@@ -14,6 +14,8 @@ Depends on T-001 (data loading) and T-009 (generated city). Until T-009 lands, a
 
 ## 1. Firm state (saved per building)
 
+> Company size, management posts and per-place positions: see `positions.md` (T-013). `staff` ranges below are scaled by size.
+
 ```
 Firm {
   buildingId, typeId, kind: seller|reseller|producer|institution
@@ -98,7 +100,7 @@ cash   += revenue − costs
 
 ## 6. Hiring, wages and layoffs (labour market)
 
-These rules make buildings the hirers.
+These rules make buildings the hirers. Management vacancies are internal-only for a few days first (`positions.md` §5).
 
 - **Open a vacancy:** utilisation above `hireWhenUtilisationAbove` for `hireAfterDays`, staff below max for a job, and cash ≥ `hireNeedsCashDays` of costs. Open one vacancy for the job with the lowest capacity per staff, at the current wage.
 - **Replace leavers:** each NPC has a 0.3%/day chance to quit. Their slot reopens as a vacancy.

@@ -1,5 +1,5 @@
 {
-  "_doc": "Job templates. wage = EUR/hour at level 0 (base; buildings offer base x district x firm wage mult, see specs/economy.md). weeklyHours = quota. family = labour pool (unskilled/skilled/professional) used for NPC hiring speed. requires: {skill,level} | {qual} | {anyOf:[...]}. levels: promotion ladder. employer = legacy landmark location id (still used by live code until T-010; templates without employer are offered by any building whose firm.staff lists them).",
+  "_doc": "Job templates. wage = EUR/hour at level 0 (base; buildings offer base x district x firm wage mult, see specs/economy.md). weeklyHours = quota. family = labour pool (unskilled/skilled/professional) used for NPC hiring speed. requires: {skill,level} | {qual} | {anyOf:[...]}. levels: promotion ladder. tier = supervisor|manager|director for management posts (slots come from positions.json, not firm.staff). requires also takes {tenure:{hours,field?,tier?}} (hours worked in the same building category, optionally in that tier) and {all:[...]}. employer = legacy landmark location id (still used by live code until T-010; templates without employer are offered by any building whose firm.staff lists them).",
   "items": [
     {
       "id": "retail",
@@ -554,8 +554,18 @@
       "wage": 18,
       "weeklyHours": 36,
       "requires": {
-        "skill": "management",
-        "level": 20
+        "anyOf": [
+          {
+            "tenure": {
+              "hours": 40,
+              "field": true
+            }
+          },
+          {
+            "skill": "management",
+            "level": 20
+          }
+        ]
       },
       "description": "Run a production shift.",
       "skillXp": {
@@ -583,7 +593,8 @@
           "payMult": 1.4,
           "hoursToReach": 200
         }
-      ]
+      ],
+      "tier": "supervisor"
     },
     {
       "id": "technician",
@@ -852,6 +863,160 @@
           "title": "Manager",
           "payMult": 1.4,
           "hoursToReach": 200
+        }
+      ]
+    },
+    {
+      "id": "supervisor",
+      "title": "Supervisor",
+      "status": "planned",
+      "family": "skilled",
+      "tier": "supervisor",
+      "wage": 15.5,
+      "weeklyHours": 32,
+      "requires": {
+        "anyOf": [
+          {
+            "tenure": {
+              "hours": 40,
+              "field": true
+            }
+          },
+          {
+            "skill": "management",
+            "level": 15
+          }
+        ]
+      },
+      "description": "Run shifts and the frontline team. Title depends on the field (see positions.json).",
+      "skillXp": {
+        "management": 0.5,
+        "leadership": 0.3,
+        "communication": 0.2
+      },
+      "levels": [
+        {
+          "title": "New",
+          "payMult": 1,
+          "hoursToReach": 0
+        },
+        {
+          "title": "Established",
+          "payMult": 1.08,
+          "hoursToReach": 80
+        },
+        {
+          "title": "Experienced",
+          "payMult": 1.16,
+          "hoursToReach": 200
+        },
+        {
+          "title": "Veteran",
+          "payMult": 1.25,
+          "hoursToReach": 400
+        }
+      ]
+    },
+    {
+      "id": "manager",
+      "title": "Manager",
+      "status": "planned",
+      "family": "professional",
+      "tier": "manager",
+      "wage": 21,
+      "weeklyHours": 40,
+      "requires": {
+        "anyOf": [
+          {
+            "tenure": {
+              "hours": 100,
+              "field": true,
+              "tier": "supervisor"
+            }
+          },
+          {
+            "all": [
+              {
+                "qual": "business-management"
+              },
+              {
+                "tenure": {
+                  "hours": 200,
+                  "field": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "description": "Run the whole site: staffing, quality and targets. Paid a share of weekly profit.",
+      "skillXp": {
+        "management": 0.6,
+        "leadership": 0.4
+      },
+      "levels": [
+        {
+          "title": "New",
+          "payMult": 1,
+          "hoursToReach": 0
+        },
+        {
+          "title": "Established",
+          "payMult": 1.08,
+          "hoursToReach": 80
+        },
+        {
+          "title": "Experienced",
+          "payMult": 1.16,
+          "hoursToReach": 200
+        },
+        {
+          "title": "Veteran",
+          "payMult": 1.25,
+          "hoursToReach": 400
+        }
+      ]
+    },
+    {
+      "id": "director",
+      "title": "Director",
+      "status": "planned",
+      "family": "professional",
+      "tier": "director",
+      "wage": 30,
+      "weeklyHours": 40,
+      "requires": {
+        "tenure": {
+          "hours": 200,
+          "field": true,
+          "tier": "manager"
+        }
+      },
+      "description": "Top post at a large firm. Paid a bigger share of weekly profit.",
+      "skillXp": {
+        "management": 0.5,
+        "leadership": 0.6
+      },
+      "levels": [
+        {
+          "title": "New",
+          "payMult": 1,
+          "hoursToReach": 0
+        },
+        {
+          "title": "Established",
+          "payMult": 1.08,
+          "hoursToReach": 80
+        },
+        {
+          "title": "Experienced",
+          "payMult": 1.16,
+          "hoursToReach": 200
+        },
+        {
+          "title": "Veteran",
+          "payMult": 1.25,
+          "hoursToReach": 400
         }
       ]
     }

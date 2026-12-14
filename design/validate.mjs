@@ -28,7 +28,8 @@ const req = (r, where, owner) => {
   if (!r) return;
   if (r.skill) ref(skills, r.skill, where, owner);
   if (r.qual) ref(quals, r.qual, where, owner);
-  for (const a of r.anyOf ?? []) req(a, where, owner);
+  for (const a of [...(r.anyOf ?? []), ...(r.all ?? [])]) req(a, where, owner);
+  if (r.tenure && (!(r.tenure.hours > 0) || (r.tenure.tier && !["supervisor", "manager", "director"].includes(r.tenure.tier)))) errors.push(`${where}: bad tenure ${JSON.stringify(r.tenure)}`);
 };
 for (const s of skills.values()) { if (s.parent) ref(skills, s.parent, `skills.${s.id}.parent`); for (const r of s.requires ?? []) ref(skills, r, `skills.${s.id}.requires`); }
 for (const t of traits.values()) {
@@ -77,6 +78,18 @@ const kinds = new Set([...ids("premises").values()].map(p => p.kind));
 for (const b of ids("businesses").values()) for (const k of b.premisesKinds) if (!kinds.has(k)) errors.push(`businesses.${b.id}: no premises of kind ${k}`);
 // Economy (specs/economy.md)
 const markets = ids("markets"), btypes = ids("building_types"), jobIds = ids("jobs");
+// positions.json: size tiers + management posts per field (specs/positions.md)
+const P = db.positions ?? {}, sizeIds = new Set((P.sizes ?? []).map(z => z.id));
+const cats = new Set([...btypes.values()].filter(b => b.firm).map(b => b.category));
+for (const [cat, zs] of Object.entries(P.defaultSizes ?? {})) { if (!cats.has(cat)) errors.push(`positions.defaultSizes: unknown category ${cat}`); for (const z of zs) if (!sizeIds.has(z)) errors.push(`positions.defaultSizes.${cat}: unknown size ${z}`); }
+for (const cat of cats) if (!P.fields?.[cat]) errors.push(`positions.fields: missing category ${cat}`);
+for (const [cat, f] of Object.entries(P.fields ?? {})) for (const tier of ["supervisor", "manager", "director"]) {
+  const t = f[tier]; if (!t) { errors.push(`positions.fields.${cat}: missing ${tier}`); continue; }
+  const j = jobIds.get(t.job); if (!j) errors.push(`positions.fields.${cat}.${tier}: unknown job ${t.job}`); else if (j.tier !== tier) errors.push(`positions.fields.${cat}.${tier}: job ${t.job} has tier ${j.tier}`);
+  if (!t.title) errors.push(`positions.fields.${cat}.${tier}: no title`);
+  req(t.requires, `positions.fields.${cat}.${tier}.requires`);
+}
+for (const l of locs.values()) if (l.firmSize && !sizeIds.has(l.firmSize)) errors.push(`locations.${l.id}.firmSize: unknown size ${l.firmSize}`);
 for (const m of markets.values()) {
   if (!["consumer", "input", "export"].includes(m.kind)) errors.push(`markets.${m.id}: bad kind ${m.kind}`);
   for (const k of Object.keys(m.inputs ?? {})) { const t = markets.get(k); if (!t) errors.push(`markets.${m.id}.inputs: unknown market ${k}`); else if (t.kind !== "input") errors.push(`markets.${m.id}.inputs: ${k} is not an input market`); }
@@ -86,7 +99,9 @@ for (const [k, c] of Object.entries(db.markets?.demandCurves ?? {})) if (c.lengt
 for (const b of btypes.values()) {
   const f = b.firm; if (!f) continue;
   if (!["seller", "reseller", "producer", "institution"].includes(f.kind)) errors.push(`building_types.${b.id}.firm: bad kind ${f.kind}`);
-  for (const [j, r] of Object.entries(f.staff)) { if (!jobIds.has(j)) errors.push(`building_types.${b.id}.firm.staff: unknown job ${j}`); if (r.length !== 2 || r[0] > r[1]) errors.push(`building_types.${b.id}.firm.staff.${j}: bad range`); }
+  if (f.sizes) for (const z of f.sizes) if (!sizeIds.has(z)) errors.push(`building_types.${b.id}.firm.sizes: unknown size ${z}`);
+  if (!(f.sizes ?? db.positions?.defaultSizes?.[b.category])) errors.push(`building_types.${b.id}: no size tiers for category ${b.category}`);
+  for (const [j, r] of Object.entries(f.staff)) { if (jobIds.get(j)?.tier) errors.push(`building_types.${b.id}.firm.staff: ${j} is a management post (comes from positions.json)`); if (!jobIds.has(j)) errors.push(`building_types.${b.id}.firm.staff: unknown job ${j}`); if (r.length !== 2 || r[0] > r[1]) errors.push(`building_types.${b.id}.firm.staff.${j}: bad range`); }
   for (const s of [...(f.sells ?? []), ...(f.produces ?? []), ...(f.producesOneOf ?? [])]) if (!markets.has(s.market)) errors.push(`building_types.${b.id}.firm: unknown market ${s.market}`);
   if (f.kind !== "institution" && !(f.sells?.length || f.produces?.length || f.producesOneOf?.length)) errors.push(`building_types.${b.id}.firm: ${f.kind} sells nothing`);
 }

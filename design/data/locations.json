@@ -1,5 +1,5 @@
 {
-  "_doc": "City destinations. x,y are 0-100 map coords (src regenerates positions per seed; these are defaults). companyType groups competitors in the same niche: the City buildings menu filters by it. open: [openHour, closeHour] (24 = midnight). buildingType: the building_types id this landmark counts as, so it gets that type's firm (staff, sells, prices). rival:<business> landmarks are AI-run businesses from businesses.json.",
+  "_doc": "City destinations. x,y are 0-100 map coords (src regenerates positions per seed; these are defaults). companyType groups competitors in the same niche: the City buildings menu filters by it. open: [openHour, closeHour] (24 = midnight). buildingType: the building_types id this landmark counts as, so it gets that type's firm (staff, sells, prices). rival:<business> landmarks are AI-run businesses from businesses.json. firmSize = landmark's company size tier (positions.json sizes); generated buildings roll one from their type's sizes.",
   "neighbourhoods": [
     {
       "id": "centre",
@@ -62,7 +62,8 @@
         }
       },
       "status": "live",
-      "buildingType": "supermarket"
+      "buildingType": "supermarket",
+      "firmSize": "medium"
     },
     {
       "id": "discount_grocer",
@@ -85,7 +86,8 @@
         }
       },
       "status": "planned",
-      "buildingType": "supermarket"
+      "buildingType": "supermarket",
+      "firmSize": "small"
     },
     {
       "id": "fresh_market",
@@ -108,7 +110,8 @@
         }
       },
       "status": "planned",
-      "buildingType": "corner_shop"
+      "buildingType": "corner_shop",
+      "firmSize": "micro"
     },
     {
       "id": "civic",
@@ -130,7 +133,8 @@
           "minutes": 60
         }
       },
-      "buildingType": "city_hall"
+      "buildingType": "city_hall",
+      "firmSize": "large"
     },
     {
       "id": "cinema",
@@ -146,7 +150,8 @@
         24
       ],
       "status": "live",
-      "buildingType": "cinema"
+      "buildingType": "cinema",
+      "firmSize": "small"
     },
     {
       "id": "deli",
@@ -162,7 +167,8 @@
         21
       ],
       "status": "live",
-      "buildingType": "takeaway"
+      "buildingType": "takeaway",
+      "firmSize": "micro"
     },
     {
       "id": "park",
@@ -190,7 +196,8 @@
         22
       ],
       "status": "live",
-      "buildingType": "warehouse"
+      "buildingType": "warehouse",
+      "firmSize": "medium"
     },
     {
       "id": "college",
@@ -206,7 +213,8 @@
         21
       ],
       "status": "live",
-      "buildingType": "college"
+      "buildingType": "college",
+      "firmSize": "large"
     },
     {
       "id": "culinary_school",
@@ -222,7 +230,8 @@
         20
       ],
       "status": "planned",
-      "buildingType": "vocational_school"
+      "buildingType": "vocational_school",
+      "firmSize": "medium"
     },
     {
       "id": "furniture",
@@ -242,7 +251,8 @@
         "priceMult": 1
       },
       "status": "live",
-      "buildingType": "furniture_store"
+      "buildingType": "furniture_store",
+      "firmSize": "small"
     },
     {
       "id": "budget_furniture",
@@ -262,7 +272,8 @@
         "priceMult": 0.75
       },
       "status": "planned",
-      "buildingType": "furniture_store"
+      "buildingType": "furniture_store",
+      "firmSize": "small"
     },
     {
       "id": "design_furniture",
@@ -282,7 +293,8 @@
         "priceMult": 1.6
       },
       "status": "planned",
-      "buildingType": "furniture_store"
+      "buildingType": "furniture_store",
+      "firmSize": "micro"
     },
     {
       "id": "office",
@@ -309,7 +321,8 @@
         19
       ],
       "status": "live",
-      "buildingType": "cafe"
+      "buildingType": "cafe",
+      "firmSize": "micro"
     },
     {
       "id": "restaurant",
@@ -325,7 +338,8 @@
         23
       ],
       "status": "live",
-      "buildingType": "restaurant"
+      "buildingType": "restaurant",
+      "firmSize": "small"
     },
     {
       "id": "gym",
@@ -341,7 +355,8 @@
         22
       ],
       "status": "live",
-      "buildingType": "gym"
+      "buildingType": "gym",
+      "firmSize": "small"
     },
     {
       "id": "nightlife",
@@ -357,7 +372,8 @@
         24
       ],
       "status": "live",
-      "buildingType": "bar"
+      "buildingType": "bar",
+      "firmSize": "small"
     },
     {
       "id": "arcade",
@@ -392,7 +408,8 @@
         "bank": "harbour"
       },
       "status": "planned",
-      "buildingType": "bank"
+      "buildingType": "bank",
+      "firmSize": "medium"
     },
     {
       "id": "bank_easy",
@@ -411,7 +428,8 @@
         "bank": "quickloan"
       },
       "status": "planned",
-      "buildingType": "bank"
+      "buildingType": "bank",
+      "firmSize": "small"
     },
     {
       "id": "letting_budget",
@@ -430,7 +448,8 @@
         "homes": "budget"
       },
       "status": "planned",
-      "buildingType": "letting_agent"
+      "buildingType": "letting_agent",
+      "firmSize": "small"
     },
     {
       "id": "letting_prime",
@@ -449,7 +468,8 @@
         "homes": "prime"
       },
       "status": "planned",
-      "buildingType": "letting_agent"
+      "buildingType": "letting_agent",
+      "firmSize": "small"
     },
     {
       "id": "clinic",
@@ -470,7 +490,8 @@
         }
       },
       "status": "planned",
-      "buildingType": "clinic"
+      "buildingType": "clinic",
+      "firmSize": "small"
     },
     {
       "id": "office_park",
@@ -486,7 +507,8 @@
         19
       ],
       "status": "planned",
-      "buildingType": "office_building"
+      "buildingType": "office_building",
+      "firmSize": "large"
     },
     {
       "id": "commercial_agent",
@@ -505,7 +527,8 @@
         "premises": "all"
       },
       "status": "planned",
-      "buildingType": "commercial_agent"
+      "buildingType": "commercial_agent",
+      "firmSize": "small"
     },
     {
       "id": "wholesale_cheap",
@@ -528,7 +551,8 @@
         }
       },
       "status": "planned",
-      "buildingType": "wholesaler"
+      "buildingType": "wholesaler",
+      "firmSize": "medium"
     },
     {
       "id": "wholesale_fast",
@@ -551,7 +575,8 @@
         }
       },
       "status": "planned",
-      "buildingType": "wholesaler"
+      "buildingType": "wholesaler",
+      "firmSize": "small"
     },
     {
       "id": "rival_coffee",

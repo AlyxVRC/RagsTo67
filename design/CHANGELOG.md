@@ -1,5 +1,16 @@
 # Design changelog
 
+## 2026-12-14 — Positions (T-013 spec)
+- `specs/positions.md`: each place has several positions. The field (`building_types.firm.staff`) decides which jobs exist; company size (micro/small/medium/large) scales headcount and adds management posts with field titles (Shift Supervisor, Charge Nurse, Plant Manager, Principal…).
+- New `data/positions.json`: sizes, growth review, management effects, default sizes by category, titles by field.
+- `jobs.json`:
+  - New planned templates `supervisor`, `manager` and `director` (`tier`).
+  - New requirement forms: `tenure` (hours in the same field or tier) and `all`.
+  - `line_supervisor` is now a supervisor-tier post, so it was removed from factory `staff`.
+- `locations.json`: `firmSize` for 25 landmarks.
+- `validate.mjs`: checks sizes, fields, tiers and tenure.
+- Decision: one post per firm for the player; promotion is a move inside the firm.
+
 ## 2026-12-14 — T-012 wired (designer)
 - Priorities now live on places in the game. The old per-action priority list is gone from the Do tab (now "Your routine").
 - `scripts/qa.mjs`: the chooser and priority-screen checks now target the routine functions.

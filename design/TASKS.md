@@ -63,6 +63,19 @@ Implement `specs/city.md`: seeded generation from `districts.json` + `building_t
 ## T-010 · Living economy: buildings hire and drive markets — open (after T-009; landmarks-only version may start after T-001)
 Implement `specs/economy.md`: a firm per relevant building (`building_types.firm`, landmarks via `locations.buildingType`), daily tick (demand split by price/quality/reputation/district, inputs from suppliers with import fallback, wages, rent), vacancies opened/filled/raised by firms (job centre + building sheet "Jobs here"), layoffs with player notice + severance, weekly price moves, firm closing/opening into vacant units, monthly rents, economy cycle, market news. Player hours count as staff capacity; player purchases count as firm sales; the player's business shares demand with rivals via the same `attract` formula (replaces static `rivalShare`). QA: headless 90-day sim on a fixed seed stays inside `economy.balanceTargets`, no NaN. Phone rules from T-000 apply.
 
+## T-013 · Positions: several jobs per place by size and field — open (after T-010; data and spec ready)
+Implement `specs/positions.md` with `data/positions.json`:
+- `Firm.size` (landmarks use `locations.firmSize`; others roll from `defaultSizes`), with headcount and wage scaled by size.
+- Management slots per size, with titles per field (generic `supervisor`/`manager`/`director` templates; Manufacturing uses `line_supervisor`).
+- `tenure` and `all` requirements; `game.tenure` per category.
+- Employments keyed by `(placeId, jobId)`, with migration.
+- One post per firm. Promotion = move within the firm, keeping hours and renaming the routine entry. Internal-first vacancies.
+- Size review every 30 days.
+- Management effects (supervisor boost, manager quality drift, profit bonus).
+- Rename level titles to Junior/Senior/Lead/Principal in jobs.json and `jobLevelNames`.
+- UI: building sheet "Jobs here" rows, job centre grouping and filters, place name on employment cards.
+- QA: a 90-day seeded sim. Management slot counts match the size rules; a player promoted at the market keeps their hours and routine priority; an old save migrates.
+
 ## T-011 · Home dashboard with modular tiles — done (by designer, `src/ui/dashboard.ts`; all 19 live tiles, edit mode, add sheet, long-press reorder, daily history. Not done: money-change reasons for cash flow (needed when that tile goes live), Build as a sheet (left to T-005). Home is the first tab, but the game still opens on City.)
 Implement `specs/dashboard.md` with `data/tiles.json`, matching mock `ui/screens/7-dashboard.png`:
 - Home tab first in the tab bar.
