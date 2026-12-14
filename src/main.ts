@@ -111,8 +111,29 @@ function autoTravelTo(target:string):number {
  addLog(`Started walking to ${cityLocations.find(x=>x.id===target)?.name??target} (${minutes} min).`);
  return minutes;
 }
+function dailyScheduleScore(a:Action):number {
+ const v=selected(a), hour=game.minute/60;
+ const priority=(5-a.priority)*42;
+ const interest=activityInterest(a.id,game.traits)*4;
+ const urgency=Object.entries(v.effects).reduce((sum,[key,effect])=>{
+  const value=game.needs[key]??70;
+  if(effect!>0) return sum+Math.max(0,75-value)*Math.min(1,effect!/25)*1.25;
+  if(effect!<0) return sum-Math.max(0,38-value)*Math.min(1,Math.abs(effect!)/20)*1.4;
+  return sum;
+ },0);
+ let routine=0;
+ if(a.id==="sleep") routine=hour>=20||hour<6?42:hour>=6&&hour<9?12:-28;
+ if(a.id==="eat") routine=(hour>=7&&hour<10?10:0)+(hour>=12&&hour<15?16:0)+(hour>=18&&hour<21?14:0);
+ if(a.id==="work") routine=hour>=8&&hour<12?34:hour>=12&&hour<16?24:hour>=16&&hour<18?8:-40;
+ if(a.id==="study") routine=hour>=9&&hour<17?18:hour>=17&&hour<20?5:-16;
+ if(a.id==="workout") routine=hour>=7&&hour<10?14:hour>=16&&hour<20?18:-12;
+ if(a.id==="movie") routine=hour>=18&&hour<23?18:-20;
+ const fatiguePenalty=(a.id==="work"||a.id==="study"||a.id==="workout")&&((game.needs.energy??70)<35)?-55:0;
+ return priority+interest+urgency+routine+fatiguePenalty;
+}
 function chooseAction() {
-  return game.actions.filter(a => a.priority > 0 && canStart(a, true)).sort((a, b) => ((5 - b.priority) * 60 + activityInterest(b.id, game.traits)) - ((5 - a.priority) * 60 + activityInterest(a.id, game.traits)) || a.name.localeCompare(b.name))[0];
+ return game.actions.filter(a=>a.priority>0&&canStart(a,true))
+  .sort((a,b)=>dailyScheduleScore(b)-dailyScheduleScore(a)||a.name.localeCompare(b.name))[0];
 }
 function startActivity(a: Action, automatic = false) {
   if (game.active || !canStart(a)) return;
