@@ -95,7 +95,7 @@ function finishActivity() {
   if (a.id === "study" && "routine" in game.needs) game.needs.routine = clamp(game.needs.routine + 4);
   if (a.id === "work" && "routine" in game.needs) game.needs.routine = clamp(game.needs.routine + 5);
   const gain = v.skill ?? 0;
-  if (a.id === "work") { gainSkill("discipline", gain * .35); gainSkill("accounting", gain * .25); gainSkill("business", gain * .4); const job = jobs.find(x => x.id === game.selectedJobId); const contract = game.employments.find(x => x.jobId === game.selectedJobId); if (job && contract) { if (contract.period !== currentWeek()) { contract.period = currentWeek(); contract.hours = 0; } const needs = activeNeedKeys(game.traits).reduce((sum, key) => sum + (game.needs[key] ?? 70), 0) / Math.max(1, activeNeedKeys(game.traits).length); game.workPerformance = Math.round(Math.max(50, Math.min(115, 65 + needs * .35))); const hours = v.minutes / 60; const paidHours = Math.min(hours, Math.max(0, job.weeklyHours - contract.hours)); const pay = job.wage * paidHours * (game.workPerformance / 100); game.cash += pay; contract.hours += hours; game.jobExperience += hours; addLog(`${job.employer} paid €${pay.toFixed(2)} for your shift (${game.workPerformance}% performance).`); if (contract.hours >= job.weeklyHours) addLog(`Weekly hours target met at ${job.employer}.`); } }
+  if (a.id === "work") { gainSkill("discipline", gain * .35); gainSkill("accounting", gain * .25); gainSkill("business", gain * .4); const job = jobs.find(x => x.id === game.selectedJobId); const contract = game.employments.find(x => x.jobId === game.selectedJobId); if (job && contract) { if (contract.period !== currentWeek()) { contract.period = currentWeek(); contract.hours = 0; } const needs = activeNeedKeys(game.traits).reduce((sum, key) => sum + (game.needs[key] ?? 70), 0) / Math.max(1, activeNeedKeys(game.traits).length); game.workPerformance = Math.round(Math.max(50, Math.min(115, 65 + needs * .35))); const hours = v.minutes / 60; const paidHours = Math.min(hours, Math.max(0, job.weeklyHours - contract.hours)); const pay = job.wage * paidHours * (game.workPerformance / 100); game.cash += pay; contract.hours = Math.min(job.weeklyHours, contract.hours + hours); game.jobExperience += paidHours; addLog(`${job.employer} paid €${pay.toFixed(2)} for your shift (${game.workPerformance}% performance).`); if (contract.hours >= job.weeklyHours) addLog(`Weekly hours target met at ${job.employer}.`); } }
   if (a.id === "study") { gainSkill("discipline", gain * .25); gainSkill("accounting", gain * .45); gainSkill("business", gain * .3); }
   if (a.id === "workout") gainSkill("fitness", gain);
   if (a.id === "eat" && v.id === "cook") gainSkill("cooking", 1.5);
@@ -157,14 +157,16 @@ function feedItem(icon: string, title: string, detail: string, tag = "") {
   return `<article class="feed-item"><span class="feed-icon">${icon}</span><div class="feed-copy"><strong>${title}</strong><small>${detail}</small></div>${tag ? `<span class="feed-tag">${tag}</span>` : ""}</article>`;
 }
 function dashboardView() {
-  const job = jobs.find(x => x.id === game.jobId);
+  const job = jobs.find(x => x.id === game.selectedJobId) ?? jobs.find(x => x.id === game.employments[0]?.jobId);
   const recent = game.log.slice(0,3).map(line => feedItem("•", line, "Recent")).join("");
-  const learningPct = Math.min(100, game.courseMinutes / (120 * 60) * 100);
+  const selectedCourse = courses.find(x => x.id === game.selectedCourseId);
+  const selectedEnrolment = game.enrolments.find(x => x.courseId === game.selectedCourseId);
+  const learningPct = selectedCourse && selectedEnrolment ? Math.min(100, selectedEnrolment.progressMinutes / (selectedCourse.totalHours * 60) * 100) : 0;
   const shortcuts = [
     ["work","▣","Work",job ? job.title : "Find a job"],
     ["priorities","◎","Priorities","Manage routine"],
     ["character","♙","Character","Traits & skills"],
-    ["education","▤","Education",game.diplomaEarned ? "Diploma earned" : Math.round(learningPct) + "% complete"],
+    ["education","▤","Education",selectedCourse ? (learningPct >= 100 ? "Qualification earned" : Math.round(learningPct) + "% complete") : "Choose a course"],
     ["city","⌖","City","Explore places"],
     ["finance","€","Finance","Money & budget"]
   ];
@@ -173,7 +175,7 @@ function dashboardView() {
     <article class="metric-card"><span>WALLET</span><strong>€${game.cash.toFixed(0)}</strong><small>Available cash</small></article>
     <article class="metric-card"><span>BANK</span><strong>€${game.bank.toFixed(0)}</strong><small>Savings</small></article>
     <article class="metric-card"><span>FULFILMENT</span><strong>${Math.round(game.fulfilment)}%</strong><small>${fulfilmentTier(Math.round(game.fulfilment))} tier</small></article>
-    <article class="metric-card"><span>CAREER</span><strong>${job ? "Employed" : "Unemployed"}</strong><small>${job ? job.title : "Start earning wages"}</small></article>
+    <article class="metric-card"><span>CAREER</span><strong>${game.employments.length ? "Employed" : "Unemployed"}</strong><small>${game.employments.length ? game.employments.length + " active job" + (game.employments.length === 1 ? "" : "s") : "Start earning wages"}</small></article>
   </section>
   <section class="home-modules">
     <div class="section-title"><div><h2>Quick access</h2><p>Your main systems</p></div><span>6 MODULES</span></div>
@@ -182,7 +184,7 @@ function dashboardView() {
   ${activityAverageGraph()}
   <section class="home-lower">
     <div class="panel home-activity"><div class="section-title"><div><h2>Life feed</h2><p>Recent events and activity</p></div><span class="live-pill">● LIVE</span></div><div class="feed-list">${feedItem("◷", game.active ? game.current : "Free time", game.active ? `${Math.ceil(game.active.remaining)} min remaining` : "No activity in progress", game.active ? "ACTIVE" : "IDLE")}${recent || feedItem("•","A new day begins","Your story starts here.")}</div></div>
-    <div class="home-progress"><section class="panel home-course"><div class="section-title"><div><h2>Current goal</h2><p>Business Management Diploma</p></div><b>${Math.round(learningPct)}%</b></div><div class="course-progress"><i style="width:${learningPct}%"></i></div><small>${game.diplomaEarned ? "Qualification earned" : `${Math.floor(game.courseMinutes / 60)} of 120 study hours`}</small><button class="module-link" data-page="education">View education <span>→</span></button></section>
+    <div class="home-progress"><section class="panel home-course"><div class="section-title"><div><h2>Current goal</h2><p>${selectedCourse?.title ?? "No course selected"}</p></div><b>${Math.round(learningPct)}%</b></div><div class="course-progress"><i style="width:${learningPct}%"></i></div><small>${selectedCourse && selectedEnrolment ? (learningPct >= 100 ? "Qualification earned" : `${(selectedEnrolment.progressMinutes / 60).toFixed(1)} of ${selectedCourse.totalHours} study hours`) : "Enrol in a course to set a learning goal."}</small><button class="module-link" data-page="education">View education <span>→</span></button></section>
     </div>
   </section>`;
 }
