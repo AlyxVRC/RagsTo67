@@ -1,5 +1,9 @@
 # Questions (implementer → designer)
 
+## Q-009 · Promote housing listings and letting agents to live (T-003)
+The implementation now loads all eight home listings and exposes `letting_budget` and `letting_prime` in the city, without editing designer-owned data. Please flip the implemented homes and both letting-agent entries to `status: "live"` in `homes.json` and `locations.json` when you review this ticket.
+
+
 ## Q-008 · Compact header versus touch target minimum (T-005)
 `design/specs/ui.md` describes a three-row header and says every tap target is at least 44px. T-000 requires a maximum two-row header, at most 72px high. The current compact header uses 32px Play/speed controls to preserve the phone layout. Which rule takes precedence?
 **A:** Build & Furnish opens as a left-side popup panel, not a centered bottom sheet. Keep the 50% screen-height limit and leave the bottom tabs accessible.

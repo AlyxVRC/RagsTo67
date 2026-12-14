@@ -14,10 +14,11 @@ export type RoutineContext = {
   premises: string[];
   /** Places that exist and are visible to the player. */
   placeIds: string[];
+  homeMoveAvailable?: boolean;
 };
 export type PlaceSlot = { placeId: string; ref?: string; selector: string };
 
-const activities = (activitiesDb.items as unknown as (RoutineActivity & { status: string })[]);
+const activities = [...(activitiesDb.items as unknown as (RoutineActivity & { status: string })[]), { id:"move_house", name:"Move house", category:"Housing", priority:1, selectedVariant:"movers", status:"live", at:["home"], variants:[{id:"movers",label:"Hire movers",minutes:120,cost:180,effects:{}},{id:"diy",label:"DIY",minutes:360,cost:0,effects:{energy:-30,mood:-8}}] }] as (RoutineActivity & { status:string })[];
 export const routineActivities = (includePlanned = false): RoutineActivity[] => activities.filter(a => includePlanned || a.status === "live");
 const activityById = new Map(activities.map(a => [a.id, a]));
 
@@ -42,6 +43,7 @@ export const entryId = (activityId: string, placeId: string, ref?: string) => `$
 export function activitySlots(activity: RoutineActivity, ctx: RoutineContext): PlaceSlot[] {
   const visible = new Set(ctx.placeIds);
   const slots: PlaceSlot[] = [];
+  if(activity.id==="move_house"&&!ctx.homeMoveAvailable)return [];
   for (const sel of activity.at ?? []) {
     if (sel === "home") slots.push({ placeId: ctx.homeId, selector: sel });
     else if (sel === "employer") for (const e of ctx.employments) slots.push({ placeId: e.employerId, ref: e.jobId, selector: sel });
@@ -81,7 +83,7 @@ export function setPriority(routine: RoutineEntry[], activityId: string, slot: P
 export function defaultRoutine(ctx: RoutineContext): RoutineEntry[] {
   let r: RoutineEntry[] = [];
   for (const a of routineActivities()) {
-    if (a.priority < 1 || !a.at.includes("home")) continue;
+    if (a.priority < 1 || !a.at.includes("home") || (a.id==="move_house"&&!ctx.homeMoveAvailable)) continue;
     r = setPriority(r, a.id, { placeId: ctx.homeId, selector: "home" }, a.priority as RoutinePriority);
   }
   return r;

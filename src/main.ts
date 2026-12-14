@@ -6,7 +6,8 @@ import { addSkill, decaySkills, negativeSkillKeys, skillCategories, skillNames, 
 import { chooseEntry, groupByPlace, isOpenAt, migrateRoutine, setPriority, slotsAtPlace, syncRoutine, variantsAt, type PlaceSlot, type RoutineContext, type RoutineEntry, type RoutinePriority } from "./systems/routine";
 import { bindDashboard, dashboardPage, leaveDashboard, normaliseDashboard, pushHistory, updateDashboardLive, type DashboardState, type DashData, type HistoryPoint } from "./ui/dashboard";
 import { activityInterest, activeNeedKeys, learningMultiplier, needDefinitions, skillLearningMultiplier, startingNeeds, startingSkillLevels, traitInfo, type NeedKey, type TraitId, type QualificationId } from "./systems/character";
-import { liveActivities, liveCourses, liveFurniture, liveJobs, liveLocations, liveHomes, liveQualifications } from "./data";
+import { allHomes, allLocations, liveActivities, liveCourses, liveFurniture, liveJobs, liveLocations, liveHomes, liveQualifications } from "./data";
+import { housingEligibility, monthlyIncome, payFromBankThenCash, placeFurnitureForMove } from "./systems/housing";
 
 type Priority = 0 | 1 | 2 | 3 | 4;
 
@@ -24,8 +25,10 @@ type CityState = { homeNeighbourhood: string; locationId: string; selectedLocati
 type CityLocation = { id: string; name: string; neighbourhood: string; kind: string; companyType?: string; description: string; x: number; y: number };
 type PropertyRoom = { id: string; name: string; floorSize: number; furniture: string[] };
 type Property = { id: string; name: string; kind: "home" | "office"; floorSize: number; owned: boolean; furniture: string[]; rooms: PropertyRoom[] };
-type FurnitureItem = { id: string; name: string; area: number; price: number; description: string; buff: string };
-type Game = { routine?: RoutineEntry[]; dashboard?: DashboardState; history?: HistoryPoint[]; properties: Property[]; groceries: number; city: CityState; activityStats: ActivityStats; jobId: string | null; jobExperience: number; employments: Employment[]; selectedJobId: string | null; enrolments: Enrolment[]; selectedCourseId: string | null; workPerformance: number; fulfilment: number; aspirationProgress: number; aspirationRewardClaimed: boolean; traits: TraitId[]; qualifications: QualificationId[]; day: number; minute: number; cash: number; bank: number; needs: Record<string, number>; skills: number; skillLevels: Record<SkillKey, number>; running: boolean; speed: number; current: string; active: ActiveActivity | null; courseMinutes: number; diplomaEarned: boolean; log: string[]; actions: Action[] };
+type HomeLease = { homeId:string; rentPerMonth:number; deposit:number; quality:number; prestige:number; fixtures:string[]; nextBillDay:number };
+type PendingLease = Omit<HomeLease,"nextBillDay">;
+type FurnitureItem = { id: string; name: string; area: number; price: number; description: string; buff: string; rooms?:string[] };
+type Game = { routine?: RoutineEntry[]; dashboard?: DashboardState; history?: HistoryPoint[]; properties: Property[]; homeLease?:HomeLease|null; pendingLease?:PendingLease|null; storage?:string[]; rentArrears?:number; groceries: number; city: CityState; activityStats: ActivityStats; jobId: string | null; jobExperience: number; employments: Employment[]; selectedJobId: string | null; enrolments: Enrolment[]; selectedCourseId: string | null; workPerformance: number; fulfilment: number; aspirationProgress: number; aspirationRewardClaimed: boolean; traits: TraitId[]; qualifications: QualificationId[]; day: number; minute: number; cash: number; bank: number; needs: Record<string, number>; skills: number; skillLevels: Record<SkillKey, number>; running: boolean; speed: number; current: string; active: ActiveActivity | null; courseMinutes: number; diplomaEarned: boolean; log: string[]; actions: Action[] };
 
 function buildCityRoadNetwork(positions:Record<string,{x:number;y:number}>,seed:number):{roads:[string,string][];bends:Record<string,number>} {
  const xs=[10,26,42,58,74,90],ys=[10,26,42,58,74,90];
@@ -50,23 +53,24 @@ function buildCityRoadNetwork(positions:Record<string,{x:number;y:number}>,seed:
 function generateCityMap(seed=Math.floor(Math.random()*2147483646)+1):CityMapData {
  let state=seed>>>0; const rand=()=>{state=(state*1664525+1013904223)>>>0;return state/4294967296;};
  const districts:Record<string,{x:number;y:number}>={centre:{x:52,y:43},residential:{x:31,y:61},suburbs:{x:22,y:22},industrial:{x:79,y:73}};
- const groups:Record<string,string[]>={centre:["market","civic","cinema","furniture","cafe","restaurant"],residential:["home","deli"],suburbs:["park","college","gym"],industrial:["logistics","office","nightlife","arcade"]};
+ const groups:Record<string,string[]>={centre:["market","civic","cinema","furniture","cafe","restaurant","letting_prime"],residential:["home","deli","letting_budget"],suburbs:["park","college","gym"],industrial:["logistics","office","nightlife","arcade"]};
  const positions:Record<string,{x:number;y:number}>={};
  for(const [district,ids] of Object.entries(groups)){const hub=districts[district];ids.forEach((id,index)=>{const angle=(index/ids.length)*Math.PI*2+rand()*.45;const radius=4+rand()*9;positions[id]={x:Math.max(7,Math.min(93,hub.x+Math.cos(angle)*radius)),y:Math.max(7,Math.min(93,hub.y+Math.sin(angle)*radius))};});}
  const network=buildCityRoadNetwork(positions,seed);
  return {seed,positions,roads:network.roads,bends:network.bends};
 }
 const variant = (id: string, label: string, minutes: number, cost: number, effects: Partial<Record<NeedKey, number>>, skill = 0): Variant => ({ id, label, minutes, cost, effects, skill });
-const makeActions = (): Action[] => liveActivities.map((item:any) => ({
+const makeActions = (): Action[] => [...liveActivities.map((item:any) => ({
   id:item.id,name:item.name,category:item.category,priority:item.priority as Priority,
   selectedVariant:item.selectedVariant,
   variants:item.variants.map((v:any)=>({id:v.id,label:v.label,minutes:v.minutes,cost:v.cost,effects:v.effects??{},skill:v.skill??0}))
-}));
+})),{id:"move_house",name:"Move house",category:"Housing",priority:1,selectedVariant:"movers",variants:[{id:"movers",label:"Hire movers",minutes:120,cost:180,effects:{}},{id:"diy",label:"DIY",minutes:360,cost:0,effects:{energy:-30,mood:-8}}]}];
 
 const starterHome:any = liveHomes.find((home:any)=>home.id==="apartment");
-const initial: Game = { properties: [{ id: starterHome.id, name: starterHome.name, kind: "home", floorSize: starterHome.floorSize, owned: false, furniture: [], rooms: starterHome.rooms.map((room:any)=>({...room,furniture:[]})) }], groceries: 0, city: { homeNeighbourhood: "residential", locationId: "home", map: generateCityMap() }, activityStats: {}, jobId: null, jobExperience: 0, employments: [], selectedJobId: null, enrolments: [{ courseId: "business-management", progressMinutes: 0, monthHours: 0, period: 0 }], selectedCourseId: "business-management", workPerformance: 100, fulfilment: 55, aspirationProgress: 0, aspirationRewardClaimed: false, traits: ["bookworm", "disciplined"], qualifications: ["computer-science"], day: 1, minute: 8 * 60, cash: 180, bank: 820, needs: startingNeeds(["bookworm", "disciplined"]), skills: 0, skillLevels: startingSkillLevels(["bookworm", "disciplined"]), running: false, speed: 1, current: "Free time", active: null, courseMinutes: 0, diplomaEarned: false, log: ["You moved into a small apartment. A new day begins."], actions: makeActions() };
+const initial: Game = { properties: [{ id: starterHome.id, name: starterHome.name, kind: "home", floorSize: starterHome.floorSize, owned: false, furniture: [], rooms: starterHome.rooms.map((room:any)=>({...room,furniture:[]})) }], homeLease:{homeId:"apartment",rentPerMonth:650,deposit:0,quality:1,prestige:2,fixtures:["bathroom"],nextBillDay:31}, groceries: 0, city: { homeNeighbourhood: "residential", locationId: "home", map: generateCityMap() }, activityStats: {}, jobId: null, jobExperience: 0, employments: [], selectedJobId: null, enrolments: [{ courseId: "business-management", progressMinutes: 0, monthHours: 0, period: 0 }], selectedCourseId: "business-management", workPerformance: 100, fulfilment: 55, aspirationProgress: 0, aspirationRewardClaimed: false, traits: ["bookworm", "disciplined"], qualifications: ["computer-science"], day: 1, minute: 8 * 60, cash: 180, bank: 820, needs: startingNeeds(["bookworm", "disciplined"]), skills: 0, skillLevels: startingSkillLevels(["bookworm", "disciplined"]), running: false, speed: 1, current: "Free time", active: null, courseMinutes: 0, diplomaEarned: false, log: ["You moved into a small apartment. A new day begins."], actions: makeActions() };
 
 let game: Game = load();
+if(!game.actions.some(a=>a.id==="move_house"))game.actions.push(makeActions().find(a=>a.id==="move_house")!);
 game.dashboard = normaliseDashboard(game.dashboard); game.history ??= [];
 let timer: number | undefined;
 let lastFrame = 0;
@@ -100,7 +104,7 @@ function clamp(n: number) { return Math.max(0, Math.min(100, n)); }
 function selected(a: Action) { return a.variants.find(v => v.id === a.selectedVariant) ?? a.variants[0]; }
 function addLog(message: string) { game.log.unshift(message); game.log = game.log.slice(0, 5); }
 function tickNeeds(minutes: number) {
-  for (const key of activeNeedKeys(game.traits)) game.needs[key] = clamp((game.needs[key] ?? 70) - minutes * needDefinitions[key].decay);
+  for (const key of activeNeedKeys(game.traits)) { const atHome=game.city.locationId==="home"; const quality=game.homeLease?.quality??(allHomes.find((h:any)=>h.id==="apartment") as any)?.quality??0; const mult=atHome&&key==="comfort"?1-.08*quality:1; game.needs[key]=clamp((game.needs[key]??70)-minutes*needDefinitions[key].decay*mult); }
   const averageNeeds = activeNeedKeys(game.traits).reduce((sum, key) => sum + (game.needs[key] ?? 70), 0) / Math.max(1, activeNeedKeys(game.traits).length);
   game.fulfilment = clamp(game.fulfilment + (averageNeeds - game.fulfilment) * Math.min(1, minutes / 600));
   decaySkills(game.skillLevels, minutes);
@@ -109,13 +113,15 @@ function gainSkill(key: SkillKey, amount: number) {
   addSkill(game.skillLevels, key, amount * skillLearningMultiplier(key, game.traits));
   game.skills += amount;
 }
+function chargeHousingBills(){const lease=game.homeLease;if(!lease)return;const rent=lease.rentPerMonth,utilities=rent*.08,total=rent+utilities;const paid=payFromBankThenCash(game.bank,game.cash,total);game.bank=paid.bank;game.cash=paid.cash;game.rentArrears=(game.rentArrears??0)+paid.arrears;if(paid.arrears)addLog(`Housing bills short by €${paid.arrears.toFixed(2)}; recorded as arrears.`);else addLog(`Paid rent €${rent.toFixed(2)} and utilities €${utilities.toFixed(2)}.`);lease.nextBillDay+=30;}
 function advanceClock(minutes: number) {
   game.minute += minutes;
-  while (game.minute >= 1440) { game.minute -= 1440; game.day++; addLog("A new day begins."); snapshotDay(); }
+  while (game.minute >= 1440) { game.minute -= 1440; game.day++; if(game.homeLease&&game.day>=game.homeLease.nextBillDay) chargeHousingBills(); if(game.homeLease?.prestige&&"mood" in game.needs)game.needs.mood=clamp(game.needs.mood+.3*game.homeLease.prestige); addLog("A new day begins."); snapshotDay(); }
 }
 function canStart(a: Action, allowTravel = false) {
   const v = selected(a);
   if (game.cash < v.cost) return false;
+  if(a.id==="move_house"&&!game.pendingLease)return false;
   if (a.id === "work") {
     const job = jobs.find(x => x.id === game.selectedJobId);
     if (!job || (!activeEntry && !allowTravel && game.city.locationId !== job.employer)) return false;
@@ -134,6 +140,7 @@ function canStart(a: Action, allowTravel = false) {
 function activityTargetLocation(a: Action): string | null {
  const v=selected(a);
  if(activeEntry) return activeEntry.placeId;
+ if(a.id==="move_house")return "home";
  if(a.id==="work"){const job=jobs.find(x=>x.id===game.selectedJobId);return job?.employer ?? null;}
  if(a.id==="study") return game.city.locationId==="college"?"college":"home";
  if(a.id==="eat"&&v.id==="cook") return "home";
@@ -182,6 +189,7 @@ function routineCtx(): RoutineContext {
   employments:game.employments.map(e=>({jobId:e.jobId,employerId:jobs.find(j=>j.id===e.jobId)?.employer??""})).filter(e=>e.employerId),
   enrolments:game.enrolments.map(e=>({courseId:e.courseId,providerId:courses.find(c=>c.id===e.courseId)?.provider??"college"})),
   premises:[],
+  homeMoveAvailable:!!game.pendingLease,
   placeIds:cityLocations.filter(x=>x.id!=="office"||officeOwned).map(x=>x.id)
  };
 }
@@ -193,6 +201,7 @@ function ensureRoutine(){
   const eatOut=game.routine.find(e=>e.activityId==="eat"&&e.placeId!=="home");
   if(eatOut&&!game.routine.some(e=>e.id==="eat@home")) game.routine=setPriority(game.routine,"eat",{placeId:"home",selector:"home"},eatOut.priority,"cook");
  }
+ if(game.pendingLease&&!(game.routine??[]).some(e=>e.activityId==="move_house"))game.routine=setPriority(game.routine??[],"move_house",{placeId:"home",selector:"home"},1,"movers");
  const r=syncRoutine(game.routine,routineCtx()); game.routine=r.routine;
  for(const e of r.removed) if(e.activityId!=="work"&&e.activityId!=="study") addLog(`${cityLocations.find(x=>x.id===e.placeId)?.name??e.placeId} is no longer available: removed from your routine.`);
 }
@@ -266,16 +275,17 @@ function finishActivity() {
   const v = a?.variants.find(x => x.id === game.active!.variantId);
   if (!a || !v) { game.active = null; return; }
   const effectScale = Math.min(1, completedMinutes / v.minutes);
-  for (const [key, amount] of Object.entries(v.effects)) if (key in game.needs) game.needs[key] = clamp(game.needs[key] + amount! * effectScale);
+  for (const [key, amount] of Object.entries(v.effects)) if (key in game.needs) { const adjusted=a.id==="shower"&&key==="hygiene"&&game.city.locationId==="home"&&(game.homeLease?.fixtures??[]).includes("shared_bathroom")?amount!*.8:amount!; game.needs[key]=clamp(game.needs[key]+adjusted*effectScale); }
   if (a.id === "study" && "stimulation" in game.needs) game.needs.stimulation = clamp(game.needs.stimulation + 12);
   if (a.id === "work" && "purpose" in game.needs) game.needs.purpose = clamp(game.needs.purpose + 14);
   if (a.id === "sleep" && "comfort" in game.needs) game.needs.comfort = clamp(game.needs.comfort + 10);
   const homeFurniture=game.city.locationId==="home"?propertyForLocation("home"):undefined;
   if(a.id==="sleep" && hasFurniture(homeFurniture,"bed")) { if("energy" in game.needs) game.needs.energy=clamp(game.needs.energy+10); if("comfort" in game.needs) game.needs.comfort=clamp(game.needs.comfort+5); }
-  if(a.id==="eat" && v.id==="cook" && hasFurniture(homeFurniture,"kitchen") && "hunger" in game.needs) game.needs.hunger=clamp(game.needs.hunger+10);
+  if(a.id==="eat" && v.id==="cook" && "hunger" in game.needs) { if(hasFurniture(homeFurniture,"kitchen"))game.needs.hunger=clamp(game.needs.hunger+10); if((game.homeLease?.fixtures??[]).includes("kitchen_premium"))game.needs.hunger=clamp(game.needs.hunger+5); }
   if (a.id === "movie" && "comfort" in game.needs) game.needs.comfort = clamp(game.needs.comfort + 16);
   if (a.id === "study" && "routine" in game.needs) game.needs.routine = clamp(game.needs.routine + 4);
   if (a.id === "work" && "routine" in game.needs) game.needs.routine = clamp(game.needs.routine + 5);
+  if(a.id==="move_house")completePendingHomeMove();
   const gain = v.skill ?? 0;
   if (a.id === "work") { const job = jobs.find(x => x.id === game.selectedJobId); const contract = game.employments.find(x => x.jobId === game.selectedJobId); if (job && contract) { if (contract.period !== currentWeek()) { contract.period = currentWeek(); contract.hours = 0; } const needs = activeNeedKeys(game.traits).reduce((sum, key) => sum + (game.needs[key] ?? 70), 0) / Math.max(1, activeNeedKeys(game.traits).length); game.workPerformance = Math.round(Math.max(50, Math.min(115, 65 + needs * .35))); const hours = completedMinutes / 60; const paidHours = Math.min(hours, Math.max(0, job.weeklyHours - contract.hours)); const level=job.levels[Math.min(contract.level,job.levels.length-1)]; const levelMultiplier=level?.payMult ?? 1; const pay = job.wage * levelMultiplier * paidHours * (game.workPerformance / 100); game.cash += pay; for(const [skill,weight] of Object.entries(job.skillXp)) gainSkill(skill,weight*paidHours); contract.hours = Math.min(job.weeklyHours, contract.hours + hours); contract.totalHours += paidHours; game.jobExperience += paidHours; addLog(`${cityLocations.find(p=>p.id===job.employer)?.name ?? job.employer ?? "Employer"} paid €${pay.toFixed(2)} for your shift (${game.workPerformance}% performance, level ${contract.level+1}).`); while(contract.level+1<job.levels.length && contract.totalHours>=job.levels[contract.level+1].hoursToReach){contract.level++;addLog(`Promotion at ${job.employer}: ${job.levels[contract.level].title} level. Hourly pay increased.`);} if (contract.hours >= job.weeklyHours) addLog(`Weekly hours target met at ${job.employer}.`); } }
   if (a.id === "study") { const course = courses.find(x => x.id === game.selectedCourseId); if (course) for(const [skill,weight] of Object.entries(course.skillXp)) gainSkill(skill, weight * (completedMinutes/60) * (game.city.locationId==="home" && hasFurniture(homeFurniture,"desk") ? 1.25 : 1));
@@ -399,6 +409,7 @@ function prioritiesView() {
  const placeName=(id:string)=>cityLocations.find(x=>x.id===id)?.name??id;
  return `<section class="panel priority-guide"><div class="panel-heading"><div><h1>Your routine</h1><p>Priorities live on places: 1 is highest, – removes it. Set them here or on any building in the City.</p></div></div><p class="page-note">Your character picks the highest priority it can do, travelling there first. At equal priority the nearer place wins.</p></section>
  ${groups.length?groups.map(g=>`<section class="priority-list-group routine-group"><h2><button class="routine-place" data-open-place="${g.placeId}">${placeName(g.placeId)} <small>${g.placeId===game.city.locationId?"you are here":`${travelMinutesTo(g.placeId)} min`}</small></button></h2>${placeRoutineRows(g.placeId,true)}</section>`).join(""):`<p class="page-note">Set priorities on places in the City.</p>`}
+
  ${suggestions.length?`<section class="priority-list-group routine-suggest"><h2>Suggestions nearby</h2>${suggestions.map(id=>`<div class="priority-row"><div class="priority-row-copy"><strong>${placeName(id)}</strong><small>${slotsAtPlace(id,ctx).map(x=>x.activity.name).join(" · ")} · ${travelMinutesTo(id)} min</small></div><button class="routine-do" data-open-place="${id}">Open</button></div>`).join("")}</section>`:""}`;
 }
 function characterView() {
@@ -413,7 +424,9 @@ const neighbourhoods = [
  { id: "suburbs", name: "Outer Suburbs", character: "Quieter streets with more space.", zone: 2, rent: 480 },
  { id: "industrial", name: "Industrial Quarter", character: "Warehouses, workshops and logistics.", zone: 3, rent: 520 }
 ];
-const cityLocations: CityLocation[] = liveLocations.map((item:any)=>({id:item.id,name:item.name,neighbourhood:item.neighbourhood,kind:item.kind,companyType:item.companyType??item.kind,description:item.description,x:item.x,y:item.y}));
+const cityLocations: CityLocation[] = allLocations.filter((item:any)=>item.status==="live"||["letting_budget","letting_prime"].includes(item.id)).map((item:any)=>({id:item.id,name:item.name,neighbourhood:item.neighbourhood,kind:item.kind,companyType:item.companyType??item.kind,description:item.description,x:item.x,y:item.y}));
+for(const place of cityLocations)if(!game.city.map.positions[place.id])game.city.map.positions[place.id]={x:place.x,y:place.y};
+{const network=buildCityRoadNetwork(game.city.map.positions,game.city.map.seed);game.city.map.roads=network.roads;game.city.map.bends=network.bends;}
 function moveHomeToNeighbourhood(id:string) {
  const anchors:Record<string,{x:number;y:number}>={centre:{x:52,y:43},residential:{x:31,y:61},suburbs:{x:22,y:22},industrial:{x:79,y:73}};
  const anchor=anchors[id]; if(!anchor)return;
@@ -433,7 +446,7 @@ function cityRouteDistance(fromId:string,toId:string,homeNeighbourhood:string,ma
  }return 0;
 }
 
-const furnitureCatalog: FurnitureItem[] = liveFurniture.map((item:any)=>({id:item.id,name:item.name,area:item.area,price:item.price,description:item.description,buff:item.buff}));
+const furnitureCatalog: FurnitureItem[] = liveFurniture.map((item:any)=>({id:item.id,name:item.name,area:item.area,price:item.price,description:item.description,buff:item.buff,rooms:item.rooms??[]}));
 
 const propertyDefinitions = { office: { id: "office", name: "Small office suite", kind: "office" as const, floorSize: 60, price: 6500, rooms:[{id:"workspace",name:"Open workspace",floorSize:40,furniture:[]},{id:"meeting",name:"Meeting room",floorSize:20,furniture:[]}] } };
 
@@ -491,7 +504,8 @@ function hasFurniture(property: Property | undefined, id: string) { return !!pro
 function propertyInteriorView(property: Property) {
  const used=usedFloor(property),available=Math.max(0,property.floorSize-used);
  const rooms=property.rooms.map(room=>{const roomUsed=usedRoomFloor(room);return `<article class="property-room"><div class="property-room-heading"><strong>${room.name}</strong><small>${roomUsed.toFixed(1)} / ${room.floorSize} m²</small></div><div class="property-floor"><i style="width:${Math.min(100,roomUsed/room.floorSize*100)}%"></i></div><div class="furniture-list">${room.furniture.length?room.furniture.map(id=>{const item=furnitureCatalog.find(x=>x.id===id)!;return `<div><strong>${item.name}</strong><small>${item.area} m² · ${item.buff}</small></div>`;}).join(""):'<p class="page-note">No furniture placed.</p>'}</div></article>`;}).join("");
- return `<section class="panel property-interior"><div class="panel-heading"><div><h2>${property.name}</h2><p>${property.kind==="home"?"Your living space":"Your business workspace"} · ${property.owned?"Owned":"Rented"}</p></div><strong>${used}/${property.floorSize} m²</strong></div><div class="property-floor"><i style="width:${Math.min(100,used/property.floorSize*100)}%"></i></div><p class="page-note">${available.toFixed(1)} m² total floor space available</p><div class="property-rooms">${rooms}</div>${property.kind==="home"&&hasFurniture(property,"sofa")?'<button data-property-action="relax">Relax on the sofa · 30 min</button>':""}${property.kind==="office"&&hasFurniture(property,"desk")?'<button data-property-action="planning">Business planning · 60 min</button>':""}${property.kind==="home"&&hasFurniture(property,"fitness")?'<button data-property-action="training">Home training · 30 min</button>':""}</section>`;
+ const storage=property.kind==="home"&&(game.storage??[]).length?`<section class="property-room"><strong>Storage</strong>${(game.storage??[]).map((id,index)=>{const item=furnitureCatalog.find(x=>x.id===id);return item?`<div><strong>${item.name}</strong><div>${property.rooms.map(room=>{const fits=(!item.rooms?.length||item.rooms.includes(room.id))&&usedRoomFloor(room)+item.area<=room.floorSize;return `<button data-storage-place="${index}" data-room="${room.id}" ${fits?"":"disabled"}>Place in ${room.name}</button>`;}).join("")}</div></div>`:"";}).join("")}</section>`:"";
+ return `<section class="panel property-interior"><div class="panel-heading"><div><h2>${property.name}</h2><p>${property.kind==="home"?"Your living space":"Your business workspace"} · ${property.owned?"Owned":"Rented"}</p></div><strong>${used}/${property.floorSize} m²</strong></div><div class="property-floor"><i style="width:${Math.min(100,used/property.floorSize*100)}%"></i></div><p class="page-note">${available.toFixed(1)} m² total floor space available</p><div class="property-rooms">${rooms}</div>${storage}${property.kind==="home"&&hasFurniture(property,"sofa")?'<button data-property-action="relax">Relax on the sofa · 30 min</button>':""}${property.kind==="office"&&hasFurniture(property,"desk")?'<button data-property-action="planning">Business planning · 60 min</button>':""}${property.kind==="home"&&hasFurniture(property,"fitness")?'<button data-property-action="training">Home training · 30 min</button>':""}</section>`;
 }
 
 function variantSheetView(){
@@ -510,6 +524,10 @@ function buildSheetView() {
  const catalog=furnitureCatalog.map(item=>`<article class="build-catalog-item"><div><strong>${item.name}</strong><small>${item.area} m² · €${item.price.toFixed(2)}</small><p>${item.description}</p></div><div class="build-place-actions">${property.rooms.map(room=>{const fits=usedRoomFloor(room)+item.area<=room.floorSize;return `<button data-buy-furniture="${item.id}" data-property="${property.id}" data-room="${room.id}" ${game.running||game.active||game.cash<item.price||!fits?"disabled":""}>${room.name} · ${fits?"Place":"Full"}</button>`;}).join("")}</div></article>`).join("");
  return `<div class="build-backdrop" data-build-close></div><section class="build-sheet" role="dialog" aria-modal="true" aria-label="Build and furnish"><div class="sheet-handle" aria-hidden="true"></div><header class="build-sheet-head"><div><small>PROPERTY MANAGEMENT</small><h2>Build & furnish</h2></div><button class="sheet-close" data-build-close aria-label="Close">✕</button></header><div class="build-property-tabs">${properties}</div><div class="build-content">${propertyInteriorView(property)}<section class="panel build-catalog"><div class="panel-heading"><div><h2>Furniture catalogue</h2><p>Choose an item and place it in a room with enough floor space.</p></div></div>${catalog}</section></div></section>`;
 }
+function monthlyJobIncome(){return monthlyIncome(game.employments.map(e=>({jobId:e.jobId,level:e.level})),jobs as any);}
+function housingOfferView(agentId:string){return allHomes.filter((h:any)=>h.agent===agentId&&h.id!==game.properties.find(p=>p.kind==="home")?.id).map((home:any)=>{const check=housingEligibility({rentPerMonth:home.rentPerMonth,monthlyIncome:monthlyJobIncome(),cash:game.cash,bank:game.bank});const upfront=home.rentPerMonth*(home.depositMonths+1);const allowed=check.eligible&&game.cash+game.bank>=upfront&&!game.pendingLease&&game.city.locationId===agentId;return `<article class="job-card"><div class="job-head"><div><strong>${home.name}</strong><small>${home.floorSize} m² · ${home.rooms.length} rooms · ${home.neighbourhood}</small></div><b>€${home.rentPerMonth}/month</b></div><p>${home.description}</p><p class="page-note">${check.reason} · Deposit ${home.depositMonths} month(s) · Upfront €${upfront.toFixed(0)}</p><button class="primary" data-sign-lease="${home.id}" data-agent="${agentId}" ${allowed?"":"disabled"}>Sign lease</button></article>`;}).join("");}
+function completePendingHomeMove(){const pending=game.pendingLease;if(!pending)return;const listing=allHomes.find((h:any)=>h.id===pending.homeId) as any;if(!listing)return;const old=game.properties.find(p=>p.kind==="home");if(game.homeLease){game.bank+=game.homeLease.deposit;addLog(`Refunded old deposit €${game.homeLease.deposit.toFixed(2)}.`);}const rooms=listing.rooms.map((room:any)=>({...room,furniture:[]}));const moved=placeFurnitureForMove(old?.rooms??[],rooms,furnitureCatalog as any);const property:Property={id:listing.id,name:listing.name,kind:"home",floorSize:listing.floorSize,owned:false,furniture:moved.rooms.flatMap((room:any)=>room.furniture),rooms:moved.rooms};game.properties=game.properties.filter(p=>p.kind!=="home");game.properties.unshift(property);game.storage=[...(game.storage??[]),...moved.storage];game.homeLease={homeId:pending.homeId,rentPerMonth:pending.rentPerMonth,deposit:pending.deposit,quality:pending.quality,prestige:pending.prestige,fixtures:pending.fixtures,nextBillDay:game.day+30};game.pendingLease=null;moveHomeToNeighbourhood(listing.neighbourhood);game.city.locationId="home";game.city.selectedLocationId="home";game.routine=syncRoutine(game.routine??[],routineCtx(),"home").routine;addLog(`Moved into ${listing.name}. ${moved.storage.length} item(s) placed in storage.`);}
+
 function cityView() {
  const current=cityLocations.find(x=>x.id===game.city.locationId) ?? cityLocations[0];
  const home=neighbourhoods.find(x=>x.id===game.city.homeNeighbourhood) ?? neighbourhoods[1];
@@ -525,13 +543,13 @@ function cityView() {
  const roads=game.city.map.roads.filter(([a,b])=>(a.startsWith("street-")||visible.some(p=>p.id===a))&&(b.startsWith("street-")||visible.some(p=>p.id===b))).map(([a,b])=>{const p=mapPoint(a),q=mapPoint(b);return `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}"/>`;}).join("");
  const nodes=visible.map(p=>`<button class="city-map-node ${p.id===game.city.locationId?"is-here":""} ${cityPopupOpen&&p.id===selected.id?"is-selected":""} ${p.id==="home"?"is-home":""}" aria-label="${p.name}" style="left:${mapPoint(p.id).x}%;top:${mapPoint(p.id).y}%" data-map-node="${p.id}"><i></i>${(()=>{const best=Math.min(...(game.routine??[]).filter(e=>e.placeId===p.id).map(e=>e.priority));return Number.isFinite(best)?`<b class="node-prio" data-p="${best}">${best}</b>`:"";})()}<span>${p.name}</span></button>`).join("");
  const distance=mapDistance(current.id,selected.id); const walk=Math.max(3,Math.round(4+distance*7)); const bus=Math.max(2,Math.round(2+distance*3)); const fare=Number((1.5+distance*.55).toFixed(2));
- const service=cityService(selected.id); const property=propertyForLocation(selected.id);
+ const service=cityService(selected.id); const property=propertyForLocation(selected.id); const housing=selected.id==="letting_budget"||selected.id==="letting_prime"?housingOfferView(selected.id):"";
  const interior=property?propertyInteriorView(property):"";
  const market=selected.id==="market"?`<div class="city-popup-actions"><p>Pantry: <strong>${game.groceries} portions</strong></p><button data-buy-groceries="5" ${game.running||game.active||game.cash<20?"disabled":""}>Buy 5 · €20</button><button data-buy-groceries="12" ${game.running||game.active||game.cash<42?"disabled":""}>Buy 12 · €42</button></div>`:"";
  const furniture=selected.id==="furniture"?`<div class="furniture-shop-list">${furnitureCatalog.map(item=>`<article><div><strong>${item.name}</strong><small>${item.area} m² · €${item.price}</small><p>${item.description}</p></div><div class="furniture-buy-options">${game.properties.map(p=>p.rooms.map(room=>{const fits=usedRoomFloor(room)+item.area<=room.floorSize;return `<button data-buy-furniture="${item.id}" data-property="${p.id}" data-room="${room.id}" ${game.running||game.active||game.cash<item.price||!fits?"disabled":""}>${p.name} · ${room.name} · ${fits?"Place":"Full"}</button>`}).join("")).join("")}</div></article>`).join("")}</div>`:"";
  const office=selected.id==="civic"?`<div class="city-popup-actions"><strong>Small office suite · 60 m² · €6,500</strong><button data-buy-office ${officeOwned||game.cash+game.bank<6500||game.running||game.active?"disabled":""}>${officeOwned?"Already owned":"Purchase office"}</button></div>`:"";
  const areas=selected.id==="home"?`<div class="city-neighbourhoods">${neighbourhoods.map(n=>`<button class="city-neighbourhood ${n.id===home.id?"selected":""}" data-home-neighbourhood="${n.id}"><strong>${n.name}</strong><small>${n.character}</small><span>Rent €${n.rent}/month</span></button>`).join("")}</div>`:"";
- return `<section class="city-map-panel"><div class="city-map"><div class="city-map-world"><svg class="city-map-roads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${roads}</svg>${nodes}</div><div class="city-map-hint">Drag to move · Pinch or scroll to zoom</div></div></section>${cityPopupOpen?`<section class="panel city-location-popup" role="dialog" aria-label="${selected.name}"><div class="sheet-handle" aria-hidden="true"></div><div class="city-popup-heading"><div><small>${selected.kind.toUpperCase()} ${selected.id===current.id?"· CURRENT LOCATION":""}</small><h2>${selected.name}</h2><p>${selected.description}</p></div><button class="sheet-close" data-close-sheet aria-label="Close">✕</button></div><div class="city-popup-travel"><span>${selected.id===current.id?"You are here":`${walk} min walk · ${bus} min bus`}</span>${selected.id===current.id?"":`<button data-travel="${selected.id}" data-mode="walk" ${game.running||game.active?"disabled":""}>Walk · Free</button><button data-travel="${selected.id}" data-mode="bus" ${game.running||game.active||game.cash<fare?"disabled":""}>Bus · €${fare.toFixed(2)}</button>`}</div>${slotsAtPlace(selected.id,routineCtx()).length?`<div class="city-routine"><h3>Your routine here</h3>${placeRoutineRows(selected.id)}</div>`:""}${service?`<div class="city-popup-actions"><p>${service.description}</p><button data-city-service="${selected.id}" ${game.running||game.active||game.cash<service.cost?"disabled":""}>${service.label}${service.cost?` · €${service.cost}`:" · Free"}</button></div>`:""}${market}${office}${interior}${property?`<button class="build-open-button" data-open-build="${property.id}">Open Build & Furnish</button>`:""}${furniture}${areas}</section>`:""}`;
+ return `<section class="city-map-panel"><div class="city-map"><div class="city-map-world"><svg class="city-map-roads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${roads}</svg>${nodes}</div><div class="city-map-hint">Drag to move · Pinch or scroll to zoom</div></div></section>${cityPopupOpen?`<section class="panel city-location-popup" role="dialog" aria-label="${selected.name}"><div class="sheet-handle" aria-hidden="true"></div><div class="city-popup-heading"><div><small>${selected.kind.toUpperCase()} ${selected.id===current.id?"· CURRENT LOCATION":""}</small><h2>${selected.name}</h2><p>${selected.description}</p></div><button class="sheet-close" data-close-sheet aria-label="Close">✕</button></div><div class="city-popup-travel"><span>${selected.id===current.id?"You are here":`${walk} min walk · ${bus} min bus`}</span>${selected.id===current.id?"":`<button data-travel="${selected.id}" data-mode="walk" ${game.running||game.active?"disabled":""}>Walk · Free</button><button data-travel="${selected.id}" data-mode="bus" ${game.running||game.active||game.cash<fare?"disabled":""}>Bus · €${fare.toFixed(2)}</button>`}</div>${slotsAtPlace(selected.id,routineCtx()).length?`<div class="city-routine"><h3>Your routine here</h3>${placeRoutineRows(selected.id)}</div>`:""}${service?`<div class="city-popup-actions"><p>${service.description}</p><button data-city-service="${selected.id}" ${game.running||game.active||game.cash<service.cost?"disabled":""}>${service.label}${service.cost?` · €${service.cost}`:" · Free"}</button></div>`:""}${market}${office}${housing}${game.pendingLease&&selected.id.startsWith("letting_")?`<div class="city-popup-actions"><strong>Lease signed</strong><p>Move house is now in your Do routine. Travel home to complete it.</p></div>`:""}${interior}${property?`<button class="build-open-button" data-open-build="${property.id}">Open Build & Furnish</button>`:""}${furniture}${areas}</section>`:""}`;
 }
 function financeView() {
  const total=game.cash+game.bank;
@@ -546,6 +564,7 @@ function financeView() {
   <label class="finance-amount">Amount (€)<input id="transfer-amount" type="number" min="0.01" max="${Math.max(game.cash,game.bank).toFixed(2)}" step="0.01" value="50" inputmode="decimal"></label>
   <div class="finance-actions"><button class="finance-button" data-transfer="deposit">Wallet → Bank</button><button class="finance-button secondary" data-transfer="withdraw">Bank → Wallet</button></div>
  </section>
+ <section class="panel finance-bills"><div class="panel-heading"><div><h2>Housing bills</h2><p>Rent and utilities are charged every 30 days.</p></div></div>${game.homeLease?`<div class="finance-property"><div><strong>Rent</strong><small>Due day ${game.homeLease.nextBillDay}</small></div><b>€${game.homeLease.rentPerMonth.toFixed(2)}</b></div><div class="finance-property"><div><strong>Utilities</strong><small>8% of rent</small></div><b>€${(game.homeLease.rentPerMonth*.08).toFixed(2)}</b></div><p class="page-note">Arrears: €${(game.rentArrears??0).toFixed(2)}</p>`:`<p class="page-note">No active rental lease.</p>`}</section>
  <section class="panel finance-properties"><div class="panel-heading"><div><h2>Properties</h2><p>Manage rooms and furniture.</p></div></div>${game.properties.map(p=>`<div class="finance-property"><div><strong>${p.name}</strong><small>${p.kind==="home"?"Home":"Office"} · ${usedFloor(p).toFixed(0)} / ${p.floorSize} m²</small></div><button data-open-build="${p.id}">Furnish</button></div>`).join("")}</section>
  <section class="panel finance-history"><div class="panel-heading"><div><h2>Recent money activity</h2><p>Latest income and transfers</p></div></div>
   <div class="feed-list">${game.log.filter(x=>/paid €|transfer|moved €|reward/i.test(x)).slice(0,5).map(x=>feedItem("€",x,"Money")).join("") || '<p class="page-note">Your income and transfers will appear here as you play.</p>'}</div>
@@ -662,7 +681,7 @@ function render() {
   let pageContent = activePage === "home" ? dashboardPage(dashHost) : activePage === "do" ? prioritiesView() : activePage === "life" ? lifeView() : activePage === "city" ? cityView() + cityDirectoryView() : activePage === "money" ? financeView() + activityAverageGraph() : activePage === "biz" ? placeholderView("biz") : placeholderView(activePage);
   app.innerHTML = `<main class="shell refit-shell ${activePage==="city"?"city-mode":""}">
     <header id="top" class="refit-top">
-      <div class="refit-top-row refit-identity-row"><div class="refit-identity">${avatar("OpenLate player",30)}<strong class="refit-brand">OPEN<span>LATE</span></strong><div class="refit-home-line"><span>HOME</span><strong id="home-name">${game.properties.find(p=>p.kind==="home")?.name??"No home"}</strong><small id="home-rent">€${neighbourhoods.find(n=>n.id===game.city.homeNeighbourhood)?.rent??0}/month</small></div></div><div class="refit-wallet"><small>WALLET</small><strong id="wallet">€${game.cash.toFixed(0)}</strong></div></div>
+      <div class="refit-top-row refit-identity-row"><div class="refit-identity">${avatar("OpenLate player",30)}<strong class="refit-brand">OPEN<span>LATE</span></strong><div class="refit-home-line"><span>HOME</span><strong id="home-name">${game.properties.find(p=>p.kind==="home")?.name??"No home"}</strong><small id="home-rent">€${game.homeLease?.rentPerMonth??(allHomes.find((h:any)=>h.id===game.properties.find(p=>p.kind==="home")?.id) as any)?.rentPerMonth??0}/month</small></div></div><div class="refit-wallet"><small>WALLET</small><strong id="wallet">€${game.cash.toFixed(0)}</strong></div></div>
       <div class="refit-time-row"><span>DAY <b id="day">${game.day}</b> · <b id="weekday">${weekdayName()}</b> <b id="clock">${clock(game.minute)}</b></span><div class="refit-controls"><button id="run" class="primary" aria-label="Play or pause">${game.running?"Pause":"Play"}</button><label><span class="sr-only">Simulation speed</span><select id="speed" aria-label="Simulation speed">${[1,4,16,64].map(v=>`<option value="${v}" ${game.speed===v?"selected":""}>${v}×</option>`).join("")}</select></label></div></div>
     </header>
     ${activePage==="do"?`<section id="status" class="status-strip"><div class="status-activity refit-current"><small>CURRENT TASK</small><strong id="current-activity">${game.city.travel?`Travelling to ${cityLocations.find(x=>x.id===game.city.travel!.target)?.name??"destination"}`:game.current}</strong><span class="status-mood" id="status-mood">Content ${Math.round(game.fulfilment)}</span><span class="status-detail" id="activity-remaining">${game.city.travel?`${Math.ceil(game.city.travel.remaining)} min travel remaining`:game.active?`${Math.ceil(game.active.remaining)} min remaining`:"Ready for the next activity"}</span><div class="activity-progress" id="activity-progress" style="${game.active||game.city.travel?"":"display:none"}"><i style="width:${game.active?Math.round((1-game.active.remaining/game.active.total)*100):game.city.travel?Math.round((1-game.city.travel.remaining/game.city.travel.total)*100):0}%"></i></div></div><div class="needs">${activeNeedKeys(game.traits).map(key=>needBar(key)).join("")}</div><div class="status-fulfilment"><span>FULFILMENT</span><b id="fulfilment-value">${Math.round(game.fulfilment)}%</b><div><i id="fulfilment-progress" style="width:${game.fulfilment}%"></i></div></div></section>`:""}
@@ -699,6 +718,8 @@ function render() {
     moveHomeToNeighbourhood(id!);
     save(); render();
   }));
+  app.querySelectorAll<HTMLButtonElement>("[data-sign-lease]").forEach(b=>b.addEventListener("click",()=>{const home=allHomes.find((h:any)=>h.id===b.dataset.signLease) as any;if(!home||game.city.locationId!==b.dataset.agent||game.pendingLease)return;const check=housingEligibility({rentPerMonth:home.rentPerMonth,monthlyIncome:monthlyJobIncome(),cash:game.cash,bank:game.bank});const upfront=home.rentPerMonth*(home.depositMonths+1);if(!check.eligible||game.cash+game.bank<upfront)return;const paid=payFromBankThenCash(game.bank,game.cash,upfront);game.bank=paid.bank;game.cash=paid.cash;game.pendingLease={homeId:home.id,rentPerMonth:home.rentPerMonth,deposit:home.rentPerMonth*home.depositMonths,quality:home.quality,prestige:home.prestige,fixtures:home.fixtures??[]};game.routine=setPriority(game.routine??[],"move_house",{placeId:"home",selector:"home"},1,"movers");addLog(`Signed lease for ${home.name}; deposit and first month paid.`);save();render();}));
+  app.querySelectorAll<HTMLButtonElement>("[data-storage-place]").forEach(b=>b.addEventListener("click",()=>{const index=Number(b.dataset.storagePlace),roomId=b.dataset.room,property=game.properties.find(p=>p.kind==="home"),room=property?.rooms.find(x=>x.id===roomId),id=game.storage?.[index],item=furnitureCatalog.find(x=>x.id===id);if(!property||!room||!id||!item||(!item.rooms?.length?false:!item.rooms.includes(room.id))||usedRoomFloor(room)+item.area>room.floorSize)return;room.furniture.push(id);property.furniture.push(id);game.storage!.splice(index,1);save();render();}));
   app.querySelectorAll<HTMLButtonElement>("[data-buy-office]").forEach(b => b.addEventListener("click", () => {
     if(game.running || game.active || game.city.locationId!=="civic" || game.properties.some(p=>p.id==="office")) return;
     const price=propertyDefinitions.office.price; if(game.cash+game.bank<price) return;
@@ -799,7 +820,7 @@ function renderLive() {
   setText("#day", String(game.day));
   setText("#weekday", weekdayName());
   setText("#home-name", game.properties.find(p=>p.kind==="home")?.name??"No home");
-  setText("#home-rent", `€${neighbourhoods.find(n=>n.id===game.city.homeNeighbourhood)?.rent??0}/month`);
+  setText("#home-rent", `€${game.homeLease?.rentPerMonth??(allHomes.find((h:any)=>h.id===game.properties.find(p=>p.kind==="home")?.id) as any)?.rentPerMonth??0}/month`);
   setText("#clock", clock(game.minute));
   setText("#wallet", `€${game.cash.toFixed(0)}`);
   setText("#bank", game.bank.toFixed(0));
