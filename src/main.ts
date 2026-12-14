@@ -604,13 +604,13 @@ function renderLive() {
   setText("#clock", clock(game.minute));
   setText("#wallet", `€${game.cash.toFixed(0)}`);
   setText("#bank", game.bank.toFixed(0));
-  setText("#current-activity", game.current);
-  setText("#activity-remaining", game.active ? `${Math.ceil(game.active.remaining)} min remaining` : "Ready for the next activity");
+  setText("#current-activity", game.city.travel ? `Travelling to ${cityLocations.find(x=>x.id===game.city.travel!.target)?.name??"destination"}` : game.current);
+  setText("#activity-remaining", game.city.travel ? `${Math.ceil(game.city.travel.remaining)} min travel remaining` : game.active ? `${Math.ceil(game.active.remaining)} min remaining` : "Ready for the next activity");
   const progress = app.querySelector<HTMLElement>("#activity-progress");
   if (progress) {
-    progress.style.display = game.active ? "" : "none";
+    progress.style.display = game.active || game.city.travel ? "" : "none";
     const fill = progress.querySelector<HTMLElement>("i");
-    if (fill) fill.style.width = `${game.active ? Math.round((1 - game.active.remaining / game.active.total) * 100) : 0}%`;
+    if (fill) fill.style.width = `${game.active ? Math.round((1 - game.active.remaining / game.active.total) * 100) : game.city.travel ? Math.round((1-game.city.travel.remaining/game.city.travel.total)*100) : 0}%`;
   }
   const run = app.querySelector<HTMLButtonElement>("#run");
   if (run) run.textContent = game.running ? "Pause" : "Play";
