@@ -111,3 +111,9 @@ assert.match(source, /pointermove/, "map supports drag and pinch");
 assert.match(source, /addEventListener\("wheel"/, "map supports wheel zoom");
 assert.match(source, /Object\.values\(pos\)/, "map bounds include street intersections");
 assert.match(source, /city-map-world/, "map content is a pannable and zoomable layer");
+
+assert.match(source, /refit-home-line/, "header shows home and monthly rent");
+assert.match(source, /id="weekday"/, "header shows weekday");
+assert.match(source, /class="status-activity"/, "Do tab shows current activity status");
+assert.match(styles, /\.refit-home-line/, "compact three-row reference header styles exist");
+assert.match(styles, /#status \.needs\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/, "needs use a three-column grid");
