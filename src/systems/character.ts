@@ -11,6 +11,7 @@ type TraitProfile = {
   studyInterest: number;
   activityPreferences: Partial<Record<string, number>>;
   startingSkills: Partial<Record<SkillKey, number>>;
+  skillLearning: Partial<Record<SkillKey, number>>;
 };
 
 export const traitInfo: Record<TraitId, TraitProfile> = {
@@ -21,7 +22,8 @@ export const traitInfo: Record<TraitId, TraitProfile> = {
     wants: "Keep a schedule, improve skills and finish planned tasks.",
     studyInterest: 12,
     activityPreferences: { study: 14, workout: 12, work: 5 },
-    startingSkills: { discipline: 7, fitness: 3, communication: 1, cooking: -1 }
+    startingSkills: { discipline: 7, fitness: 3, communication: 1, cooking: -1 },
+    skillLearning: { discipline: 0.2, fitness: 0.1, business: 0.05 }
   },
   bookworm: {
     name: "Bookworm",
@@ -30,7 +32,8 @@ export const traitInfo: Record<TraitId, TraitProfile> = {
     wants: "Study, build knowledge and explore interesting ideas.",
     studyInterest: 28,
     activityPreferences: { study: 28, movie: 4 },
-    startingSkills: { accounting: 7, business: 4, communication: 2, fitness: -2 }
+    startingSkills: { accounting: 7, business: 4, communication: 2, fitness: -2 },
+    skillLearning: { accounting: 0.2, business: 0.1, communication: 0.05, fitness: -0.1 }
   },
   workaholic: {
     name: "Workaholic",
@@ -39,7 +42,8 @@ export const traitInfo: Record<TraitId, TraitProfile> = {
     wants: "Work hard, earn more and advance a career.",
     studyInterest: 0,
     activityPreferences: { work: 28, study: 5 },
-    startingSkills: { business: 7, accounting: 4, communication: 3, cooking: -2 }
+    startingSkills: { business: 7, accounting: 4, communication: 3, cooking: -2 },
+    skillLearning: { business: 0.2, accounting: 0.1, communication: 0.1, cooking: -0.1 }
   },
   lazy: {
     name: "Lazy",
@@ -48,7 +52,8 @@ export const traitInfo: Record<TraitId, TraitProfile> = {
     wants: "Relax, enjoy entertainment and conserve energy.",
     studyInterest: -22,
     activityPreferences: { movie: 24, sleep: 12, study: -18, workout: -12, work: -8 },
-    startingSkills: { fitness: -7, discipline: -5, accounting: -2, cooking: 2 }
+    startingSkills: { fitness: -7, discipline: -5, accounting: -2, cooking: 2 },
+    skillLearning: { fitness: -0.2, discipline: -0.15, accounting: -0.1, cooking: 0.05 }
   }
 };
 
@@ -71,6 +76,11 @@ const qualificationLinks: Partial<Record<QualificationId, Partial<Record<string,
 const courseSkillLinks: Record<string, SkillKey[]> = {
   "business-management": ["business", "accounting"]
 };
+
+export function skillLearningMultiplier(key: SkillKey, traits: TraitId[]): number {
+  const bonus = traits.reduce((total, trait) => total + (traitInfo[trait].skillLearning[key] ?? 0), 0);
+  return Math.max(0.5, Math.min(1.5, 1 + bonus));
+}
 
 export function activityInterest(actionId: string, traits: TraitId[]): number {
   return traits.reduce((total, trait) => total + (traitInfo[trait].activityPreferences[actionId] ?? 0), 0);
