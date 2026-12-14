@@ -118,6 +118,15 @@ function body(t: TileInstance, d: DashData): string {
     }
     case "log":
       return d.log.slice(0, s === "xl" ? 10 : 4).map(l => `<div class="dt-log dt-ellip">${esc(l)}</div>`).join("") || `<div class="dt-sub">Nothing yet</div>`;
+    case "commitments": {
+      // Work and study are the same kind of thing: a place you owe hours to.
+      const rows = [...d.jobs.map(j => ({ title: j.title, hours: j.hours, quota: j.quota, per: "week", extra: j.level })),
+                    ...d.study.map(c => ({ title: c.title, hours: c.hours, quota: c.quota, per: "month", extra: `${Math.round(c.progress)}% of course` }))];
+      if (!rows.length) return `<div class="dt-sub">No job or course yet. Tap to find one.</div>`;
+      if (s === "m") { const h = rows.reduce((a, r) => a + r.hours, 0), q = rows.reduce((a, r) => a + r.quota, 0); return `<div class="dt-value">${h.toFixed(0)}<small> / ${q} h</small></div>${bar(q ? h / q * 100 : 0)}`; }
+      const cap = s === "w" ? 2 : 4, shown = rows.slice(0, cap), hidden = rows.length - shown.length;
+      return shown.map(r => `<div class="dt-row"><span class="dt-ellip">${esc(r.title)}${s === "l" && r.extra ? ` · ${esc(r.extra)}` : ""}</span><span>${r.hours.toFixed(0)} / ${r.quota} h<small> /${r.per === "week" ? "wk" : "mo"}</small></span></div>${bar(r.quota ? r.hours / r.quota * 100 : 0)}`).join("") + (hidden > 0 ? `<div class="dt-sub">+${hidden} more</div>` : "");
+    }
     case "work_week": {
       if (!d.jobs.length) return `<div class="dt-sub">No job yet. Tap to find one.</div>`;
       const tot = d.jobs.reduce((a, j) => a + j.hours, 0), quota = d.jobs.reduce((a, j) => a + j.quota, 0);

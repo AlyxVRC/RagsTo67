@@ -44,6 +44,7 @@ Set every skill in `skills.json` to live in code (the designer will flip `status
 
 ## T-003 · Housing listings, rent, bills, moving — doing (codex)
 Implement `specs/housing.md` with `homes.json` + two letting agents (`letting_budget`, `letting_prime` in `locations.json` → flip to live when done). City popup for a letting agent lists its homes with rent, floor size, rooms, requirement met / why not, and a "Sign lease" action.
+**Owner change (2026-12-14) — affects this ticket:** Build is removed and furniture is **property-level** (fits the property's total floor area, no rooms, no Build sheet). I've done the live furniture code + specs; for the **move** logic here, carry furniture that fits the new floor and push overflow to `game.storage`. Don't re-introduce per-room placement or a Build sheet. See QUESTIONS Q-005.
 
 ## T-004 · Competing shops (groceries, furniture) — open
 Activate the planned grocery and furniture stores in `locations.json`. Grocery `services.groceries` sets price/quality/illness risk per portion (store the quality of portions bought). Furniture stores sell `furniture.json` items by `tier` (`budget` store: budget+standard at ×0.75; `premium` store: standard+premium at ×1.6; standard store: standard at ×1.0). City page: filter chips by `companyType`.

@@ -1,5 +1,13 @@
 # Design changelog
 
+## 2026-12-14 — No Build; furniture is property-level; work & study lumped (owner decisions)
+- **Build is not a thing.** Removed the entire Build subsystem from the game: `pageTitles.build`, the `tab==="build"` redirect, `openBuildSheet`/`buildSheetView`/`closeBuildSheet`, the `data-open-build`/`data-build-*` handlers, the "Open Build & Furnish" button, and the `tab:build` dashboard-tile links (now `city:home`). The variant ("approach") sheet and sheet auto-pause stay.
+- **Furniture is bought and placed at the property, fitting its total floor area** — no per-room placement. The furniture store shows one "Place at <property>" button per property; the buy check is `usedFloor(property)+item.area<=property.floorSize`. The property's interior sheet lists its furniture flat with a floor bar; room names stay as a layout line only. Removed `usedRoomFloor`. Money → Properties shows a "View" that opens the home in the City.
+- `homes.json` rooms remain the home's layout and floor-area total; they no longer gate furniture.
+- **Work and study are lumped together** — a "Work & study" group in the Do tab (jobs then courses) and one combined dashboard tile replacing `work_week` + `study_month` in the default layout (both stay available in the Add sheet).
+- Specs updated: `housing.md` (furniture belongs to the property; overflow to storage on move), `dashboard.md` (no Build), `business.md` (premises furnish the same way). `QUESTIONS.md` Q-005/Q-006/Q-008 marked superseded. `TASKS.md` T-003 carries a note for Codex.
+- `scripts/qa.mjs`: furniture checks are property-level; guards assert no Build page/sheet/tab/link remains.
+
 ## 2026-12-14 — Errands (T-014 spec)
 - `specs/errands.md`: everything you can trigger from a sheet becomes a routine row with the `1 2 3 4 –` control, not a forced "do now" (owner decision).
 - Once vs repeats: repeats carry a trigger ("when pantry < 3", "every 14 days", "28th of the month") whose number the player can edit.

@@ -36,7 +36,7 @@ assert.match(source, /game\.groceries--/, "home cooking consumes groceries");
 assert.match(source, /game\.groceries\s*<\s*1/, "cooking is blocked without groceries");
 assert.match(source, /floorSize:\s*number/, "buildings track fixed floor area");
 assert.match(source, /usedFloor\(property\)/, "furniture consumes building floor area");
-assert.match(source, /usedRoomFloor\(room\)\+item\.area<=room\.floorSize/, "furniture placement checks floor capacity");
+assert.match(source, /usedFloor\(property\)\+item\.area>property\.floorSize\) return/, "furniture must fit the property's total floor area");
 assert.match(source, /properties: Property\[\]/, "property data is part of saved game state");
 const furnitureIds = (await liveData("furniture")).map((item) => item.id);
 for (const item of ["bed", "desk", "sofa", "bookcase", "kitchen", "fitness"]) {
@@ -55,10 +55,9 @@ assert.match(source, /mapDistance\(current.id,selected.id\)/, "popup travel esti
 assert.match(source, /cityRouteDistance\(from.id,destination.id,game.city.homeNeighbourhood,game.city.map\)/, "travel follows shortest road route");
 assert.match(source, /roads:\[string,string\]\[\]/, "city roads are defined as reusable graph links");
 
-assert.match(source, /type PropertyRoom/, "property rooms are modelled");
-assert.match(source, /usedRoomFloor\(room\)/, "furniture capacity is checked per room");
-assert.match(source, /data-room="\$\{room.id\}"/, "furniture placement selects a room");
-assert.match(source, /name:"Bedroom",floorSize:12/, "starter apartment has room layouts");
+assert.match(source, /type PropertyRoom/, "property layout rooms are modelled");
+assert.match(source, /property\.furniture\.push\(item\.id\)/, "buying furniture assigns it to the property");
+assert.ok(!/data-room="\$\{room.id\}"/.test(source), "furniture no longer picks a room (property-level only)");
 
 assert.match(source, /function generateCityMap\(/, "new saves generate a city map");
 assert.match(source, /return \{seed,positions,roads:network\.roads,bends:network\.bends\}/, "generated city stores a seed, buildings and street network");
@@ -125,25 +124,17 @@ assert.match(refitStyles, /#status \.needs\{grid-template-columns:repeat\(3,minm
 assert.match(source, /<div class="refit-top-row refit-identity-row">[\s\S]*?<div class="refit-time-row">/, "header uses two compact rows");
 assert.ok(refitStyles.includes(".refit-time-row .refit-controls button,.refit-time-row .refit-controls select{min-height:44px}"), "header Play and speed controls meet the 44px touch target");
 assert.ok(!refitStyles.includes(".refit-time-row .refit-controls button{min-height:32px}") && !refitStyles.includes(".refit-time-row .refit-controls select{min-height:32px}"), "header controls are not reduced below 44px later in the cascade");
-assert.ok(refitStyles.includes(".build-sheet{position:fixed;z-index:51;left:0;bottom:calc(var(--tabh) + env(safe-area-inset-bottom));transform:none;width:min(88vw,390px);height:min(50dvh,430px);max-height:50dvh"), "Build opens as a left-side popup within the 50vh limit");
-assert.match(source, /function buildSheetView\(/, "Build opens as a dedicated sheet");
-assert.match(source, /data-build-close/, "Build sheet has close controls");
-assert.match(source, /data-build-property/, "Build sheet can switch properties");
-assert.match(source, /p\.owned\?"Owned":"Rented"/, "Build sheet identifies each owned or rented property");
-assert.match(source, /p\.name\}<small>\$\{p\.owned/, "Build selector names the actual property");
-assert.match(source, /data-open-build/, "City and Money property views open Build");
-assert.match(source, /data-open-build/, "City property sheets and Money properties open Build");
-assert.match(refitStyles, /\.build-sheet\{position:fixed[^}]*height:min\(50dvh,430px\);max-height:50dvh/, "Build sheet stays within the 50vh sheet limit");
-assert.match(refitStyles, /\.build-backdrop\{position:fixed;inset:0 0 calc\(var\(--tabh\) \+ env\(safe-area-inset-bottom\)\)/, "Build backdrop leaves the bottom tab bar accessible");
-assert.match(refitStyles, /\.build-property-tab small\{display:block/, "Build property selector shows a compact ownership label");
+// Build is not a thing (owner decision 2026-12-14): no build page, sheet or tab.
+for (const re of [/function buildSheetView\(/, /openBuildSheet/, /data-build-close/, /data-build-property/, /data-open-build/, /tab==="build"/, /build:\s*"Build"/, /"tab:build"/]) assert.ok(!re.test(source), `Build removed (${re})`);
+assert.match(source, /data-open-property/, "Money properties open the property in the City");
 assert.match(refitStyles, /\.city-filter-chips\{display:flex;flex-wrap:wrap;gap:6px;overflow:visible/, "City filters wrap without horizontal scrolling");
 assert.match(refitStyles, /\.city-filter-chips button\{[^}]*min-height:44px/, "City filter chips meet the 44px tap target minimum");
-assert.match(refitStyles, /#panel button,\.dash button,\.build-sheet button\{min-width:44px;min-height:44px\}/, "UI content buttons meet the 44px tap target minimum");
+assert.match(refitStyles, /#panel button,\.dash button[^{]*\{min-width:44px;min-height:44px\}/, "UI content buttons meet the 44px tap target minimum");
 assert.match(refitStyles, /\.variant-sheet\{[^}]*max-height:50dvh;overflow-y:auto/, "routine approach sheet stays within the 50vh limit and scrolls internally");
 assert.match(refitStyles, /\.variant-backdrop\{[^}]*calc\(var\(--tabh\) \+ env\(safe-area-inset-bottom\)\)/, "routine approach backdrop leaves the bottom tabs accessible");
 assert.match(refitStyles, /\.variant-sheet button\{min-width:44px;min-height:44px\}/, "routine approach choices and close control meet the 44px tap target minimum");
 assert.match(source, /window\.addEventListener\("popstate",\(\)=>\{if\(variantSheet\)/, "Android/browser Back closes the routine approach sheet");
-assert.match(source, /if\(variantSheet\)closeVariantSheet\(\);else if\(buildSheetOpen\)/, "Escape closes the topmost approach or Build sheet");
+assert.match(source, /if\(variantSheet\)closeVariantSheet\(\);else closeCityPopup\(\)/, "Escape closes the topmost approach or city sheet");
 assert.doesNotMatch(styles + "\n" + refitStyles, /overflow-x\s*:\s*(?:auto|scroll)\b/i, "application styles do not introduce horizontal scrolling");
 
 

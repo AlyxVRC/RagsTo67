@@ -11,7 +11,7 @@ Steps, each a normal errand or activity (the character travels). Every step is a
 1. **Choose a type** from `businesses.json`. Show the startup estimate: deposit + first month rent + required equipment + licence course + €500 opening stock.
 2. **Lease premises** at `commercial_agent`. The premises `kind` must be in the type's `premisesKinds`. Pay `depositMonths × rent` + first month. Requirement: cash + bank ≥ 3 × rent, or a startup loan once banks exist.
 3. **Register** at `civic` (`services.registerBusiness`: €150, 60 min). Needs the `licence` qualification held by the owner, or by a hired staff member who is employed at the time.
-4. **Fit out**: buy and place every `requiredEquipment` item in the premises rooms (floor space rules as for homes).
+4. **Fit out**: buy every `requiredEquipment` item for the premises (floor space rules as for homes: it fits against the premises' total floor area — no Build mode).
 5. **Open**. The business goes live when steps 2–4 are done. It opens during its opening hours (default `defaultHours`, editable in the Biz tab with open and close steppers).
 
 Store the business as `game.business: Business | null`. Keep one business for now, but put state in an object so a list is easy later.
@@ -135,7 +135,7 @@ Locations with `companyType: "rival:<businessType>"` are AI competitors.
 - **Business running:**
   - **Header:** name, OPEN/CLOSED, today's served/lost/revenue.
   - **Sections:** Prices (± steppers per product), Stock & supplies (with order buttons per wholesaler), Hours (open/close steppers), Satisfaction breakdown (text bars), Staff (cards + hire list), Competitors.
-  - The Build tab's Premises toggle shows the premises rooms.
+  - The premises sheet in the City shows its equipment and free floor (same furnishing model as a home: buy equipment, it fits by total floor area — no Build mode).
   - The Money tab shows the business P&L (today plus last 14 days as stacked rows, no wide tables).
 
 ## 10. Balance targets (check with a headless 60-day run)

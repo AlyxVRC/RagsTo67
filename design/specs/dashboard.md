@@ -66,11 +66,8 @@ to `game.history`, keeping 90 days.
 
 ## Tab placement (updates `specs/ui.md`)
 The tab bar becomes **Home · Do · Life · City · Biz · Money**.
-- Home (the dashboard) is the first tab. The game still opens on the City map (QA asserts it).
-- Build is no longer a tab. It opens as a full-height sheet from:
-  - the Properties/Floor tiles
-  - the home or office building sheet in City
-  - a "Furnish" button in Money → Properties.
+- Home (the dashboard) is the first tab and the launch screen (QA asserts it).
+- **There is no Build (owner decision 2026-12-14).** No build mode, sheet, page or tab. Furnishing is just shopping: buy furniture at the furniture store, choose which property it goes to, and it lands there if it fits the property's total floor area. A property's furniture and free floor show in its City sheet. The Properties tile opens the home in the City (`city:home`); Money → Properties has a "View" that does the same.
 
 ## Out of scope now
 - Several dashboards or pages of tiles (maybe later: swipe between "Life" and "Business" boards).

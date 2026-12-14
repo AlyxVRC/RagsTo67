@@ -55,11 +55,7 @@
       "m"
     ],
     [
-      "work_week",
-      "w"
-    ],
-    [
-      "study_month",
+      "commitments",
       "w"
     ],
     [
@@ -303,6 +299,25 @@
       }
     },
     {
+      "id": "commitments",
+      "label": "Work & study",
+      "category": "Work",
+      "sizes": [
+        "m",
+        "w",
+        "l"
+      ],
+      "defaultSize": "w",
+      "status": "live",
+      "source": "employments (hours this week) and enrolments (hours this month), one bar each",
+      "link": "tab:life",
+      "shows": {
+        "m": "total hours / quota",
+        "w": "one bar per job and course",
+        "l": "bars + level and course progress"
+      }
+    },
+    {
       "id": "work_week",
       "label": "Work this week",
       "category": "Work",
@@ -489,7 +504,7 @@
       "defaultSize": "m",
       "status": "live",
       "source": "game.properties: name, rented/owned, floor used/total",
-      "link": "tab:build",
+      "link": "city:home",
       "shows": {
         "m": "count + home name",
         "l": "each property with floor bar"
@@ -506,7 +521,7 @@
       "defaultSize": "m",
       "status": "live",
       "source": "one property: used / total m2",
-      "link": "tab:build",
+      "link": "city:home",
       "config": {
         "property": "properties"
       }

@@ -16,7 +16,7 @@ Utilities: `8% of rent` per month, charged with rent. Show both on the Finance p
 ## Moving
 - After signing, a "Move house" activity becomes available (priority 1 default): variant **Hire movers** (120 min, €180) or **DIY** (360 min, free, energy −30, mood −8).
 - On move: refund old deposit, set home position to the new neighbourhood (existing `moveHomeToNeighbourhood`), replace the home `Property` with the listing's rooms.
-- Furniture: for each old room's items, place into a room of the new home whose id matches and has space; else any allowed room with space; else **storage** (new `game.storage: string[]`). Storage items can be placed later from the property view.
+- Furniture belongs to the property, not to rooms (owner decision 2026-12-14: you buy furniture and it fits against the property's total floor area — there is no Build mode and no per-room placement). On move: carry the old home's furniture to the new one, keeping items in order while they fit the new floor area; anything that overflows goes to **storage** (`game.storage: string[]`) and can be re-bought/placed later when there is room. Rooms in `homes.json` remain the home's described layout and its floor-area total; they don't gate furniture.
 
 ## Effects
 - `quality` 0–3: comfort decays slower at home (`×(1 − 0.08×quality)`).
