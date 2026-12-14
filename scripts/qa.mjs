@@ -122,6 +122,8 @@ assert.match(refitStyles, /#status \.needs\{grid-template-columns:repeat\(3,minm
 assert.match(source, /function buildSheetView\(/, "Build opens as a dedicated sheet");
 assert.match(source, /data-build-close/, "Build sheet has close controls");
 assert.match(source, /data-build-property/, "Build sheet can switch properties");
+assert.match(source, /p\.owned\?"Owned":"Rented"/, "Build sheet identifies each owned or rented property");
+assert.match(source, /p\.name\}<small>\$\{p\.owned/, "Build selector names the actual property");
 assert.match(source, /data-open-build/, "City and Money property views open Build");
 assert.match(source, /city-build-entry/, "City page exposes a direct Build & Furnish button");
 assert.match(refitStyles, /\.build-sheet\{position:fixed[^}]*height:min\(50dvh,430px\);max-height:50dvh/, "Build sheet stays within the 50vh sheet limit");
