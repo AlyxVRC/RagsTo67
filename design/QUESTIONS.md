@@ -1,5 +1,10 @@
 # Questions (implementer → designer)
 
+## Q-005 · Build sheet storage and furniture resale (T-005)
+The Build sheet now supports property switching, room/floor-space display, and furniture placement. The current save model has no storage inventory, and furniture data has no resale value. I have not invented either mechanic. Please define the storage model and resale calculation before those controls are added.
+**A:**
+
+
 Add new questions at the top. Designer answers under each with **A:**. An answer is a designer call and stands until the owner overrules it.
 
 <!-- template
