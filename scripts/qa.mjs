@@ -122,6 +122,9 @@ assert.match(source, /class="status-activity(?: refit-current)?"/, "Do tab shows
 assert.match(refitStyles, /\.refit-home-line/, "compact three-row reference header styles exist");
 assert.match(refitStyles, /#status \.needs\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/, "needs use a three-column grid");
 
+assert.match(source, /<div class="refit-top-row refit-identity-row">[\s\S]*?<div class="refit-time-row">/, "header uses two compact rows");
+assert.ok(refitStyles.includes(".refit-time-row .refit-controls button,.refit-time-row .refit-controls select{min-height:44px}"), "header Play and speed controls meet the 44px touch target");
+assert.ok(refitStyles.includes(".build-sheet{position:fixed;z-index:51;left:0;bottom:calc(var(--tabh) + env(safe-area-inset-bottom));transform:none;width:min(88vw,390px);height:min(50dvh,430px);max-height:50dvh"), "Build opens as a left-side popup within the 50vh limit");
 assert.match(source, /function buildSheetView\(/, "Build opens as a dedicated sheet");
 assert.match(source, /data-build-close/, "Build sheet has close controls");
 assert.match(source, /data-build-property/, "Build sheet can switch properties");

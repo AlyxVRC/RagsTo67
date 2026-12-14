@@ -66,15 +66,19 @@ body{background:var(--bg);color:var(--text);overflow-x:hidden}
 @media(max-width:390px){.city-mode .city-map{height:42dvh;min-height:250px}.city-mode .city-location-popup{max-height:45dvh}}
 
 /* T-005: compact Open Late reference header and Do status block */
-.refit-top{gap:3px;padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:5px}
+.refit-top{gap:0;padding-top:calc(2px + env(safe-area-inset-top));padding-bottom:2px}
 .refit-identity-row{min-height:26px}
-.refit-identity-row .refit-identity svg{width:26px;height:26px}
-.refit-identity-row .refit-brand{font-size:15px}
-.refit-home-line{display:flex;align-items:baseline;gap:7px;min-width:0;color:var(--dim);font-size:10px;line-height:16px}
-.refit-home-line>span{font-size:8px;font-weight:800;letter-spacing:.1em}
-.refit-home-line strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font-size:10px}
-.refit-home-line small{flex:0 0 auto;font-size:9px;color:var(--dim)}
-.refit-time-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;color:var(--dim);font-size:10px;font-variant-numeric:tabular-nums}
+.refit-identity-row .refit-identity{flex:1;gap:6px;min-width:0}
+.refit-identity-row .refit-identity svg{width:24px;height:24px}
+.refit-identity-row .refit-brand{flex:0 0 auto;font-size:14px}
+.refit-home-line{display:flex;align-items:baseline;gap:4px;min-width:0;flex:1;color:var(--dim);font-size:9px;line-height:14px}
+.refit-home-line>span{font-size:7px;font-weight:800;letter-spacing:.08em}
+.refit-home-line strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font-size:9px}
+.refit-home-line small{flex:0 0 auto;font-size:8px;color:var(--dim)}
+.refit-time-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;color:var(--dim);font-size:10px;font-variant-numeric:tabular-nums}
+.refit-time-row .refit-controls button,.refit-time-row .refit-controls select{min-height:44px}
+.refit-time-row .refit-controls button{min-width:54px;padding:0 9px}
+.refit-time-row .refit-controls select{min-width:54px;padding:3px 6px}
 .refit-time-row>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .refit-time-row b{color:var(--text)}
 .refit-time-row .refit-controls button{min-height:32px}
@@ -101,7 +105,7 @@ body{background:var(--bg);color:var(--text);overflow-x:hidden}
 
 /* T-005 Build sheet */
 .build-backdrop{position:fixed;inset:0 0 calc(var(--tabh) + env(safe-area-inset-bottom));z-index:50;background:#000b}
-.build-sheet{position:fixed;z-index:51;inset:auto auto calc(var(--tabh) + env(safe-area-inset-bottom)) 50%;transform:translateX(-50%);width:min(560px,100vw);height:min(50dvh,430px);max-height:50dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;padding:0 10px 18px}
+.build-sheet{position:fixed;z-index:51;left:0;bottom:calc(var(--tabh) + env(safe-area-inset-bottom));transform:none;width:min(88vw,390px);height:min(50dvh,430px);max-height:50dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border:1px solid var(--line);border-left:0;border-bottom:0;border-radius:0 16px 0 0;padding:0 10px 18px}
 .build-sheet-head{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;background:var(--bg);border-bottom:1px solid var(--line)}
 .build-sheet-head small{color:var(--dim);font-size:8px;font-weight:800;letter-spacing:.1em}
 .build-sheet-head h2{margin:2px 0 0;font-size:17px}
@@ -147,3 +151,11 @@ body{background:var(--bg);color:var(--text);overflow-x:hidden}
 .routine-variant{display:block;width:100%;margin-top:5px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--text);font-size:10px;text-align:left}
 
 .variant-sheet button{min-width:44px;min-height:44px}
+
+/* Owner decisions Q-006–Q-008: Build is a left-side popup; header stays two rows with 44px controls. */
+.refit-top{display:flex;flex-direction:column;gap:0}
+.refit-identity-row{width:100%;min-height:26px}
+.refit-time-row{width:100%;min-height:44px}
+.refit-time-row .refit-controls{gap:4px}
+.refit-time-row .refit-controls button,.refit-time-row .refit-controls select{min-height:44px}
+@media(max-width:390px){.refit-identity-row .refit-brand{font-size:12px}.refit-home-line{gap:3px}.refit-home-line small{font-size:7px}.refit-time-row{gap:4px}.refit-time-row .refit-controls button{min-width:48px;padding:0 6px}.refit-time-row .refit-controls select{min-width:48px}}
