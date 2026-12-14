@@ -90,7 +90,7 @@ function canStart(a: Action, allowTravel = false) {
   if (a.id === "sleep" && game.needs.energy > 96) return false;
   if (a.id === "eat" && game.needs.hunger > 94) return false;
   if (a.id === "shower" && game.needs.hygiene > 96) return false;
-  if (a.id === "work") { const e = game.employments.find(x => x.jobId === game.selectedJobId); const j = jobs.find(x => x.id === game.selectedJobId); if (!e || !j || (e.period === currentWeek() && e.hours >= j.weeklyHours) || game.minute < 8 * 60 || game.minute >= 18 * 60 || game.needs.energy < 12) return false; }
+  if (a.id === "work") { const e = game.employments.find(x => x.jobId === game.selectedJobId); const j = jobs.find(x => x.id === game.selectedJobId); if (!e || !j || isWeekend() || (e.period === currentWeek() && e.hours >= j.weeklyHours) || game.minute < 8 * 60 || game.minute >= 18 * 60 || game.needs.energy < 12) return false; }
   if (a.id === "study") { const e = game.enrolments.find(x => x.courseId === game.selectedCourseId); const c = courses.find(x => x.id === game.selectedCourseId); if (!e || !c || e.progressMinutes >= c.totalHours * 60 || (e.period === currentMonth() && e.monthHours >= c.monthlyHours)) return false; }
   return true;
 }
@@ -114,6 +114,7 @@ function autoTravelTo(target:string):number {
 function dailyScheduleScore(a:Action):number {
  const v=selected(a), hour=game.minute/60;
  const priority=(5-a.priority)*42;
+ const weekendRecovery=isWeekend()&&["sleep","movie","workout"].includes(a.id)?12:0;
  const interest=activityInterest(a.id,game.traits)*4;
  const urgency=Object.entries(v.effects).reduce((sum,[key,effect])=>{
   const value=game.needs[key]??70;
@@ -124,12 +125,13 @@ function dailyScheduleScore(a:Action):number {
  let routine=0;
  if(a.id==="sleep") routine=hour>=20||hour<6?42:hour>=6&&hour<9?12:-28;
  if(a.id==="eat") routine=(hour>=7&&hour<10?10:0)+(hour>=12&&hour<15?16:0)+(hour>=18&&hour<21?14:0);
- if(a.id==="work") routine=hour>=8&&hour<12?34:hour>=12&&hour<16?24:hour>=16&&hour<18?8:-40;
- if(a.id==="study") routine=hour>=9&&hour<17?18:hour>=17&&hour<20?5:-16;
- if(a.id==="workout") routine=hour>=7&&hour<10?14:hour>=16&&hour<20?18:-12;
- if(a.id==="movie") routine=hour>=18&&hour<23?18:-20;
+ if(a.id==="work") routine=isWeekend()?-100:hour>=8&&hour<12?42:hour>=12&&hour<16?30:hour>=16&&hour<18?10:-48;
+ if(a.id==="study") routine=isWeekend()?(hour>=10&&hour<13?7:-8):hour>=9&&hour<17?22:hour>=17&&hour<20?5:-18;
+ if(a.id==="workout") routine=isWeekend()?(hour>=9&&hour<12?20:hour>=15&&hour<19?18:-8):hour>=7&&hour<10?14:hour>=16&&hour<20?18:-12;
+ if(a.id==="movie") routine=isWeekend()?(hour>=12&&hour<23?22:-8):hour>=18&&hour<23?18:-20;
+ if(a.id==="sleep"&&isWeekend()&&hour>=7&&hour<10) routine-=8;
  const fatiguePenalty=(a.id==="work"||a.id==="study"||a.id==="workout")&&((game.needs.energy??70)<35)?-55:0;
- return priority+interest+urgency+routine+fatiguePenalty;
+ return priority+interest+urgency+routine+fatiguePenalty+weekendRecovery;
 }
 function chooseAction() {
  return game.actions.filter(a=>a.priority>0&&canStart(a,true))
@@ -370,11 +372,14 @@ const courses: Course[] = [
  { id: "digital-skills", title: "Digital Skills Certificate", totalHours: 60, monthlyHours: 12, skill: "communication" }
 ];
 function currentWeek() { return Math.floor((game.day - 1) / 7); }
+function dayOfWeek() { return (game.day - 1) % 7; }
+function isWeekend() { return dayOfWeek() >= 5; }
+function weekdayName() { return ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][dayOfWeek()]; }
 function currentMonth() { return Math.floor((game.day - 1) / 30); }
 function workView() {
  const active=game.employments.map(e=>{const j=jobs.find(x=>x.id===e.jobId)!;if(e.period!==currentWeek()){e.period=currentWeek();e.hours=0;}return {e,j};});
  const offers=jobs.map(x=>{const eligible=game.skillLevels[x.requirement]>=x.minimum;const hired=game.employments.some(e=>e.jobId===x.id);return `<article class="job-card"><div class="job-head"><div><strong>${x.title}</strong><small>${x.employer} · €${x.wage.toFixed(2)}/hour</small></div><span class="job-requirement">${x.weeklyHours} h/week</span></div><p>${x.description}</p><button class="primary" data-apply="${x.id}" ${!eligible||hired?"disabled":""}>${hired?"Already employed":eligible?"Apply for job":`Need ${x.minimum} ${x.requirement}`}</button></article>`;}).join("");
- return `<section class="panel job-status"><div class="panel-heading"><div><h1>Employment</h1><p>Hold multiple jobs, each with its own weekly contracted hours. Shifts must be started at the employer location.</p></div><span class="job-status-tag">${active.length} JOBS</span></div>${active.length?active.map(({e,j})=>`<div class="job-current"><div class="job-head"><div><strong>${j.title}</strong><small>${j.employer} · €${j.wage.toFixed(2)}/hour</small></div><b>${e.hours.toFixed(1)} / ${j.weeklyHours} h this week</b></div><div class="course-progress"><i style="width:${Math.min(100,e.hours/j.weeklyHours*100)}%"></i></div><p>${Math.max(0,j.weeklyHours-e.hours).toFixed(1)} hours remaining in this week's target.</p><div class="job-stats"><div><small>PERFORMANCE</small><b>${game.workPerformance}%</b></div><div><small>WEEKLY TARGET</small><b>${j.weeklyHours} h</b></div></div><button class="primary" data-select-job="${j.id}">${game.selectedJobId===j.id?"Selected for shifts":"Select for shifts"}</button><button class="text-button" data-quit-job="${j.id}">Resign</button></div>`).join(""):`<p class="job-intro">Apply to vacancies to build income. You can hold more than one job.</p>`}<h2>Available jobs</h2><div class="job-list">${offers}</div></section>`;
+ return `<section class="panel job-status"><div class="panel-heading"><div><h1>Employment</h1><p>Hold multiple jobs with weekly contracted hours. Automatic shifts run Monday–Friday, 08:00–18:00; weekends are reserved for recovery and personal time.</p><p class="page-note">Today: ${weekdayName()} · ${isWeekend()?"Weekend / recovery day":"Workday"}</p></div><span class="job-status-tag">${active.length} JOBS</span></div>${active.length?active.map(({e,j})=>`<div class="job-current"><div class="job-head"><div><strong>${j.title}</strong><small>${j.employer} · €${j.wage.toFixed(2)}/hour</small></div><b>${e.hours.toFixed(1)} / ${j.weeklyHours} h this week</b></div><div class="course-progress"><i style="width:${Math.min(100,e.hours/j.weeklyHours*100)}%"></i></div><p>${Math.max(0,j.weeklyHours-e.hours).toFixed(1)} hours remaining in this week's target.</p><div class="job-stats"><div><small>PERFORMANCE</small><b>${game.workPerformance}%</b></div><div><small>WEEKLY TARGET</small><b>${j.weeklyHours} h</b></div></div><button class="primary" data-select-job="${j.id}">${game.selectedJobId===j.id?"Selected for shifts":"Select for shifts"}</button><button class="text-button" data-quit-job="${j.id}">Resign</button></div>`).join(""):`<p class="job-intro">Apply to vacancies to build income. You can hold more than one job.</p>`}<h2>Available jobs</h2><div class="job-list">${offers}</div></section>`;
 }
 function educationView() {
  const cards=courses.map(c=>{const e=game.enrolments.find(x=>x.courseId===c.id);if(e&&e.period!==currentMonth()){e.period=currentMonth();e.monthHours=0;}const hours=e?e.progressMinutes/60:0;return `<article class="job-card"><div class="job-head"><div><strong>${c.title}</strong><small>${c.totalHours} total study hours · ${c.skill}</small></div><b>${e?`${e.monthHours.toFixed(1)} / ${c.monthlyHours} h this month`:"Not enrolled"}</b></div>${e?`<div class="course-progress"><i style="width:${Math.min(100,hours/c.totalHours*100)}%"></i></div><p>${hours.toFixed(1)} / ${c.totalHours} total hours · ${Math.max(0,c.monthlyHours-e.monthHours).toFixed(1)} monthly hours remaining.</p><button class="primary" data-select-course="${c.id}">${game.selectedCourseId===c.id?"Selected for study":"Select course"}</button><button class="text-button" data-drop-course="${c.id}">Withdraw</button>`:`<p>Monthly study target: ${c.monthlyHours} hours. Study at your own pace.</p><button class="primary" data-enrol-course="${c.id}">Enrol</button>`}</article>`;}).join("");
