@@ -77,7 +77,13 @@ function load(): Game {
   return structuredClone(initial);
 }
 function save() { localStorage.setItem("openlate-save", JSON.stringify(game)); }
-function clock(minute: number) { return `${String(Math.floor(minute / 60) % 24).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`; }
+function clock(minute: number) { const m=Math.floor(minute); return `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; }
+// UI-only state (not saved): city sheet visibility and map camera, kept across re-renders.
+let cityPopupOpen=false; const mapCamera={scale:1,tx:0,ty:0};
+function openCityPopup(){ if(!cityPopupOpen){ cityPopupOpen=true; if(!history.state?.rtSheet) history.pushState({rtSheet:true},""); } }
+function closeCityPopup(){ if(!cityPopupOpen) return; if(history.state?.rtSheet) history.back(); else { cityPopupOpen=false; render(); } }
+window.addEventListener("popstate",()=>{ if(cityPopupOpen){ cityPopupOpen=false; render(); } });
+window.addEventListener("keydown",e=>{ if(e.key==="Escape") closeCityPopup(); });
 function clamp(n: number) { return Math.max(0, Math.min(100, n)); }
 function selected(a: Action) { return a.variants.find(v => v.id === a.selectedVariant) ?? a.variants[0]; }
 function addLog(message: string) { game.log.unshift(message); game.log = game.log.slice(0, 5); }
@@ -459,7 +465,7 @@ function cityView() {
  const mapDistance=(a:string,b:string)=>cityRouteDistance(a,b,game.city.homeNeighbourhood,game.city.map);
 
  const roads=game.city.map.roads.filter(([a,b])=>(a.startsWith("street-")||visible.some(p=>p.id===a))&&(b.startsWith("street-")||visible.some(p=>p.id===b))).map(([a,b])=>{const p=mapPoint(a),q=mapPoint(b);return `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}"/>`;}).join("");
- const nodes=visible.map(p=>`<button class="city-map-node ${p.id===game.city.locationId?"is-here":""} ${p.id===selected.id?"is-selected":""}" style="left:${mapPoint(p.id).x}%;top:${mapPoint(p.id).y}%" data-map-node="${p.id}"><i></i><span>${p.name}</span></button>`).join("");
+ const nodes=visible.map(p=>`<button class="city-map-node ${p.id===game.city.locationId?"is-here":""} ${cityPopupOpen&&p.id===selected.id?"is-selected":""} ${p.id==="home"?"is-home":""}" aria-label="${p.name}" style="left:${mapPoint(p.id).x}%;top:${mapPoint(p.id).y}%" data-map-node="${p.id}"><i></i><span>${p.name}</span></button>`).join("");
  const distance=mapDistance(current.id,selected.id); const walk=Math.max(3,Math.round(4+distance*7)); const bus=Math.max(2,Math.round(2+distance*3)); const fare=Number((1.5+distance*.55).toFixed(2));
  const service=cityService(selected.id); const property=propertyForLocation(selected.id);
  const interior=property?propertyInteriorView(property):"";
@@ -467,7 +473,7 @@ function cityView() {
  const furniture=selected.id==="furniture"?`<div class="furniture-shop-list">${furnitureCatalog.map(item=>`<article><div><strong>${item.name}</strong><small>${item.area} m² · €${item.price}</small><p>${item.description}</p></div><div class="furniture-buy-options">${game.properties.map(p=>p.rooms.map(room=>{const fits=usedRoomFloor(room)+item.area<=room.floorSize;return `<button data-buy-furniture="${item.id}" data-property="${p.id}" data-room="${room.id}" ${game.running||game.active||game.cash<item.price||!fits?"disabled":""}>${p.name} · ${room.name} · ${fits?"Place":"Full"}</button>`}).join("")).join("")}</div></article>`).join("")}</div>`:"";
  const office=selected.id==="civic"?`<div class="city-popup-actions"><strong>Small office suite · 60 m² · €6,500</strong><button data-buy-office ${officeOwned||game.cash+game.bank<6500||game.running||game.active?"disabled":""}>${officeOwned?"Already owned":"Purchase office"}</button></div>`:"";
  const areas=selected.id==="home"?`<div class="city-neighbourhoods">${neighbourhoods.map(n=>`<button class="city-neighbourhood ${n.id===home.id?"selected":""}" data-home-neighbourhood="${n.id}"><strong>${n.name}</strong><small>${n.character}</small><span>Rent €${n.rent}/month</span></button>`).join("")}</div>`:"";
- return `<section class="city-map-panel"><div class="city-map"><div class="city-map-world"><svg class="city-map-roads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${roads}</svg>${nodes}</div><div class="city-map-hint">Drag to move · Pinch or scroll to zoom</div></div></section><section class="panel city-location-popup"><div class="city-popup-heading"><div><small>${selected.kind.toUpperCase()} ${selected.id===current.id?"· CURRENT LOCATION":""}</small><h2>${selected.name}</h2><p>${selected.description}</p></div></div><div class="city-popup-travel"><span>${selected.id===current.id?"You are here":`${walk} min walk · ${bus} min bus`}</span>${selected.id===current.id?"":`<button data-travel="${selected.id}" data-mode="walk" ${game.running||game.active?"disabled":""}>Walk · Free</button><button data-travel="${selected.id}" data-mode="bus" ${game.running||game.active||game.cash<fare?"disabled":""}>Bus · €${fare.toFixed(2)}</button>`}</div>${service?`<div class="city-popup-actions"><p>${service.description}</p><button data-city-service="${selected.id}" ${game.running||game.active||game.cash<service.cost?"disabled":""}>${service.label}${service.cost?` · €${service.cost}`:" · Free"}</button></div>`:""}${market}${office}${interior}${furniture}${areas}</section>`;
+ return `<section class="city-map-panel"><div class="city-map"><div class="city-map-world"><svg class="city-map-roads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${roads}</svg>${nodes}</div><div class="city-map-hint">Drag to move · Pinch or scroll to zoom</div></div></section>${cityPopupOpen?`<section class="panel city-location-popup" role="dialog" aria-label="${selected.name}"><div class="sheet-handle" aria-hidden="true"></div><div class="city-popup-heading"><div><small>${selected.kind.toUpperCase()} ${selected.id===current.id?"· CURRENT LOCATION":""}</small><h2>${selected.name}</h2><p>${selected.description}</p></div><button class="sheet-close" data-close-sheet aria-label="Close">✕</button></div><div class="city-popup-travel"><span>${selected.id===current.id?"You are here":`${walk} min walk · ${bus} min bus`}</span>${selected.id===current.id?"":`<button data-travel="${selected.id}" data-mode="walk" ${game.running||game.active?"disabled":""}>Walk · Free</button><button data-travel="${selected.id}" data-mode="bus" ${game.running||game.active||game.cash<fare?"disabled":""}>Bus · €${fare.toFixed(2)}</button>`}</div>${service?`<div class="city-popup-actions"><p>${service.description}</p><button data-city-service="${selected.id}" ${game.running||game.active||game.cash<service.cost?"disabled":""}>${service.label}${service.cost?` · €${service.cost}`:" · Free"}</button></div>`:""}${market}${office}${interior}${furniture}${areas}</section>`:""}`;
 }
 function financeView() {
  const total=game.cash+game.bank;
@@ -493,13 +499,14 @@ function placeholderView(page: string) {
 function setupCityMapGestures() {
  const viewport=app.querySelector<HTMLElement>(".city-map");const world=app.querySelector<HTMLElement>(".city-map-world");
  if(!viewport||!world)return;
- let scale=1,tx=0,ty=0;const pointers=new Map<number,{x:number;y:number}>();
+ let {scale,tx,ty}=mapCamera;const pointers=new Map<number,{x:number;y:number}>();
  let start:{x:number;y:number;tx:number;ty:number;scale:number;distance:number}|null=null;let moved=false;
- const apply=()=>{world.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;};
+ const apply=()=>{mapCamera.scale=scale;mapCamera.tx=tx;mapCamera.ty=ty;world.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;};
+ apply();
  const distance=()=>{const p=[...pointers.values()];return p.length<2?0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);};
  viewport.addEventListener("pointerdown",e=>{if((e.target as HTMLElement).closest("button"))return;viewport.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;start={x:e.clientX,y:e.clientY,tx,ty,scale,distance:distance()};});
  viewport.addEventListener("pointermove",e=>{if(!pointers.has(e.pointerId)||!start)return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1){const p=pointers.get(e.pointerId)!;tx=start.tx+(p.x-start.x);ty=start.ty+(p.y-start.y);moved ||= Math.abs(p.x-start.x)+Math.abs(p.y-start.y)>4;}else{const d=distance();if(start.distance>0){scale=Math.max(.65,Math.min(3.2,start.scale*d/start.distance));moved=true;}}apply();});
- const end=(e:PointerEvent)=>{pointers.delete(e.pointerId);if(!pointers.size)start=null;else{const p=[...pointers.values()][0];start={x:p.x,y:p.y,tx,ty,scale,distance:0};}};
+ const end=(e:PointerEvent)=>{const tap=e.type==="pointerup"&&pointers.size===1&&!moved&&!!start;pointers.delete(e.pointerId);if(tap){start=null;closeCityPopup();return;}if(!pointers.size)start=null;else{const p=[...pointers.values()][0];start={x:p.x,y:p.y,tx,ty,scale,distance:0};}};
  viewport.addEventListener("pointerup",end);viewport.addEventListener("pointercancel",end);
  viewport.addEventListener("wheel",e=>{e.preventDefault();const next=Math.max(.65,Math.min(3.2,scale*(e.deltaY<0?1.12:.89)));const rect=viewport.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top,ratio=next/scale;tx=x-(x-tx)*ratio;ty=y-(y-ty)*ratio;scale=next;apply();},{passive:false});
 }
@@ -524,7 +531,7 @@ function render() {
   app.querySelectorAll<HTMLButtonElement>("[data-enrol-course]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.enrolCourse;if(id&&!game.enrolments.some(e=>e.courseId===id)){game.enrolments.push({courseId:id,progressMinutes:0,monthHours:0,period:currentMonth()});game.selectedCourseId=id;addLog(`Enrolled in ${courses.find(c=>c.id===id)?.title}.`);save();render();}}));
   app.querySelectorAll<HTMLButtonElement>("[data-select-course]").forEach(b=>b.addEventListener("click",()=>{game.selectedCourseId=b.dataset.selectCourse??null;save();render();}));
   app.querySelectorAll<HTMLButtonElement>("[data-drop-course]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.dropCourse;if(id){game.enrolments=game.enrolments.filter(e=>e.courseId!==id);if(game.selectedCourseId===id)game.selectedCourseId=game.enrolments[0]?.courseId??null;addLog(`Withdrew from ${courses.find(c=>c.id===id)?.title??"course"}.`);save();render();}}));
-  app.querySelectorAll<HTMLButtonElement>("[data-page]").forEach(b => b.addEventListener("click", () => { activePage = b.dataset.page ?? "home"; render(); }));
+  app.querySelectorAll<HTMLButtonElement>("[data-page]").forEach(b => b.addEventListener("click", () => { activePage = b.dataset.page ?? "home"; if(cityPopupOpen){ cityPopupOpen=false; if(history.state?.rtSheet) history.replaceState(null,""); } render(); }));
   app.querySelectorAll<HTMLButtonElement>("[data-priority]").forEach(b => b.addEventListener("click", () => { const a = game.actions.find(x => x.id === b.dataset.action)!; a.priority = Number(b.dataset.priority) as Priority; save(); render(); }));
   app.querySelectorAll<HTMLSelectElement>("[data-variant]").forEach(s => s.addEventListener("change", () => { const a = game.actions.find(x => x.id === s.dataset.variant)!; a.selectedVariant = s.value; save(); render(); }));
   app.querySelectorAll<HTMLButtonElement>("[data-do]").forEach(b => b.addEventListener("click", () => { if (!game.active) { startActivity(game.actions.find(x => x.id === b.dataset.do)!); render(); } }));
@@ -594,8 +601,9 @@ function render() {
   app.querySelectorAll<HTMLButtonElement>("[data-map-node]").forEach(b => b.addEventListener("click", () => {
     const id=b.dataset.mapNode;
     if(!id || !cityLocations.some(x=>x.id===id) || (id==="office" && !game.properties.some(p=>p.id==="office"))) return;
-    game.city.selectedLocationId=id; save(); render();
+    game.city.selectedLocationId=id; openCityPopup(); save(); render();
   }));
+  app.querySelectorAll<HTMLButtonElement>("[data-close-sheet]").forEach(b=>b.addEventListener("click",closeCityPopup));
   app.querySelectorAll<HTMLButtonElement>("[data-travel]").forEach(b => b.addEventListener("click", () => {
     if(game.active || game.running) return;
     const destination=cityLocations.find(x=>x.id===b.dataset.travel); if(!destination || destination.id===game.city.locationId) return;

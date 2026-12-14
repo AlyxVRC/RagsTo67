@@ -3,7 +3,7 @@
 Status: `open` → `doing` → `done` (add a one-line note) or `blocked` (explain in QUESTIONS.md).
 Work top to bottom. Keep `npm run qa` green; update `scripts/qa.mjs` where it greps for literals that moved to JSON.
 
-## T-000 · URGENT: phone layout is unusable — open (do before everything else)
+## T-000 · URGENT: phone layout is unusable — done (by designer: clock floored; in-flow stacked layout, needs 3-col + Play/speed beside them; city sheet opens on node tap, closes via ✕ / map tap / Esc / Android back; labels only for here/home/selected; map camera kept across renders. Keep these rules in T-005.)
 Owner's phone screenshot: `design/ui/screens/bug-2026-12-14-city-phone.jpg` (Android, ~412px wide). Fix now, before T-001; T-005 does the full redesign later.
 
 1. **Clock bug:** top bar shows `07:4.410900000331765`. `clock()` must floor: `Math.floor(minute) % 60` (and floor hours). Check every place minutes are displayed.
