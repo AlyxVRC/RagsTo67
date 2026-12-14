@@ -1,6 +1,7 @@
 import "./style.css";
 import "./reference-style.css";
 import "./ui-refit.css";
+import { Capacitor } from "@capacitor/core";
 import { avatar, sprite } from "./reference-sprites";
 import { addSkill, decaySkills, negativeSkillKeys, skillCategories, skillNames, trackedSkillKeys, type SkillKey } from "./systems/skills";
 import { chooseEntry, groupByPlace, isOpenAt, migrateRoutine, setPriority, slotsAtPlace, syncRoutine, variantsAt, type PlaceSlot, type RoutineContext, type RoutineEntry, type RoutinePriority } from "./systems/routine";
@@ -97,6 +98,8 @@ function closeCityPopup(){ if(!cityPopupOpen) return; if(history.state?.rtSheet)
 function openVariantSheet(slot:{activityId:string;placeId:string;ref?:string;selector:string}){if(!cityPopupOpen)pauseForSheet();variantSheet=slot;if(!history.state?.rtVariant)history.pushState({rtVariant:true},"");render();}
 function closeVariantSheet(){if(!variantSheet)return;if(history.state?.rtVariant)history.back();else{variantSheet=null;render();if(!cityPopupOpen)resumeAfterSheet();}}
 window.addEventListener("popstate",()=>{if(variantSheet){variantSheet=null;render();if(!cityPopupOpen)resumeAfterSheet();return;}if(cityPopupOpen){cityPopupOpen=false;render();resumeAfterSheet();}});
+// Android hardware back: close an open sheet first, otherwise leave the app. No-op on web.
+if(Capacitor.isNativePlatform()){import("@capacitor/app").then(({App})=>{App.addListener("backButton",({canGoBack})=>{if(variantSheet||cityPopupOpen||canGoBack)history.back();else App.exitApp();});});}
 window.addEventListener("keydown",e=>{if(e.key==="Escape"){if(variantSheet)closeVariantSheet();else closeCityPopup();}});
 function clamp(n: number) { return Math.max(0, Math.min(100, n)); }
 function selected(a: Action) { return a.variants.find(v => v.id === a.selectedVariant) ?? a.variants[0]; }

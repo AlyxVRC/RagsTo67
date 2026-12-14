@@ -7,10 +7,19 @@
     "dev": "vite --host 0.0.0.0",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "qa": "npm run build && node design/validate.mjs && node scripts/qa.mjs"
+    "qa": "npm run build && node design/validate.mjs && node scripts/qa.mjs",
+    "build:app": "tsc -b && vite build --base=./",
+    "cap:sync": "npm run build:app && cap sync android",
+    "android:open": "cap open android"
   },
   "devDependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/cli": "^8.7.1",
     "typescript": "^5.8.3",
     "vite": "^6.3.5"
+  },
+  "dependencies": {
+    "@capacitor/app": "^7.1.2",
+    "@capacitor/core": "^8.7.1"
   }
 }
