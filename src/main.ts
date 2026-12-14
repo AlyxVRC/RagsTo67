@@ -1,4 +1,7 @@
 import "./style.css";
+import "./reference-style.css";
+import "./ui-refit.css";
+import { avatar, sprite } from "./reference-sprites";
 import { addSkill, decaySkills, skillNames, type SkillKey } from "./systems/skills";
 import { bindDashboard, dashboardPage, leaveDashboard, normaliseDashboard, pushHistory, updateDashboardLive, type DashboardState, type DashData, type HistoryPoint } from "./ui/dashboard";
 import { activityInterest, activeNeedKeys, learningMultiplier, needDefinitions, skillLearningMultiplier, startingNeeds, startingSkillLevels, traitInfo, type NeedKey, type TraitId, type QualificationId } from "./systems/character";
@@ -268,7 +271,7 @@ function actionCard(a: Action) {
   const v = selected(a);
   const disabled = !canStart(a) || !!game.active || (a.id === "study" && game.diplomaEarned);
   return `<article class="action-card">
-    <div class="action-top"><div class="action-name"><strong>${a.name}</strong><small>${a.category} · ${v.minutes} min/session · ${v.cost ? "€" + v.cost : "Free"}</small></div>${priorityControl(a)}</div>
+    <div class="action-top"><div class="action-name"><span class="action-sprite">${sprite(a.id,26)}</span><strong>${a.name}</strong><small>${a.category} · ${v.minutes} min/session · ${v.cost ? "€" + v.cost : "Free"}</small></div>${priorityControl(a)}</div>
     ${a.variants.length > 1 ? `<label class="variant-label">Approach<select data-variant="${a.id}">${a.variants.map(x => `<option value="${x.id}" ${x.id === a.selectedVariant ? "selected" : ""}>${x.label} · ${x.minutes} min${x.cost ? " · €" + x.cost : ""}</option>`).join("")}</select></label>` : ""}
     <div class="action-bottom"><span class="effect">${Object.entries(v.effects).map(([k,n]) => `${k} ${n! > 0 ? "+" : ""}${n}`).join(" · ") || "No direct effects"}</span><button class="do-button" data-do="${a.id}" ${disabled ? "disabled" : ""}>Start</button></div>
   </article>`;
@@ -545,7 +548,7 @@ function render() {
   let pageContent = activePage === "home" ? dashboardPage(dashHost) : activePage === "do" ? prioritiesView() : activePage === "life" ? lifeView() : activePage === "city" ? cityView() + cityDirectoryView() : activePage === "money" ? financeView() + activityAverageGraph() : activePage === "biz" ? placeholderView("biz") : placeholderView(activePage);
   app.innerHTML = `<main class="shell refit-shell ${activePage==="city"?"city-mode":""}">
     <header id="top" class="refit-top">
-      <div class="refit-top-row"><strong class="refit-brand">OPEN<span>LATE</span></strong><div class="refit-wallet"><small>WALLET</small><strong id="wallet">€${game.cash.toFixed(0)}</strong></div></div>
+      <div class="refit-top-row"><div class="refit-identity">${avatar("OpenLate player",38)}<strong class="refit-brand">OPEN<span>LATE</span></strong></div><div class="refit-wallet"><small>WALLET</small><strong id="wallet">€${game.cash.toFixed(0)}</strong></div></div>
       <div class="refit-top-row refit-meta"><span>Home: ${game.properties.find(p=>p.kind==="home")?.name??"No home"} · Day <b id="day">${game.day}</b> · <b id="clock">${clock(game.minute)}</b></span><div class="refit-controls"><button id="run" class="primary">${game.running?"Pause":"Play"}</button><label>Speed <select id="speed">${[1,4,16,64].map(v=>`<option value="${v}" ${game.speed===v?"selected":""}>${v}×</option>`).join("")}</select></label></div></div>
       <div class="refit-current"><small>CURRENT TASK</small><strong id="current-activity">${game.city.travel?`Travelling to ${cityLocations.find(x=>x.id===game.city.travel!.target)?.name??"destination"}`:game.current}</strong><span id="activity-remaining">${game.city.travel?`${Math.ceil(game.city.travel.remaining)} min travel remaining`:game.active?`${Math.ceil(game.active.remaining)} min remaining`:"Ready for the next activity"}</span><div class="activity-progress" id="activity-progress" style="${game.active||game.city.travel?"":"display:none"}"><i style="width:${game.active?Math.round((1-game.active.remaining/game.active.total)*100):game.city.travel?Math.round((1-game.city.travel.remaining/game.city.travel.total)*100):0}%"></i></div></div>
     </header>
