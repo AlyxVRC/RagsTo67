@@ -334,6 +334,7 @@ function educationView() {
 }
 function cityService(id: string) {
  const services: Record<string,{label:string;minutes:number;cost:number;description:string}> = {
+  home:{label:"Sleep for the night",minutes:480,cost:0,description:"Rest at home and recover energy."},
   deli:{label:"Buy and eat a meal",minutes:30,cost:12,description:"A fresh meal from the deli."},
   cafe:{label:"Coffee and a snack",minutes:35,cost:8,description:"Take a break with coffee and something small."},
   restaurant:{label:"Eat out",minutes:75,cost:28,description:"A proper sit-down meal and evening out."},
