@@ -48,6 +48,27 @@ for (const id of ["eat", "sleep", "shower", "work", "study", "workout", "movie"]
 }
 
 assert.match(source, /\["home","Home"\].*\["do","Do"\].*\["life","Life"\].*\["city","City"\].*\["biz","Biz"\].*\["money","Money"\]/s, "six reference tabs render in order");
+
+const housing = await readFile("src/systems/housing.ts", "utf8");
+assert.match(housing, /monthlyIncome\(/, "housing income uses all active employments");
+assert.match(housing, /weeklyHours \* 4\.3/, "housing income is converted to monthly income");
+assert.match(housing, /rentPerMonth \* 2\.5/, "housing eligibility checks income multiple");
+assert.match(housing, /rentPerMonth \* 6/, "housing eligibility checks savings multiple");
+assert.match(housing, /Math\.min\(Math\.max\(0, bank\)/, "housing bills are paid from bank first");
+assert.match(housing, /placeFurnitureForMove/, "moving preserves furniture and allocates overflow");
+assert.match(source, /function housingOfferView\(/, "letting agents list available homes");
+assert.match(source, /data-sign-lease/, "eligible listings can be leased");
+assert.match(source, /data-move-house/, "signed leases expose both moving approaches");
+assert.match(source, /function chargeHousingBills\(/, "rent and utilities are charged every 30 days");
+assert.match(source, /rent\*\.08/, "utilities equal eight percent of rent");
+assert.match(source, /nextBillDay\+=30/, "housing bills recur on a 30-day cycle");
+assert.match(source, /game\.rentArrears/, "unpaid housing bills are recorded as arrears");
+assert.match(source, /game\.homeLease\?\.prestige/, "home prestige contributes daily mood");
+assert.match(source, /shared_bathroom/, "shared bathrooms reduce shower effectiveness");
+assert.match(source, /kitchen_premium/, "premium kitchens improve cooking");
+assert.ok((await liveData("homes")).length >= 7, "all designed housing listings remain available to the system");
+assert.match(source, /letting_budget.*letting_prime/, "both letting agents are included in the city");
+
 console.log("QA smoke checks passed: production bundle, six tabs, city destinations, services, interactions and core activities.");
 
 assert.ok((await liveData("locations")).every((item) => Number.isFinite(item.x) && Number.isFinite(item.y)), "city destinations have map coordinates");
