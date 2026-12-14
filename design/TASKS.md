@@ -39,10 +39,10 @@ Replace hard-coded arrays in `src/` with imports from `design/data/*.json`, filt
 ## T-005 · Refit the UI to the Open Late reference layout — done (codex; owner reviewed Home, City map and Build popup on Android; full QA and Pages deploy passed. Exact 360px/390px CSS viewport measurements were not independently captured, so retain as a future device-check note.)
 Implement `specs/ui.md`. Keep all current gameplay and the city node map; change layout, navigation and styling only. Reuse `design/ui/reference-style.css` tokens and `design/ui/reference-sprites.ts` icons (copy into `src/`). Compare against `design/ui/screens/*.png` at 390px and 360px width: no horizontal scrolling, all taps ≥44px. Update `scripts/qa.mjs` page-name checks to the new tabs (Do, Life, City, Biz, Money, Build).
 
-## T-002 · Promote the planned skills — doing (codex)
+## T-002 · Promote the planned skills — done (codex; all catalogued skills tracked 0–100, grouped by category, negative polarity highlighted; save migration and QA added)
 Set every skill in `skills.json` to live in code (the designer will flip `status` once you confirm): character tracks all skills 0–100, Character page groups them by `category`, `polarity: "negative"` shown red. No new effects yet beyond XP gain from T-001.
 
-## T-003 · Housing listings, rent, bills, moving — open
+## T-003 · Housing listings, rent, bills, moving — doing (codex)
 Implement `specs/housing.md` with `homes.json` + two letting agents (`letting_budget`, `letting_prime` in `locations.json` → flip to live when done). City popup for a letting agent lists its homes with rent, floor size, rooms, requirement met / why not, and a "Sign lease" action.
 
 ## T-004 · Competing shops (groceries, furniture) — open
