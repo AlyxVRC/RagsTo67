@@ -85,15 +85,17 @@ function load(): Game {
 function save() { localStorage.setItem("openlate-save", JSON.stringify(game)); }
 function clock(minute: number) { const m=Math.floor(minute); return `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; }
 // UI-only state (not saved): city sheet visibility and map camera, kept across re-renders.
-let cityPopupOpen=false; let buildSheetOpen=false; let buildPropertyId=""; let sheetAutoPaused=false; const mapCamera={scale:1,tx:0,ty:0};
+let cityPopupOpen=false; let buildSheetOpen=false; let buildPropertyId=""; let variantSheet:{activityId:string;placeId:string;ref?:string;selector:string}|null=null; let sheetAutoPaused=false; const mapCamera={scale:1,tx:0,ty:0};
 function pauseForSheet(){if(game.running){sheetAutoPaused=true;stopRun();}}
 function resumeAfterSheet(){if(!sheetAutoPaused)return;sheetAutoPaused=false;if(!game.running)toggleRun();}
 function openCityPopup(){ if(!cityPopupOpen){ pauseForSheet();cityPopupOpen=true; if(!history.state?.rtSheet) history.pushState({rtSheet:true},""); } }
 function closeCityPopup(){ if(!cityPopupOpen) return; if(history.state?.rtSheet) history.back(); else { cityPopupOpen=false; render(); resumeAfterSheet(); } }
 function openBuildSheet(propertyId?:string){const p=game.properties.find(x=>x.id===propertyId)||game.properties.find(x=>x.kind==="home")||game.properties[0];if(!p)return;if(cityPopupOpen){cityPopupOpen=false;history.replaceState(null,"");}else pauseForSheet();buildPropertyId=p.id;buildSheetOpen=true;if(!history.state?.rtBuild)history.pushState({rtBuild:true},"");render();}
 function closeBuildSheet(){if(!buildSheetOpen)return;if(history.state?.rtBuild)history.back();else{buildSheetOpen=false;render();resumeAfterSheet();}}
-window.addEventListener("popstate",()=>{if(buildSheetOpen){buildSheetOpen=false;render();resumeAfterSheet();return;}if(cityPopupOpen){cityPopupOpen=false;render();resumeAfterSheet();}});
-window.addEventListener("keydown",e=>{if(e.key==="Escape"){if(buildSheetOpen)closeBuildSheet();else closeCityPopup();}});
+function openVariantSheet(slot:{activityId:string;placeId:string;ref?:string;selector:string}){if(!cityPopupOpen&&!buildSheetOpen)pauseForSheet();variantSheet=slot;if(!history.state?.rtVariant)history.pushState({rtVariant:true},"");render();}
+function closeVariantSheet(){if(!variantSheet)return;if(history.state?.rtVariant)history.back();else{variantSheet=null;render();if(!cityPopupOpen&&!buildSheetOpen)resumeAfterSheet();}}
+window.addEventListener("popstate",()=>{if(variantSheet){variantSheet=null;render();if(!cityPopupOpen&&!buildSheetOpen)resumeAfterSheet();return;}if(buildSheetOpen){buildSheetOpen=false;render();resumeAfterSheet();return;}if(cityPopupOpen){cityPopupOpen=false;render();resumeAfterSheet();}});
+window.addEventListener("keydown",e=>{if(e.key==="Escape"){if(variantSheet)closeVariantSheet();else if(buildSheetOpen)closeBuildSheet();else closeCityPopup();}});
 function clamp(n: number) { return Math.max(0, Math.min(100, n)); }
 function selected(a: Action) { return a.variants.find(v => v.id === a.selectedVariant) ?? a.variants[0]; }
 function addLog(message: string) { game.log.unshift(message); game.log = game.log.slice(0, 5); }
@@ -385,7 +387,7 @@ function placeRoutineRows(placeId:string, onlySet=false){
   const ready=entryCanDo(probe);
   const status=!isOpenAt(placeId,game.minute)?"Closed now":ready?(here?"Ready here":`Ready · ${travelMinutesTo(placeId)} min away`):"Currently unavailable";
   const canNow=here&&!game.active&&!game.city.travel&&entryCanDo(probe,false);
-  return `<div class="priority-row routine-row"><div class="priority-row-copy"><strong>${a.id==="work"?"Work shift · ":a.id==="study"&&slot.ref?"Study · ":""}${label}</strong><small>${status}${quota}</small>${variants.length>1?`<select class="routine-variant" data-routine-variant data-activity="${a.id}" data-place="${placeId}" data-ref="${slot.ref??""}" data-selector="${slot.selector}" ${e?"":"disabled"}>${variants.map(v=>`<option value="${v.id}" ${v.id===(e?.variantId??probe.variantId)?"selected":""}>${game.actions.find(x=>x.id===a.id)?.variants.find(x=>x.id===v.id)?.label??v.id}</option>`).join("")}</select>`:""}</div><div class="routine-actions">${canNow?`<button class="routine-do" data-routine-do data-activity="${a.id}" data-place="${placeId}" data-ref="${slot.ref??""}" data-selector="${slot.selector}" data-variant-id="${e?.variantId??probe.variantId}">Do now</button>`:""}${routinePriorityControl(a.id,slot,e?.priority??0,label)}</div></div>`;
+  return `<div class="priority-row routine-row"><div class="priority-row-copy"><strong>${a.id==="work"?"Work shift · ":a.id==="study"&&slot.ref?"Study · ":""}${label}</strong><small>${status}${quota}</small>${variants.length>1?`<button class="routine-variant" data-open-variant data-activity="${a.id}" data-place="${placeId}" data-ref="${slot.ref??""}" data-selector="${slot.selector}" ${e?"":"disabled"}>Approach · ${game.actions.find(x=>x.id===a.id)?.variants.find(v=>v.id===(e?.variantId??probe.variantId))?.label??"Choose"}</button>`:""}</div><div class="routine-actions">${canNow?`<button class="routine-do" data-routine-do data-activity="${a.id}" data-place="${placeId}" data-ref="${slot.ref??""}" data-selector="${slot.selector}" data-variant-id="${e?.variantId??probe.variantId}">Do now</button>`:""}${routinePriorityControl(a.id,slot,e?.priority??0,label)}</div></div>`;
  }).join("");
 }
 function prioritiesView() {
@@ -492,6 +494,15 @@ function propertyInteriorView(property: Property) {
  return `<section class="panel property-interior"><div class="panel-heading"><div><h2>${property.name}</h2><p>${property.kind==="home"?"Your living space":"Your business workspace"} · ${property.owned?"Owned":"Rented"}</p></div><strong>${used}/${property.floorSize} m²</strong></div><div class="property-floor"><i style="width:${Math.min(100,used/property.floorSize*100)}%"></i></div><p class="page-note">${available.toFixed(1)} m² total floor space available</p><div class="property-rooms">${rooms}</div>${property.kind==="home"&&hasFurniture(property,"sofa")?'<button data-property-action="relax">Relax on the sofa · 30 min</button>':""}${property.kind==="office"&&hasFurniture(property,"desk")?'<button data-property-action="planning">Business planning · 60 min</button>':""}${property.kind==="home"&&hasFurniture(property,"fitness")?'<button data-property-action="training">Home training · 30 min</button>':""}</section>`;
 }
 
+function variantSheetView(){
+ if(!variantSheet)return "";
+ const activity=game.actions.find(a=>a.id===variantSheet!.activityId);
+ const routine=(game.routine??[]).find(e=>e.activityId===variantSheet!.activityId&&e.placeId===variantSheet!.placeId&&(e.ref??"")===(variantSheet!.ref??""));
+ if(!activity||!routine)return "";
+ const slot:PlaceSlot={placeId:variantSheet.placeId,ref:variantSheet.ref,selector:variantSheet.selector};
+ const variants=variantsAt(activity as any,slot).map(v=>activity.variants.find(x=>x.id===v.id)).filter(Boolean);
+ return `<div class="variant-backdrop" data-variant-close></div><section class="variant-sheet" role="dialog" aria-modal="true" aria-label="Choose approach"><header><div><small>YOUR ROUTINE</small><h2>Choose approach</h2></div><button data-variant-close aria-label="Close">✕</button></header><div class="variant-options">${variants.map(v=>{const effects=Object.entries(v!.effects).map(([k,n])=>`${k} ${n!>0?"+":""}${n}`).join(" · ")||"No direct effects";return `<button class="variant-option ${v!.id===routine.variantId?"selected":""}" data-routine-variant data-activity="${variantSheet!.activityId}" data-place="${variantSheet!.placeId}" data-ref="${variantSheet!.ref??""}" data-selector="${variantSheet!.selector}" data-variant-id="${v!.id}" aria-pressed="${v!.id===routine.variantId}"><strong>${v!.label}</strong><span>${v!.minutes} min · ${v!.cost? "€"+v!.cost:"Free"}</span><small>${effects}</small></button>`;}).join("")}</div></section>`;
+}
 function buildSheetView() {
  const property=game.properties.find(p=>p.id===buildPropertyId)??game.properties.find(p=>p.kind==="home")??game.properties[0];
  if(!property)return "";
@@ -658,6 +669,7 @@ function render() {
     ${activePage==="do"?`<section id="status" class="status-strip"><div class="status-activity refit-current"><small>CURRENT TASK</small><strong id="current-activity">${game.city.travel?`Travelling to ${cityLocations.find(x=>x.id===game.city.travel!.target)?.name??"destination"}`:game.current}</strong><span class="status-mood" id="status-mood">Content ${Math.round(game.fulfilment)}</span><span class="status-detail" id="activity-remaining">${game.city.travel?`${Math.ceil(game.city.travel.remaining)} min travel remaining`:game.active?`${Math.ceil(game.active.remaining)} min remaining`:"Ready for the next activity"}</span><div class="activity-progress" id="activity-progress" style="${game.active||game.city.travel?"":"display:none"}"><i style="width:${game.active?Math.round((1-game.active.remaining/game.active.total)*100):game.city.travel?Math.round((1-game.city.travel.remaining/game.city.travel.total)*100):0}%"></i></div></div><div class="needs">${activeNeedKeys(game.traits).map(key=>needBar(key)).join("")}</div><div class="status-fulfilment"><span>FULFILMENT</span><b id="fulfilment-value">${Math.round(game.fulfilment)}%</b><div><i id="fulfilment-progress" style="width:${game.fulfilment}%"></i></div></div></section>`:""}
     <section id="panel" class="page-area">${pageContent}</section>
     ${buildSheetOpen?buildSheetView():""}
+    ${variantSheet?variantSheetView():""}
     <nav id="tabs" class="refit-tabs"><div class="inner">${[["home","Home"],["do","Do"],["life","Life"],["city","City"],["biz","Biz"],["money","Money"]].map(([id,label])=>`<button data-page="${id}" aria-selected="${activePage===id}">${label}</button>`).join("")}</div></nav>
     <footer><span>OpenLate</span><button id="reset" class="text-button">Reset save</button></footer>
   </main>`;
@@ -665,7 +677,9 @@ function render() {
   if (activePage === "home") bindDashboard(app);
   const slotOf=(el:HTMLElement):PlaceSlot=>({placeId:el.dataset.place!,ref:el.dataset.ref||undefined,selector:el.dataset.selector!});
   app.querySelectorAll<HTMLButtonElement>("[data-routine-set]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();game.routine=setPriority(game.routine??[],b.dataset.activity!,slotOf(b),Number(b.dataset.routineSet) as 0|RoutinePriority);save();render();}));
-  app.querySelectorAll<HTMLSelectElement>("[data-routine-variant]").forEach(s=>s.addEventListener("change",()=>{const cur=(game.routine??[]).find(x=>x.activityId===s.dataset.activity&&x.placeId===s.dataset.place&&(x.ref??"")===(s.dataset.ref??""));if(!cur)return;game.routine=setPriority(game.routine??[],cur.activityId,slotOf(s),cur.priority,s.value);save();render();}));
+  app.querySelectorAll<HTMLButtonElement>("[data-open-variant]").forEach(b=>b.addEventListener("click",()=>openVariantSheet({activityId:b.dataset.activity!,placeId:b.dataset.place!,ref:b.dataset.ref||undefined,selector:b.dataset.selector!})));
+  app.querySelectorAll<HTMLButtonElement>("[data-routine-variant]").forEach(b=>b.addEventListener("click",()=>{const cur=(game.routine??[]).find(x=>x.activityId===b.dataset.activity&&x.placeId===b.dataset.place&&(x.ref??"")===(b.dataset.ref??""));if(!cur)return;game.routine=setPriority(game.routine??[],cur.activityId,slotOf(b),cur.priority,b.dataset.variantId);save();closeVariantSheet();}));
+  app.querySelectorAll<HTMLButtonElement>("[data-variant-close]").forEach(b=>b.addEventListener("click",closeVariantSheet));
   app.querySelectorAll<HTMLButtonElement>("[data-routine-do]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();if(game.active)return;const slot=slotOf(b);const entry:RoutineEntry={id:"now",activityId:b.dataset.activity!,placeId:slot.placeId,ref:slot.ref,priority:1,variantId:b.dataset.variantId!};if(!startEntry(entry))addLog(`Can't do that here right now.`);save();render();}));
   app.querySelectorAll<HTMLButtonElement>("[data-open-place]").forEach(b=>b.addEventListener("click",()=>{activePage="city";game.city.selectedLocationId=b.dataset.openPlace!;openCityPopup();save();render();}));
   app.querySelectorAll<HTMLButtonElement>("[data-city-list]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.cityList;if(id){selectMapNode(id);}}));
