@@ -10,7 +10,7 @@ const jsFiles = assets.filter((name) => name.endsWith(".js"));
 assert.ok(jsFiles.length > 0, "production JavaScript bundle exists");
 const bundle = (await Promise.all(jsFiles.map((name) => readFile(join("dist/assets", name), "utf8")))).join("\n");
 
-const requiredPages = ["Overview", "Priorities", "Character", "Education", "Work", "City", "Finance"];
+const requiredPages = ["Home", "Do", "Life", "City", "Biz", "Money"];
 for (const page of requiredPages) assert.ok(source.includes(page), `page exists: ${page}`);
 assert.match(html, /assets\/.*\.js/, "built HTML references a JavaScript bundle");
 assert.match(bundle, /OPEN/, "built bundle contains the application");
@@ -46,7 +46,8 @@ for (const id of ["eat", "sleep", "shower", "work", "study", "workout", "movie"]
   assert.ok(activityIds.includes(id), `core activity exists: ${id}`);
 }
 
-console.log("QA smoke checks passed: production bundle, seven pages, city destinations, services, interactions and core activities.");
+assert.match(source, /\["home","Home"\].*\["do","Do"\].*\["life","Life"\].*\["city","City"\].*\["biz","Biz"\].*\["money","Money"\]/s, "six reference tabs render in order");
+console.log("QA smoke checks passed: production bundle, six tabs, city destinations, services, interactions and core activities.");
 
 assert.ok((await liveData("locations")).every((item) => Number.isFinite(item.x) && Number.isFinite(item.y)), "city destinations have map coordinates");
 assert.match(source, /mapDistance\(current.id,selected.id\)/, "popup travel estimates use map distance");
