@@ -46,7 +46,9 @@ npm run preview
 - [x] Travel time, fares and location services.
 - [x] Top-down minimalist node map with white road lines on black.
 - [x] Location popup with travel and local actions that remains open after actions.
-- [x] Coordinate-based locations and distance-scaled travel.
+- [x] Seeded abstract city generation on new saves, with clustered building placement and varied road links.
+- [x] Coordinate-based locations and route-distance-scaled travel.
+- [x] Everyday city outings: meals, café breaks, cinema, parks, gym, nightlife and arcade visits; home sleep action.
 - [x] Property ownership, floor area and furnishing.
 - [x] Store location coordinates and road links in a reusable city layout model; estimate travel over the shortest connected road route.
 - [ ] Room-by-room interiors, property variety, rent and recurring bills.
