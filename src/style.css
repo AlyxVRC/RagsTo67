@@ -140,3 +140,14 @@
 .activity-average-values{display:flex;flex-wrap:wrap;gap:6px 12px;padding-top:8px}
 .activity-average-values span{font-size:11px;color:var(--muted,#9aa4b2)}
 .activity-average-values b{color:var(--text,#f3f4f6);font-weight:600}
+
+/* Overview activity averages: one horizontal colored bar per activity */
+.activity-bars{display:flex;flex-direction:column;gap:9px;padding:3px 0}
+.activity-bar-row{display:grid;grid-template-columns:minmax(74px,110px) minmax(0,1fr) 48px;align-items:center;gap:8px}
+.activity-bar-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c3ccda;font-size:9px}
+.activity-bar-track{height:9px;border-radius:20px;background:#293448;overflow:hidden}
+.activity-bar-track i{display:block;height:100%;min-width:3px;border-radius:20px}
+.activity-bar-row>b{color:#f0f2f8;font-size:9px;text-align:right;font-variant-numeric:tabular-nums}
+.activity-average{margin-bottom:10px}
+.status-strip .needs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+@media(max-width:620px){.status-strip .needs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.activity-bar-row{grid-template-columns:minmax(68px,88px) minmax(0,1fr) 43px;gap:6px}.activity-bars{gap:8px}}
