@@ -140,7 +140,7 @@ assert.match(refitStyles, /\.variant-backdrop\{[^}]*calc\(var\(--tabh\) \+ env\(
 assert.match(refitStyles, /\.variant-sheet button\{min-width:44px;min-height:44px\}/, "routine approach choices and close control meet the 44px tap target minimum");
 assert.match(source, /window\.addEventListener\("popstate",\(\)=>\{if\(variantSheet\)/, "Android/browser Back closes the routine approach sheet");
 assert.match(source, /if\(variantSheet\)closeVariantSheet\(\);else if\(buildSheetOpen\)/, "Escape closes the topmost approach or Build sheet");
-assert.doesNotMatch(\`\${styles}\n\${refitStyles}\`, /overflow-x\s*:\s*(?:auto|scroll)\b/i, "application styles do not introduce horizontal scrolling");
+assert.doesNotMatch(styles + "\n" + refitStyles, /overflow-x\s*:\s*(?:auto|scroll)\b/i, "application styles do not introduce horizontal scrolling");
 
 
 assert.match(source, /function pauseForSheet\(/, "opening a sheet soft-pauses simulation");
