@@ -1,0 +1,33 @@
+import assert from "node:assert/strict";
+import { readFile, readdir } from "node:fs/promises";
+import { join } from "node:path";
+
+const source = await readFile("src/main.ts", "utf8");
+const html = await readFile("dist/index.html", "utf8");
+const assets = await readdir("dist/assets");
+const jsFiles = assets.filter((name) => name.endsWith(".js"));
+assert.ok(jsFiles.length > 0, "production JavaScript bundle exists");
+const bundle = (await Promise.all(jsFiles.map((name) => readFile(join("dist/assets", name), "utf8")))).join("\n");
+
+const requiredPages = ["Overview", "Priorities", "Character", "Education", "Work", "City", "Finance"];
+for (const page of requiredPages) assert.ok(source.includes(page), `page exists: ${page}`);
+assert.match(html, /assets\/.*\.js/, "built HTML references a JavaScript bundle");
+assert.match(bundle, /OPEN/, "built bundle contains the application");
+
+const cityIds = [...source.matchAll(/\{ id: "([a-z-]+)", name: "[^"]+", neighbourhood:/g)].map((match) => match[1]);
+assert.ok(cityIds.length >= 8, "city has its expected destination set");
+assert.equal(new Set(cityIds).size, cityIds.length, "city destination IDs are unique");
+for (const id of ["home", "market", "civic", "cinema", "deli", "park", "logistics", "college"]) {
+  assert.ok(cityIds.includes(id), `city destination is configured: ${id}`);
+}
+for (const id of ["deli", "cinema", "park", "college"]) {
+  assert.match(source, new RegExp(`\\b${id}:\\s*\\{`), `location service exists: ${id}`);
+}
+for (const selector of ["data-travel", "data-city-service", "data-transfer", "data-home-neighbourhood"]) {
+  assert.ok(source.includes(selector), `interaction handler exists: ${selector}`);
+}
+for (const id of ["eat", "sleep", "shower", "work", "study", "workout", "movie"]) {
+  assert.ok(source.includes(`id: "${id}"`), `core activity exists: ${id}`);
+}
+
+console.log("QA smoke checks passed: production bundle, seven pages, city destinations, services, interactions and core activities.");
