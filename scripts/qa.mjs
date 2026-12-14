@@ -71,6 +71,9 @@ assert.ok(cityIds.includes("arcade"), "city includes an arcade");
 assert.match(source, /home:\{label:"Sleep for the night"/, "home location offers sleep");
 
 assert.match(source, /function prioritiesView\(\)[\s\S]*groupByPlace\(game\.routine/, "routine screen groups priorities by place");
+assert.match(source, /data-open-variant/, "routine approach opens a dedicated picker sheet");
+assert.match(source, /function variantSheetView\(/, "approach picker lists variant details in a sheet");
+assert.match(source, /data-routine-variant[^>]*data-variant-id/, "variant choices preserve routine variant data attributes");
 assert.match(source, /function chooseRoutineEntry\(\)[\s\S]*chooseEntry\(game\.routine[\s\S]*canDo:e=>entryCanDo\(e\)/, "automatic selector considers routine entries that require travel");
 assert.match(source, /if\(next\.placeId!==game\.city\.locationId\) \{ autoTravelTo\(next\.placeId\)/, "the character travels to the chosen place first");
 assert.match(source, /function activityTargetLocation\(/, "automatic activities resolve destination locations");
