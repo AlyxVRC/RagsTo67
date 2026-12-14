@@ -124,12 +124,16 @@ function finishActivity() {
   if (a.id === "study" && "stimulation" in game.needs) game.needs.stimulation = clamp(game.needs.stimulation + 12);
   if (a.id === "work" && "purpose" in game.needs) game.needs.purpose = clamp(game.needs.purpose + 14);
   if (a.id === "sleep" && "comfort" in game.needs) game.needs.comfort = clamp(game.needs.comfort + 10);
+  const homeFurniture=game.city.locationId==="home"?propertyForLocation("home"):undefined;
+  if(a.id==="sleep" && hasFurniture(homeFurniture,"bed")) { if("energy" in game.needs) game.needs.energy=clamp(game.needs.energy+10); if("comfort" in game.needs) game.needs.comfort=clamp(game.needs.comfort+5); }
+  if(a.id==="eat" && v.id==="cook" && hasFurniture(homeFurniture,"kitchen") && "hunger" in game.needs) game.needs.hunger=clamp(game.needs.hunger+10);
   if (a.id === "movie" && "comfort" in game.needs) game.needs.comfort = clamp(game.needs.comfort + 16);
   if (a.id === "study" && "routine" in game.needs) game.needs.routine = clamp(game.needs.routine + 4);
   if (a.id === "work" && "routine" in game.needs) game.needs.routine = clamp(game.needs.routine + 5);
   const gain = v.skill ?? 0;
   if (a.id === "work") { gainSkill("discipline", gain * .35); gainSkill("accounting", gain * .25); gainSkill("business", gain * .4); const job = jobs.find(x => x.id === game.selectedJobId); const contract = game.employments.find(x => x.jobId === game.selectedJobId); if (job && contract) { if (contract.period !== currentWeek()) { contract.period = currentWeek(); contract.hours = 0; } const needs = activeNeedKeys(game.traits).reduce((sum, key) => sum + (game.needs[key] ?? 70), 0) / Math.max(1, activeNeedKeys(game.traits).length); game.workPerformance = Math.round(Math.max(50, Math.min(115, 65 + needs * .35))); const hours = completedMinutes / 60; const paidHours = Math.min(hours, Math.max(0, job.weeklyHours - contract.hours)); const pay = job.wage * paidHours * (game.workPerformance / 100); game.cash += pay; contract.hours = Math.min(job.weeklyHours, contract.hours + hours); game.jobExperience += paidHours; addLog(`${job.employer} paid €${pay.toFixed(2)} for your shift (${game.workPerformance}% performance).`); if (contract.hours >= job.weeklyHours) addLog(`Weekly hours target met at ${job.employer}.`); } }
-  if (a.id === "study") { const course = courses.find(x => x.id === game.selectedCourseId); if (course) gainSkill(course.skill, gain * (completedMinutes / v.minutes)); gainSkill("discipline", gain * .15 * (completedMinutes / v.minutes)); }
+  if (a.id === "study") { const course = courses.find(x => x.id === game.selectedCourseId); if (course) gainSkill(course.skill, gain * (completedMinutes / v.minutes) * (game.city.locationId==="home" && hasFurniture(homeFurniture,"desk") ? 1.25 : 1));
+    if(game.city.locationId==="home" && hasFurniture(homeFurniture,"bookcase") && "stimulation" in game.needs) game.needs.stimulation=clamp(game.needs.stimulation+8); gainSkill("discipline", gain * .15 * (completedMinutes / v.minutes)); }
   if (a.id === "workout") gainSkill("fitness", gain);
   if (a.id === "eat" && v.id === "cook") gainSkill("cooking", 1.5);
   if (a.id === "study") { const course = courses.find(x => x.id === game.selectedCourseId); const enrolment = game.enrolments.find(x => x.courseId === game.selectedCourseId); if (course && enrolment) { if (enrolment.period !== currentMonth()) { enrolment.period = currentMonth(); enrolment.monthHours = 0; } const minutes = completedMinutes * learningMultiplier(course.skill, game.traits, game.qualifications, game.skillLevels); enrolment.progressMinutes = Math.min(course.totalHours * 60, enrolment.progressMinutes + minutes); enrolment.monthHours += completedMinutes / 60; if (enrolment.progressMinutes >= course.totalHours * 60) addLog(`Qualification completed: ${course.title}.`); if (enrolment.monthHours >= course.monthlyHours) addLog(`Monthly study target met: ${course.title}.`); if (course.id === "business-management") { game.courseMinutes = enrolment.progressMinutes; game.aspirationProgress = Math.min(100, game.courseMinutes / (120 * 60) * 100); if (game.courseMinutes >= 120 * 60 && !game.aspirationRewardClaimed) { game.aspirationRewardClaimed = true; game.cash += 250; game.fulfilment = Math.min(100, game.fulfilment + 20); addLog("Aspiration achieved: qualified business graduate. Reward: €250 and fulfilment boost."); } game.diplomaEarned = game.courseMinutes >= 120 * 60; } } }
@@ -391,6 +395,41 @@ function render() {
     const id=b.dataset.homeNeighbourhood; if(!neighbourhoods.some(n=>n.id===id)) return;
     game.city.homeNeighbourhood=id!;
     if(game.city.locationId==="home") addLog(`You moved your home base to ${neighbourhoods.find(n=>n.id===id)!.name}.`);
+    save(); render();
+  }));
+  app.querySelectorAll<HTMLButtonElement>("[data-buy-office]").forEach(b => b.addEventListener("click", () => {
+    if(game.running || game.active || game.city.locationId!=="civic" || game.properties.some(p=>p.id==="office")) return;
+    const price=propertyDefinitions.office.price; if(game.cash+game.bank<price) return;
+    const fromBank=Math.min(game.bank,price); game.bank-=fromBank; game.cash-=price-fromBank;
+    game.properties.push({id:"office",name:propertyDefinitions.office.name,kind:"office",floorSize:propertyDefinitions.office.floorSize,owned:true,furniture:[]});
+    addLog(`Purchased a ${propertyDefinitions.office.floorSize} m² office for €${price.toLocaleString("en-IE")}.`); save(); render();
+  }));
+  app.querySelectorAll<HTMLButtonElement>("[data-buy-furniture]").forEach(b => b.addEventListener("click", () => {
+    if(game.running || game.active || game.city.locationId!=="furniture") return;
+    const item=furnitureCatalog.find(x=>x.id===b.dataset.buyFurniture); const property=game.properties.find(x=>x.id===b.dataset.property);
+    if(!item || !property || game.cash<item.price || usedFloor(property)+item.area>property.floorSize) return;
+    game.cash-=item.price; property.furniture.push(item.id);
+    addLog(`Bought ${item.name} for ${property.name} (€${item.price.toFixed(2)}; ${item.area} m²).`); save(); render();
+  }));
+  app.querySelectorAll<HTMLButtonElement>("[data-property-action]").forEach(b => b.addEventListener("click", () => {
+    if(game.running || game.active) return;
+    const property=propertyForLocation(game.city.locationId); const action=b.dataset.propertyAction;
+    if(!property) return;
+    if(action==="relax" && property.kind==="home" && hasFurniture(property,"sofa")) {
+      tickNeeds(30); advanceClock(30);
+      if("mood" in game.needs) game.needs.mood=clamp(game.needs.mood+14);
+      if("comfort" in game.needs) game.needs.comfort=clamp(game.needs.comfort+22);
+      addLog("Relaxed on the sofa for 30 minutes.");
+    } else if(action==="planning" && property.kind==="office" && hasFurniture(property,"desk")) {
+      tickNeeds(60); advanceClock(60); gainSkill("business",3); gainSkill("accounting",2);
+      if("purpose" in game.needs) game.needs.purpose=clamp(game.needs.purpose+12);
+      if("stimulation" in game.needs) game.needs.stimulation=clamp(game.needs.stimulation+10);
+      addLog("Completed a 60-minute business planning session in your office.");
+    } else if(action==="training" && property.kind==="home" && hasFurniture(property,"fitness")) {
+      tickNeeds(30); advanceClock(30); gainSkill("fitness",3);
+      if("mood" in game.needs) game.needs.mood=clamp(game.needs.mood+8);
+      addLog("Completed a 30-minute home training session.");
+    } else return;
     save(); render();
   }));
   app.querySelectorAll<HTMLButtonElement>("[data-buy-groceries]").forEach(b => b.addEventListener("click", () => {
