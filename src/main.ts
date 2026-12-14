@@ -439,7 +439,7 @@ function render() {
     if(game.running || game.active || game.city.locationId!=="civic" || game.properties.some(p=>p.id==="office")) return;
     const price=propertyDefinitions.office.price; if(game.cash+game.bank<price) return;
     const fromBank=Math.min(game.bank,price); game.bank-=fromBank; game.cash-=price-fromBank;
-    game.properties.push({id:"office",name:propertyDefinitions.office.name,kind:"office",floorSize:propertyDefinitions.office.floorSize,owned:true,furniture:[]});
+    game.properties.push({id:"office",name:propertyDefinitions.office.name,kind:"office",floorSize:propertyDefinitions.office.floorSize,owned:true,furniture:[],rooms:structuredClone(propertyDefinitions.office.rooms)});
     addLog(`Purchased a ${propertyDefinitions.office.floorSize} m² office for €${price.toLocaleString("en-IE")}.`); save(); render();
   }));
   app.querySelectorAll<HTMLButtonElement>("[data-buy-furniture]").forEach(b => b.addEventListener("click", () => {
