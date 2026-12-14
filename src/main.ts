@@ -638,11 +638,11 @@ function render() {
   let pageContent = activePage === "home" ? dashboardPage(dashHost) : activePage === "do" ? prioritiesView() : activePage === "life" ? lifeView() : activePage === "city" ? cityView() + cityDirectoryView() : activePage === "money" ? financeView() + activityAverageGraph() : activePage === "biz" ? placeholderView("biz") : placeholderView(activePage);
   app.innerHTML = `<main class="shell refit-shell ${activePage==="city"?"city-mode":""}">
     <header id="top" class="refit-top">
-      <div class="refit-top-row"><div class="refit-identity">${avatar("OpenLate player",38)}<strong class="refit-brand">OPEN<span>LATE</span></strong></div><div class="refit-wallet"><small>WALLET</small><strong id="wallet">€${game.cash.toFixed(0)}</strong></div></div>
-      <div class="refit-top-row refit-meta"><span>Home: ${game.properties.find(p=>p.kind==="home")?.name??"No home"} · Day <b id="day">${game.day}</b> · <b id="clock">${clock(game.minute)}</b></span><div class="refit-controls"><button id="run" class="primary">${game.running?"Pause":"Play"}</button><label>Speed <select id="speed">${[1,4,16,64].map(v=>`<option value="${v}" ${game.speed===v?"selected":""}>${v}×</option>`).join("")}</select></label></div></div>
-      <div class="refit-current"><small>CURRENT TASK</small><strong id="current-activity">${game.city.travel?`Travelling to ${cityLocations.find(x=>x.id===game.city.travel!.target)?.name??"destination"}`:game.current}</strong><span id="activity-remaining">${game.city.travel?`${Math.ceil(game.city.travel.remaining)} min travel remaining`:game.active?`${Math.ceil(game.active.remaining)} min remaining`:"Ready for the next activity"}</span><div class="activity-progress" id="activity-progress" style="${game.active||game.city.travel?"":"display:none"}"><i style="width:${game.active?Math.round((1-game.active.remaining/game.active.total)*100):game.city.travel?Math.round((1-game.city.travel.remaining/game.city.travel.total)*100):0}%"></i></div></div>
+      <div class="refit-top-row refit-identity-row"><div class="refit-identity">${avatar("OpenLate player",30)}<strong class="refit-brand">OPEN<span>LATE</span></strong></div><div class="refit-wallet"><small>WALLET</small><strong id="wallet">€${game.cash.toFixed(0)}</strong></div></div>
+      <div class="refit-home-line"><span>HOME</span><strong id="home-name">${game.properties.find(p=>p.kind==="home")?.name??"No home"}</strong><small id="home-rent">€${neighbourhoods.find(n=>n.id===game.city.homeNeighbourhood)?.rent??0}/month</small></div>
+      <div class="refit-time-row"><span>DAY <b id="day">${game.day}</b> · <b id="weekday">${weekdayName()}</b> <b id="clock">${clock(game.minute)}</b></span><div class="refit-controls"><button id="run" class="primary" aria-label="Play or pause">${game.running?"Pause":"Play"}</button><label><span class="sr-only">Simulation speed</span><select id="speed" aria-label="Simulation speed">${[1,4,16,64].map(v=>`<option value="${v}" ${game.speed===v?"selected":""}>${v}×</option>`).join("")}</select></label></div></div>
     </header>
-    ${activePage==="do"?`<section id="status" class="status-strip"><div class="needs">${activeNeedKeys(game.traits).map(key=>needBar(key)).join("")}</div></section>`:""}
+    ${activePage==="do"?`<section id="status" class="status-strip"><div class="status-activity"><small>CURRENT TASK</small><strong id="current-activity">${game.city.travel?`Travelling to ${cityLocations.find(x=>x.id===game.city.travel!.target)?.name??"destination"}`:game.current}</strong><span id="activity-remaining">${game.city.travel?`${Math.ceil(game.city.travel.remaining)} min travel remaining`:game.active?`${Math.ceil(game.active.remaining)} min remaining`:"Ready for the next activity"}</span><div class="activity-progress" id="activity-progress" style="${game.active||game.city.travel?"":"display:none"}"><i style="width:${game.active?Math.round((1-game.active.remaining/game.active.total)*100):game.city.travel?Math.round((1-game.city.travel.remaining/game.city.travel.total)*100):0}%"></i></div></div><div class="needs">${activeNeedKeys(game.traits).map(key=>needBar(key)).join("")}</div></section>`:""}
     <section id="panel" class="page-area">${pageContent}</section>
     <nav id="tabs" class="refit-tabs"><div class="inner">${[["home","Home"],["do","Do"],["life","Life"],["city","City"],["biz","Biz"],["money","Money"]].map(([id,label])=>`<button data-page="${id}" aria-selected="${activePage===id}">${label}</button>`).join("")}</div></nav>
     <footer><span>OpenLate</span><button id="reset" class="text-button">Reset save</button></footer>
@@ -767,6 +767,9 @@ function renderLive() {
     if (element) element.textContent = value;
   };
   setText("#day", String(game.day));
+  setText("#weekday", weekdayName());
+  setText("#home-name", game.properties.find(p=>p.kind==="home")?.name??"No home");
+  setText("#home-rent", `€${neighbourhoods.find(n=>n.id===game.city.homeNeighbourhood)?.rent??0}/month`);
   setText("#clock", clock(game.minute));
   setText("#wallet", `€${game.cash.toFixed(0)}`);
   setText("#bank", game.bank.toFixed(0));
