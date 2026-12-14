@@ -70,7 +70,7 @@ function canStart(a: Action) {
   return true;
 }
 function chooseAction() {
-  return game.actions.filter(a => a.priority > 0 && canStart(a)).sort((a, b) => ((5 - b.priority) * 25 + activityInterest(b.id, game.traits)) - ((5 - a.priority) * 25 + activityInterest(a.id, game.traits)) || a.name.localeCompare(b.name))[0];
+  return game.actions.filter(a => a.priority > 0 && canStart(a)).sort((a, b) => ((5 - b.priority) * 60 + activityInterest(b.id, game.traits)) - ((5 - a.priority) * 60 + activityInterest(a.id, game.traits)) || a.name.localeCompare(b.name))[0];
 }
 function startActivity(a: Action, automatic = false) {
   if (game.active || !canStart(a)) return;
@@ -187,8 +187,8 @@ function prioritiesView() {
   <p class="page-note">The simulator chooses the highest-priority eligible activity. You can change these settings at any time.</p>`;
 }
 function characterView() {
-  const traits = game.traits.map(id => `<div class="trait-row"><strong>${traitInfo[id].name}</strong><span>${traitInfo[id].description}</span></div>`).join("");
-  return `${fulfilmentPanel()}<section class="panel"><div class="panel-heading"><div><h2>Personality traits</h2><p>Traits influence autonomous activity choices.</p></div><small>TEST PROFILE</small></div><div class="trait-list">${traits}</div></section>
+  const traits = game.traits.map(id => `<article class="trait-card"><div class="trait-card-heading"><strong>${traitInfo[id].name}</strong><span>${traitInfo[id].description}</span></div><div class="drive-grid"><div><small>PERSONAL NEEDS</small><p>${traitInfo[id].needs}</p></div><div><small>WANTS</small><p>${traitInfo[id].wants}</p></div></div></article>`).join("");
+  return `${fulfilmentPanel()}<section class="panel"><div class="panel-heading"><div><h2>Personality & personal drives</h2><p>Traits shape what your character needs and wants.</p></div><small>TEST PROFILE</small></div><div class="trait-list">${traits}</div></section>
   <section class="panel skills-card"><div class="panel-heading"><div><h1>Character skills</h1><p>Skills grow through practice and slowly decay without it.</p></div></div><div class="skills-grid">${(Object.keys(skillNames) as SkillKey[]).map(key => `<div class="skill"><div><span>${skillNames[key]}</span><b>${Math.floor(game.skillLevels[key])}</b></div><div class="skill-track"><i style="width:${Math.min(100, game.skillLevels[key])}%"></i></div></div>`).join("")}</div></section>
   <section class="panel"><div class="panel-heading"><div><h2>Character needs</h2><p>Current condition</p></div></div><div class="needs character-needs">${needBar("energy","Energy")}${needBar("hunger","Hunger")}${needBar("hygiene","Hygiene")}${needBar("mood","Mood")}</div></section>`;
 }
