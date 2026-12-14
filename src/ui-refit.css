@@ -81,8 +81,7 @@ body{background:var(--bg);color:var(--text);overflow-x:hidden}
 .refit-time-row .refit-controls select{min-width:54px;padding:3px 6px}
 .refit-time-row>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .refit-time-row b{color:var(--text)}
-.refit-time-row .refit-controls button{min-height:32px}
-.refit-time-row .refit-controls select{min-height:32px}
+/* Keep the 44px header controls above all compact-header overrides. */
 #status.status-strip{display:grid;grid-template-columns:1fr;gap:7px;padding-top:7px}
 #status .status-activity{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;min-width:0;padding:7px 9px;background:var(--panel);border:1px solid var(--line);border-radius:9px}
 #status .status-activity small{grid-column:1/-1;color:var(--dim);font-size:8px;font-weight:800;letter-spacing:.1em}
