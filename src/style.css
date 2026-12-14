@@ -57,3 +57,14 @@
   .trait-list{grid-template-columns:1fr}
   .trait-card:nth-child(2){border-top:1px solid #283345}
 }
+
+/* Compact priority picker */
+.priority-list-group{margin:8px 0 12px}
+.priority-list-group h2{margin:0;padding:5px 2px;color:#b9aaff;font-size:10px;font-weight:750}
+.priority-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;padding:4px 7px;border-bottom:1px solid #252f40}
+.priority-row>strong{font-size:10px;font-weight:600}
+.priority-row .priorities{gap:2px;padding:1px;border-radius:6px}
+.priority-row .priority{width:25px;height:24px;font-size:10px}
+.priority-guide{padding:8px 10px;margin-bottom:5px}
+.priority-guide .panel-heading{margin:0}
+@media(max-width:390px){.priority-row{min-height:33px;padding:3px 5px}.priority-row .priority{width:23px;height:23px}}
