@@ -1,5 +1,36 @@
 # Design changelog
 
+## 2026-12-14 — UI drafts from the UI concept agent (PC session)
+- `design/ui/drafts/2026-12-14-biz-economy-housing.html`: 7 phone mocks.
+  - A: start a business
+  - B: business running
+  - C: market sheet
+  - D: building sheet with economy
+  - E: job centre
+  - F: homes to rent
+  - G: Do list with errands
+- **These are drafts, not specs.**
+- Owner feedback on the drafts:
+  - Sheet actions and setup steps get the `1 2 3 4 –` priority control, not a forced "do now".
+  - Errands are **once** or **repeats** (with a trigger, e.g. pantry < 3).
+  - Locked steps can be pre-set.
+  - → needs a spec (errands on top of `specs/routine.md`).
+- Ideas that need a spec:
+  - "Your day" strip on Biz
+  - lost customers by cause
+  - monthly pay in the job centre
+  - listing deltas vs the current home
+- Clashes, to be decided:
+  1. Accent colour: purple in `7-dashboard.png` and the live code vs amber in `specs/ui.md`.
+  2. `$` and weekly rent in reference screens 1–6 vs EUR/month.
+  3. The reference tab bar still has Build.
+  4. Auto-pause on sheet open is unspecified.
+- Against `specs/routine.md`:
+  - Mock G should group by place, not category.
+  - Mock D needs "Work here 1-4/–" per job held.
+  - Mock A's checklist fits if each step is tied to its place.
+  - Open question: do one-off errands expire?
+
 ## 2026-12-14 — Routine: priorities on places
 - Owner: "going to work is a priority on the workplace directly, same for every relevant action."
 - New `specs/routine.md`.

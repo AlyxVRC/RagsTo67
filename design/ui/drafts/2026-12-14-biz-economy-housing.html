@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RagsTo67 UI drafts</title>
+<meta name="color-scheme" content="dark">
+<style>
+:root{--bg:#16181f;--panel:#1f222b;--panel2:#282c37;--line:#353a47;--text:#e8e9ee;--dim:#9aa0ad;--accent:#e0a040;--good:#5fbf7a;--bad:#e2685f;--info:#6aa7e8;--p3:#c9c36a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0e1015;color:var(--text);font:14px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:24px 12px}
+h1{font-size:18px;max-width:1300px;margin:0 auto 4px}
+.sub{color:var(--dim);max-width:1300px;margin:0 auto 20px;font-size:13px}
+.wall{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;max-width:1300px;margin:0 auto}
+.col{width:390px;max-width:100%}
+.cap{font-weight:600;margin-bottom:8px}.cap span{color:var(--accent);margin-right:6px}
+.phone{width:390px;max-width:100%;height:780px;background:var(--bg);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.notes{margin-top:10px;font-size:12.5px;color:var(--dim)}.notes li{margin:3px 0 3px 16px}.notes b{color:var(--text)}.notes .q{color:var(--info)}
+/* top bar (T-000: 2 rows ≤72px) */
+.top{padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
+.r{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.top .task{font-size:13px}.top .money{font-weight:700;color:var(--good)}
+.thin{height:3px;background:var(--panel2);border-radius:2px;margin:4px 0 6px}.thin i{display:block;height:100%;background:var(--info);border-radius:2px}
+.speeds{display:flex;gap:4px}.speeds b{min-width:34px;height:26px;display:grid;place-items:center;border:1px solid var(--line);border-radius:7px;font-size:12px;background:var(--panel2)}.speeds b.on{background:var(--accent);color:#1a1a1a;border-color:var(--accent)}
+.dim{color:var(--dim)}.sm{font-size:12px}.xs{font-size:11px}
+.body{flex:1;overflow:hidden;padding:12px;display:flex;flex-direction:column;gap:10px}
+.tabs{height:52px;display:flex;border-top:1px solid var(--line);background:var(--panel)}
+.tabs b{flex:1;display:grid;place-items:center;font-size:12px;font-weight:500;color:var(--dim);position:relative}
+.tabs b.on{color:var(--accent)}.tabs b.on:before{content:"";position:absolute;top:0;left:18%;right:18%;height:3px;background:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.lbl{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.h{font-size:16px;font-weight:700}
+.btn{display:inline-grid;place-items:center;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-weight:600;font-size:13px}
+.btn.pri{background:var(--accent);color:#1a1a1a;border-color:var(--accent)}
+.btn.sm{min-height:32px;padding:0 10px;font-size:12px}
+.chip{display:inline-block;padding:3px 9px;border-radius:999px;border:1px solid var(--line);font-size:11.5px;color:var(--dim);margin:0 4px 4px 0}
+.chip.on{border-color:var(--accent);color:var(--accent)}
+.tag{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:5px}
+.t-good{background:#5fbf7a26;color:var(--good)}.t-bad{background:#e2685f26;color:var(--bad)}.t-amb{background:#e0a04026;color:var(--accent)}.t-info{background:#6aa7e826;color:var(--info)}
+.bar{height:5px;background:var(--panel2);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;border-radius:3px}
+.g{background:var(--good)}.a{background:var(--accent)}.rd{background:var(--bad)}.bl{background:var(--info)}
+.row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.row:first-child{border-top:0}
+.grow{flex:1;min-width:0}
+.step{display:flex;align-items:center;border:1px solid var(--line);border-radius:9px;overflow:hidden}.step b{width:36px;height:34px;display:grid;place-items:center;background:var(--panel2)}.step span{min-width:58px;text-align:center;font-weight:700}
+.ok{color:var(--good)}.no{color:var(--bad)}
+.sec{display:flex;justify-content:space-between;align-items:center;margin-top:2px}
+.ico{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--panel2);flex:none;font-weight:700;color:var(--accent)}
+/* sheet */
+.dimmer{position:absolute;inset:0;bottom:52px;background:#0009}
+.sheet{position:absolute;left:0;right:0;bottom:52px;max-height:72%;background:var(--panel);border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:6px 12px 12px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.handle{width:40px;height:4px;border-radius:2px;background:var(--line);margin:2px auto 2px}
+.x{width:40px;height:40px;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;font-size:16px;flex:none}
+.mapbg{flex:1;background:#0b0c10;position:relative;overflow:hidden}
+.mapbg svg{position:absolute;inset:0;width:100%;height:100%}
+.week{display:grid;grid-template-columns:repeat(24,1fr);gap:1px;height:12px}.week i{background:var(--panel2)}
+.week i.j{background:var(--info)}.week i.b{background:var(--accent)}.week i.x{background:var(--bad)}.week i.s{background:#6f8fb0}
+.legend{display:flex;gap:10px;font-size:11px;color:var(--dim);margin-top:4px}.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+.spark{width:70px;height:20px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}.seg b{width:28px;height:32px;display:grid;place-items:center;font-size:12px;border-left:1px solid var(--line)}.seg b:first-child{border-left:0}.seg.off{opacity:.45}.seg b.p1{background:var(--bad);color:#1a1a1a}.seg b.p2{background:var(--accent);color:#1a1a1a}.seg b.p3{background:var(--p3);color:#1a1a1a}.seg b.p4{background:#6f8fb0;color:#1a1a1a}
+.dots i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--panel2);margin-right:2px}.dots i.f{background:var(--accent)}
+</style></head><body>
+<h1>RagsTo67 (OpenLate) — UI drafts: Biz, Economy, Housing</h1>
+<p class="sub">Unmocked screens from <code>specs/business.md §9</code>, <code>economy.md §11</code>, <code>city.md</code>, <code>housing.md</code>. Tokens from <code>specs/ui.md</code>; T-000 phone rules (2-row top bar, sheets with ✕, tab bar ≤56px, 390px wide). Numbers are illustrative.</p>
+<div class="wall">
+
+<!-- ============ A: Start a business ============ -->
+<div class="col"><div class="cap"><span>A</span>Biz · no business → start</div>
+<div class="phone">
+ <div class="top"><div class="r"><span class="task"><b>Sam, 18</b> · <span class="dim">Work shift · 42 min</span></span><span class="money">€1,640</span></div><div class="thin"><i style="width:55%"></i></div>
+ <div class="r"><span class="sm dim">Day 12 · Fri 14:20</span><div class="speeds"><b>II</b><b class="on">1x</b><b>4x</b><b>⏩</b></div></div></div>
+ <div class="body">
+  <div class="lbl">Pick a business</div>
+  <div class="card" style="border-color:var(--accent)">
+   <div class="r"><div class="r" style="gap:10px"><div class="ico">☕</div><div><div class="h">Coffee kiosk</div><div class="sm dim">Kiosk or shop · 07–15 · coffee, pastry</div></div></div><span class="tag t-amb">PICKED</span></div>
+   <div style="margin-top:8px" class="sm">
+    <div class="r"><span class="dim">Deposit + 1st month (Park kiosk)</span><span>€1,140</span></div>
+    <div class="r"><span class="dim">Counter + espresso machine</span><span>€1,350</span></div>
+    <div class="r"><span class="dim">Food-hygiene course</span><span>€90</span></div>
+    <div class="r"><span class="dim">Opening stock</span><span>€500</span></div>
+    <div class="r" style="border-top:1px solid var(--line);margin-top:4px;padding-top:4px"><b>Startup estimate</b><b>€3,080</b></div>
+    <div class="bar" style="margin-top:6px"><i class="a" style="width:53%"></i></div>
+    <div class="xs dim" style="margin-top:3px">You have €1,640 (53%) · ~3 weeks at current income</div>
+   </div>
+  </div>
+  <div class="card">
+   <div class="lbl" style="margin-bottom:4px">Checklist</div>
+   <div class="row"><span class="ok">✓</span><div class="grow">Licence: food hygiene<div class="xs dim">Held since day 9</div></div></div>
+   <div class="row"><span class="dim">2</span><div class="grow">Lease premises<div class="xs dim">Commercial agent · 11 min away</div></div><div class="seg"><b class="p1">1</b><b class="">2</b><b class="">3</b><b class="">4</b><b class="">–</b></div></div>
+   <div class="row"><span class="dim">3</span><div class="grow">Register (€150, 60 min)<div class="xs dim">Civic centre · needs step 2</div></div><div class="seg off"><b class="">1</b><b class="p2">2</b><b class="">3</b><b class="">4</b><b class="">–</b></div></div>
+   <div class="row"><span class="dim">4</span><div class="grow">Fit out 0 / 2 items<div class="xs dim">Opens Build sheet on premises</div></div><div class="seg off"><b class="">1</b><b class="">2</b><b class="">3</b><b class="">4</b><b class="p–">–</b></div></div>
+  </div>
+  <div class="card" style="padding:8px 12px"><div class="r sm"><span>🍜 Street food</span><span class="dim">€2,760</span></div></div>
+  <div class="card" style="padding:8px 12px"><div class="r sm"><span>🖨 Print shop</span><span class="dim">€4,900 · no licence</span></div></div>
+ </div>
+ <div class="tabs"><b>Home</b><b>Do</b><b>Life</b><b>City</b><b class="on">Biz</b><b>Money</b></div>
+</div>
+<ul class="notes">
+ <li>Each step carries the same <b>1 2 3 4 –</b> control as the Do list: it becomes a one-off errand there at the chosen priority (default 1). Steps that can't run yet are dimmed but can be pre-set, so they start as soon as they unlock.</li>
+ <li>Affordability bar + "~3 weeks" turns the goal into a savings target; could also be a dashboard tile.</li>
+ <li>Other types collapse to one-line rows; tap to swap the expanded one.</li>
+ <li class="q">Q: premises choice changes the estimate — pick premises here (preview) or only at the agent?</li>
+</ul></div>
+
+<!-- ============ B: Business running ============ -->
+<div class="col"><div class="cap"><span>B</span>Biz · running</div>
+<div class="phone">
+ <div class="top"><div class="r"><span class="task"><b>Sam, 19</b> · <span class="dim">Serving at kiosk · 1h 10</span></span><span class="money">€920</span></div><div class="thin"><i style="width:30%;background:var(--accent)"></i></div>
+ <div class="r"><span class="sm dim">Day 41 · Tue 09:50</span><div class="speeds"><b>II</b><b class="on">1x</b><b>4x</b><b>⏩</b></div></div></div>
+ <div class="body">
+  <div class="card">
+   <div class="r"><div><div class="h">Mill Lane Coffee</div><div class="xs dim">Park kiosk · coffee kiosk</div></div><span class="tag t-good">OPEN · 07–15</span></div>
+   <div class="r" style="margin-top:8px;text-align:center">
+    <div><div class="h">84</div><div class="xs dim">served</div></div>
+    <div><div class="h no">12</div><div class="xs dim">lost</div></div>
+    <div><div class="h">€236</div><div class="xs dim">revenue</div></div>
+    <div><div class="h ok">+€71</div><div class="xs dim">profit est.</div></div>
+   </div>
+   <div style="margin-top:10px"><div class="r xs dim"><span>Your day</span><span>00 · · · 12 · · · 24</span></div>
+    <div class="week"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="b"></i><i class="b"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="b"></i><i class="b"></i><i></i><i class="j"></i><i class="j"></i><i class="j"></i><i class="j"></i><i></i><i></i><i></i><i></i></div>
+    <div class="legend"><span><i class="a"></i>kiosk open</span><span><i class="bl"></i>job shift</span><span><i class="rd"></i>overlap · nobody at counter</span></div></div>
+  </div>
+  <div class="card" style="border-color:var(--bad);padding:8px 12px"><div class="r sm"><span><b class="no">Pastry low</b> · 6 left, sells ~14/day</span><span class="btn sm">Order</span></div></div>
+  <div class="card">
+   <div class="sec"><span class="lbl">Prices</span><span class="xs dim">vs market</span></div>
+   <div class="row"><div class="grow">Coffee<div class="xs"><span class="tag t-good">fair</span> <span class="dim">avg €2.70</span></div></div><div class="step"><b>−</b><span>€2.60</span><b>+</b></div></div>
+   <div class="row"><div class="grow">Pastry<div class="xs"><span class="tag t-bad">pricey</span> <span class="dim">avg €2.10</span></div></div><div class="step"><b>−</b><span>€2.90</span><b>+</b></div></div>
+  </div>
+  <div class="card">
+   <div class="lbl" style="margin-bottom:6px">Why customers leave (12 today)</div>
+   <div class="sm"><div class="r"><span>Waited too long</span><span>7</span></div><div class="bar"><i class="rd" style="width:58%"></i></div></div>
+   <div class="sm" style="margin-top:6px"><div class="r"><span>Price</span><span>3</span></div><div class="bar"><i class="a" style="width:25%"></i></div></div>
+   <div class="sm" style="margin-top:6px"><div class="r"><span>Out of stock</span><span>2</span></div><div class="bar"><i class="a" style="width:17%"></i></div></div>
+  </div>
+  <div class="r" style="gap:6px;flex-wrap:wrap"><span class="chip on">Today</span><span class="chip">Stock</span><span class="chip">Hours</span><span class="chip">Staff</span><span class="chip">Market</span><span class="chip">P&amp;L</span></div>
+ </div>
+ <div class="tabs"><b>Home</b><b>Do</b><b>Life</b><b>City</b><b class="on">Biz</b><b>Money</b></div>
+</div>
+<ul class="notes">
+ <li><b>"Your day" strip</b> makes the core tension visible (spec: business competes with the job for time). Red = open hours with nobody serving.</li>
+ <li>"Why customers leave" reframes the satisfaction breakdown as actionable causes (lost = wait / price / stock).</li>
+ <li>Section chips instead of one long scroll: Today · Stock · Hours · Staff · Market · P&amp;L.</li>
+ <li>Alerts (low stock, events) sit as single-line red cards above everything.</li>
+ <li class="q">Q: does the sim attribute each lost customer to one cause? If not, show the satisfaction bars instead.</li>
+</ul></div>
+
+<!-- ============ C: Market panel ============ -->
+<div class="col"><div class="cap"><span>C</span>Biz · Market sheet</div>
+<div class="phone">
+ <div class="top"><div class="r"><span class="task"><b>Sam, 19</b> · <span class="dim">Serving at kiosk</span></span><span class="money">€920</span></div><div class="thin"><i style="width:30%;background:var(--accent)"></i></div>
+ <div class="r"><span class="sm dim">Day 41 · Tue 09:50</span><div class="speeds"><b class="on">II</b><b>1x</b><b>4x</b><b>⏩</b></div></div></div>
+ <div class="body" style="opacity:.5"><div class="card"><div class="h">Mill Lane Coffee</div></div></div>
+ <div class="dimmer"></div>
+ <div class="sheet">
+  <div class="handle"></div>
+  <div class="r"><div><div class="h">Coffee market</div><div class="xs dim">Citywide · updated 00:00</div></div><div class="x">✕</div></div>
+  <div class="r" style="text-align:center">
+   <div><div class="h">1,180</div><div class="xs dim">cups demanded</div></div>
+   <div><div class="h" style="color:var(--accent)">7%</div><div class="xs dim">your share</div></div>
+   <div><div class="h">€2.70</div><div class="xs dim">avg price</div></div>
+  </div>
+  <div class="bar" style="height:10px;display:flex"><i class="a" style="width:7%;border-radius:0"></i><i class="bl" style="width:38%;border-radius:0;opacity:.8"></i><i style="width:29%;background:#6f8fb0"></i><i style="width:26%;background:var(--line)"></i></div>
+  <div class="lbl">Competitors</div>
+  <div class="card" style="padding:4px 12px">
+   <div class="row"><div class="grow"><b>Corner Brew</b><div class="xs dim">€2.90 · quality <span class="dots"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span></div></div><div class="sm">38%</div></div>
+   <div class="row"><div class="grow"><b>Station Café</b><div class="xs dim">€3.20 · quality <span class="dots"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span> · 4 min from you</div></div><div class="sm">29%</div></div>
+   <div class="row"><div class="grow"><b>You</b><div class="xs dim">€2.60 · quality <span class="dots"><i class="f"></i><i class="f"></i><i></i><i></i><i></i></span></div></div><div class="sm" style="color:var(--accent)">7%</div></div>
+  </div>
+  <div class="lbl">Input prices · 14 days</div>
+  <div class="card" style="padding:4px 12px">
+   <div class="row"><div class="grow">Coffee beans<div class="xs dim">€0.31 / cup</div></div><svg class="spark" viewBox="0 0 70 20"><polyline fill="none" stroke="#e2685f" stroke-width="1.6" points="0,15 10,14 20,15 30,12 40,11 50,8 60,6 70,4"/></svg><span class="tag t-bad">+18%</span></div>
+   <div class="row"><div class="grow">Milk<div class="xs dim">€0.09 / cup</div></div><svg class="spark" viewBox="0 0 70 20"><polyline fill="none" stroke="#9aa0ad" stroke-width="1.6" points="0,10 10,11 20,9 30,10 40,10 50,11 60,10 70,10"/></svg><span class="tag t-info">±0</span></div>
+  </div>
+ </div>
+ <div class="tabs"><b>Home</b><b>Do</b><b>Life</b><b>City</b><b class="on">Biz</b><b>Money</b></div>
+</div>
+<ul class="notes">
+ <li>Share as one stacked bar, then a card list: no wide competitor table (phone rule).</li>
+ <li>Quality as 5 dots, price as number: readable at 360px.</li>
+ <li>Tapping a competitor → its City building sheet (go spy on them).</li>
+ <li>Opening a sheet auto-pauses (II highlighted) — optional, worth deciding globally.</li>
+</ul></div>
+
+<!-- ============ D: Building sheet w/ economy ============ -->
+<div class="col"><div class="cap"><span>D</span>City · building sheet (economy)</div>
+<div class="phone">
+ <div class="top"><div class="r"><span class="task"><b>Sam, 18</b> · <span class="dim">Idle at home</span></span><span class="money">€180</span></div><div class="thin"><i style="width:0"></i></div>
+ <div class="r"><span class="sm dim">Day 3 · Wed 09:14</span><div class="speeds"><b class="on">II</b><b>1x</b><b>4x</b><b>⏩</b></div></div></div>
+ <div class="mapbg"><svg viewBox="0 0 390 600"><g stroke="#fff" stroke-opacity=".5" stroke-width="2"><line x1="60" y1="80" x2="200" y2="140"/><line x1="200" y1="140" x2="320" y2="90"/><line x1="200" y1="140" x2="170" y2="260"/><line x1="170" y1="260" x2="300" y2="300"/><line x1="170" y1="260" x2="70" y2="230"/></g><g><circle cx="60" cy="80" r="6" fill="#6aa7e8"/><circle cx="200" cy="140" r="9" fill="#e0a040" stroke="#fff" stroke-width="2"/><circle cx="320" cy="90" r="6" fill="#5fbf7a"/><circle cx="170" cy="260" r="6" fill="#c9c36a"/><circle cx="300" cy="300" r="6" fill="#e2685f"/><circle cx="70" cy="230" r="6" fill="#6aa7e8"/></g><text x="214" y="134" fill="#e8e9ee" font-size="12">Corner Market</text><text x="74" y="76" fill="#9aa0ad" font-size="11">Home</text></svg></div>
+ <div class="sheet" style="max-height:62%">
+  <div class="handle"></div>
+  <div class="r"><div><div class="h">Corner Market</div><div class="xs dim">Retail · Residential · Open till 22 · 6 min</div></div><div class="x">✕</div></div>
+  <div><span class="tag t-good">Busy · hiring</span> <span class="xs dim">8 staff · 2 openings</span></div>
+  <div class="lbl">Jobs here</div>
+  <div class="card" style="padding:4px 12px">
+   <div class="row"><div class="grow"><b>Shop Assistant</b><div class="xs dim">€11/h · 20 h/wk · open 5 days</div><div class="xs ok">✓ You qualify</div></div><span class="btn sm pri">Apply</span></div>
+   <div class="row"><div class="grow"><b>Clerk</b><div class="xs dim">€13.50/h · 24 h/wk · open 2 days</div><div class="xs no">Needs: Maths 20 (you 12)</div></div><span class="btn sm" style="opacity:.45">Apply</span></div>
+  </div>
+  <div class="lbl">Buy</div>
+  <div class="card" style="padding:4px 12px">
+   <div class="row"><div class="grow">Groceries ×7<div class="xs dim">€24.50</div></div><span class="tag t-good">cheap</span><span class="btn sm">Buy</span></div>
+   <div class="row"><div class="grow">Ready meal<div class="xs dim">€6.20</div></div><span class="tag t-amb">pricey</span><span class="btn sm">Buy</span></div>
+  </div>
+ </div>
+ <div class="tabs"><b>Home</b><b>Do</b><b>Life</b><b class="on">City</b><b>Biz</b><b>Money</b></div>
+</div>
+<ul class="notes">
+ <li>Status line is a coloured tag right under the title (green Busy/Steady, amber Quiet, red Struggling/Closing).</li>
+ <li>Unmet requirement printed with your current value, so the player knows the gap.</li>
+ <li>Map dot rings: hiring buildings could get a small ring/badge when a "Jobs" filter chip is on.</li>
+</ul></div>
+
+<!-- ============ E: Job centre ============ -->
+<div class="col"><div class="cap"><span>E</span>Job centre sheet</div>
+<div class="phone">
+ <div class="top"><div class="r"><span class="task"><b>Sam, 18</b> · <span class="dim">At job centre</span></span><span class="money">€180</span></div><div class="thin"><i style="width:0"></i></div>
+ <div class="r"><span class="sm dim">Day 3 · Wed 10:02</span><div class="speeds"><b class="on">II</b><b>1x</b><b>4x</b><b>⏩</b></div></div></div>
+ <div class="body" style="opacity:.4"></div>
+ <div class="dimmer"></div>
+ <div class="sheet" style="max-height:88%">
+  <div class="handle"></div>
+  <div class="r"><div><div class="h">Job centre</div><div class="xs dim">41 openings · sorted by wage</div></div><div class="x">✕</div></div>
+  <div><span class="chip on">I qualify</span><span class="chip">≤ 20 min</span><span class="chip">Family ▾</span><span class="chip">District ▾</span><span class="chip">Sort: €/h ▾</span></div>
+  <div class="card" style="padding:4px 12px">
+   <div class="row"><div class="grow"><b>Forklift Operator</b> <span class="tag t-good">hiring wave</span><div class="xs dim">Halvorsen Logistics · Industrial</div><div class="xs dim">€16/h · 32 h · 🚌 24 min · €1.80</div></div><div style="text-align:right"><div class="sm"><b>€2,200</b></div><div class="xs dim">/month</div></div></div>
+   <div class="row"><div class="grow"><b>Junior Office Clerk</b><div class="xs dim">Northgate Insurance · Centre</div><div class="xs dim">€15/h · 20 h · 🚌 14 min · €1.80</div></div><div style="text-align:right"><div class="sm"><b>€1,290</b></div><div class="xs dim">/month</div></div></div>
+   <div class="row"><div class="grow"><b>Factory Worker</b> <span class="tag t-amb">struggling</span><div class="xs dim">Ostby Plastics · Industrial</div><div class="xs dim">€13/h · 32 h · 🚶 9 min</div></div><div style="text-align:right"><div class="sm"><b>€1,790</b></div><div class="xs dim">/month</div></div></div>
+   <div class="row"><div class="grow"><b>Shop Assistant</b><div class="xs dim">Corner Market · Residential</div><div class="xs dim">€11/h · 20 h · 🚶 6 min</div></div><div style="text-align:right"><div class="sm"><b>€950</b></div><div class="xs dim">/month</div></div></div>
+  </div>
+  <div class="xs dim" style="text-align:center">Tap a job → details + Apply · 23 more you don't qualify for (toggle "I qualify")</div>
+ </div>
+ <div class="tabs"><b>Home</b><b>Do</b><b>Life</b><b class="on">City</b><b>Biz</b><b>Money</b></div>
+</div>
+<ul class="notes">
+ <li>Monthly figure on the right (wage × hours × 4.3) — easier to compare than €/h across different hours.</li>
+ <li>Employer health tag in the list warns before you take a doomed job.</li>
+ <li>Commute shows mode, minutes and fare: the real cost of a far job.</li>
+ <li class="q">Q: net of commute cost/month instead of gross? ("€2,200 − €77 bus")</li>
+</ul></div>
+
+<!-- ============ F: Housing listings ============ -->
+<div class="col"><div class="cap"><span>F</span>Letting agent · homes to rent</div>
+<div class="phone">
+ <div class="top"><div class="r"><span class="task"><b>Sam, 19</b> · <span class="dim">At letting agent</span></span><span class="money">€2,410</span></div><div class="thin"><i style="width:0"></i></div>
+ <div class="r"><span class="sm dim">Day 30 · Sat 11:40</span><div class="speeds"><b class="on">II</b><b>1x</b><b>4x</b><b>⏩</b></div></div></div>
+ <div class="body" style="opacity:.4"></div>
+ <div class="dimmer"></div>
+ <div class="sheet" style="max-height:88%">
+  <div class="handle"></div>
+  <div class="r"><div><div class="h">Homes to rent</div><div class="xs dim">You: Starter apartment · 36 m² · €650/mo</div></div><div class="x">✕</div></div>
+  <div><span class="chip on">I can afford</span><span class="chip">Centre</span><span class="chip">Suburbs</span><span class="chip">Industrial</span><span class="chip">Sort: rent ▾</span></div>
+  <div class="card">
+   <div class="r"><div><b>Two-bedroom flat</b><div class="xs dim">Suburbs · 62 m² · 🚌 18 min to work</div></div><div style="text-align:right"><b>€780</b><div class="xs dim">/month</div></div></div>
+   <div class="r xs" style="margin-top:6px"><span class="dim">Quality <span class="dots"><i class="f"></i><i class="f"></i><i></i></span> Prestige 4</span><span><span class="ok">+26 m²</span> · <span class="no">+€130/mo</span> · <span class="ok">mood +0.6/day</span></span></div>
+   <div style="margin-top:6px"><span class="chip">bathroom</span></div>
+   <div class="r" style="margin-top:4px"><span class="xs ok">✓ Income 2.8× rent · move-in €2,340</span><span class="btn sm pri">Sign</span></div>
+  </div>
+  <div class="card">
+   <div class="r"><div><b>City studio</b><div class="xs dim">Centre · 28 m² · 🚶 5 min to work</div></div><div style="text-align:right"><b>€820</b><div class="xs dim">/month</div></div></div>
+   <div class="r xs" style="margin-top:6px"><span class="dim">Quality <span class="dots"><i class="f"></i><i></i><i></i></span> Prestige 4</span><span><span class="no">−8 m²</span> · <span class="no">+€170/mo</span></span></div>
+   <div class="xs no" style="margin-top:4px">⚠ 3 items won't fit → storage</div>
+   <div class="r" style="margin-top:4px"><span class="xs no">✗ Income 2.2× (needs 2.5×) or €4,920 saved</span><span class="btn sm" style="opacity:.45">Sign</span></div>
+  </div>
+  <div class="card" style="padding:8px 12px;opacity:.55"><div class="r sm"><span>Penthouse · Centre · 180 m²</span><span>€4,200</span></div></div>
+ </div>
+ <div class="tabs"><b>Home</b><b>Do</b><b>Life</b><b class="on">City</b><b>Biz</b><b>Money</b></div>
+</div>
+<ul class="notes">
+ <li>Every listing shows <b>deltas vs your current home</b> (space, rent, mood) instead of raw stats only.</li>
+ <li>Commute to work per listing — the hidden cost of cheap housing.</li>
+ <li>Furniture-fit warning before signing (spec: overflow goes to storage).</li>
+ <li>Affordability line states which rule passes/fails, with the gap.</li>
+ <li>After Sign: toast "Move house added to Do (Movers €180 / DIY)".</li>
+</ul></div>
+
+<!-- ============ G: Do list with errands ============ -->
+<div class="col"><div class="cap"><span>G</span>Do · errands with priorities</div>
+<div class="phone">
+ <div class="top"><div class="r"><span class="task"><b>Sam, 18</b> · <span class="dim">Travelling · 6 min</span></span><span class="money">€1,640</span></div><div class="thin"><i style="width:40%"></i></div>
+ <div class="r"><span class="sm dim">Day 12 · Fri 14:20</span><div class="speeds"><b>II</b><b class="on">1x</b><b>4x</b><b>⏩</b></div></div></div>
+ <div class="body">
+  <div class="xs dim">1 = do first, 4 = last, – = never. One-off errands disappear when done; repeating ones come back when needed.</div>
+  <div class="lbl">Errands</div>
+  <div class="card" style="padding:2px 12px">
+   <div class="row"><div class="grow"><b>Lease premises</b> <span class="tag t-amb">once</span><div class="xs dim">Commercial agent · 11 min · for Coffee kiosk</div></div><div class="seg"><b class="p1">1</b><b class="">2</b><b class="">3</b><b class="">4</b><b class="">–</b></div></div>
+   <div class="row"><div class="grow"><b>Register business</b> <span class="tag t-amb">once</span><div class="xs dim">Locked until premises leased</div></div><div class="seg off"><b class="">1</b><b class="p2">2</b><b class="">3</b><b class="">4</b><b class="">–</b></div></div>
+   <div class="row"><div class="grow"><b>Buy groceries</b> <span class="tag t-info">repeats</span><div class="xs dim">When pantry &lt; 3 · Corner Market · 6 min</div></div><div class="seg"><b class="">1</b><b class="p2">2</b><b class="">3</b><b class="">4</b><b class="">–</b></div></div>
+   <div class="row"><div class="grow"><b>Order pastry</b> <span class="tag t-info">repeats</span><div class="xs dim">When stock &lt; 1 day · Wholesaler · remote</div></div><div class="seg"><b class="">1</b><b class="">2</b><b class="p3">3</b><b class="">4</b><b class="">–</b></div></div>
+  </div>
+  <div class="lbl">Work duties</div>
+  <div class="card" style="padding:2px 12px">
+   <div class="row"><div class="grow"><b>Work shift</b><div class="xs dim">Corner Market · 12 / 20 h this week</div></div><div class="seg"><b class="">1</b><b class="p2">2</b><b class="">3</b><b class="">4</b><b class="">–</b></div></div>
+   <div class="row"><div class="grow"><b>Serve at kiosk</b><div class="xs dim">Opens after setup</div></div><div class="seg off"><b class="">1</b><b class="">2</b><b class="p3">3</b><b class="">4</b><b class="">–</b></div></div>
+  </div>
+ </div>
+ <div class="tabs"><b>Home</b><b>Do</b><b>Life</b><b>City</b><b>Biz</b><b>Money</b></div>
+</div>
+<ul class="notes">
+ <li>Anything you can trigger from a sheet (lease, register, buy groceries, go to work) lands here as a row with a normal priority, not a forced "do now".</li>
+ <li><b>once</b> vs <b>repeats</b> tag; repeating errands show their trigger ("when pantry &lt; 3").</li>
+ <li>Locked rows keep their pre-set priority and activate when unlocked.</li>
+ <li class="q">Q: should one-off errands expire (e.g. "lease within 7 days") or wait forever?</li>
+</ul></div>
+
+</div>
+
+<div class="sub" style="margin-top:28px;font-size:13px">
+<b style="color:var(--text)">Cross-cutting issues found while reading the repo</b>
+<ul class="notes" style="font-size:13px">
+ <li><b>Accent colour conflict:</b> <code>7-dashboard.png</code> uses purple (#8b6cf6-ish), <code>specs/ui.md</code> tokens say amber <code>--accent #e0a040</code>. Pick one.</li>
+ <li><b>Currency:</b> reference screens 1–6 show <code>$</code> and €/wk rent; spec says EUR and monthly rent.</li>
+ <li><b>Tab bar:</b> reference screens still show <code>Do · Life · City · Biz · Money · Build</code>; spec is now <code>Home · Do · Life · City · Biz · Money</code>.</li>
+ <li><b>Auto-pause on sheet open:</b> not specified anywhere; decide once for all sheets.</li>
+</ul></div>
+</body></html>

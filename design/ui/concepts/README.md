@@ -1,6 +1,6 @@
 # UI concepts
 
-Owned by the UI concept agent. Put each concept in its own folder, `YYYY-MM-DD-<topic>/`, containing:
+Owned by the UI concept agent. Drafts live in `design/ui/drafts/` (e.g. `2026-12-14-biz-economy-housing.html`). Larger concepts can use a folder, `YYYY-MM-DD-<topic>/`, containing:
 - screens (PNG at 360×740, the phone baseline), or an HTML/CSS mock
 - `notes.md`: what it changes, which tickets or specs it touches, and open questions
 
