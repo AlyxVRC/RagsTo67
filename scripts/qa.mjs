@@ -15,7 +15,9 @@ for (const page of requiredPages) assert.ok(source.includes(page), `page exists:
 assert.match(html, /assets\/.*\.js/, "built HTML references a JavaScript bundle");
 assert.match(bundle, /OPEN/, "built bundle contains the application");
 
-const cityIds = [...source.matchAll(/\{ id: "([a-z-]+)", name: "[^"]+", neighbourhood:/g)].map((match) => match[1]);
+// Catalogs live in design/data since T-001: check the live items there.
+const liveData = async (name) => JSON.parse(await readFile(`design/data/${name}.json`, "utf8")).items.filter((item) => item.status === "live");
+const cityIds = (await liveData("locations")).map((item) => item.id);
 assert.ok(cityIds.length >= 8, "city has its expected destination set");
 assert.equal(new Set(cityIds).size, cityIds.length, "city destination IDs are unique");
 for (const id of ["home", "market", "civic", "cinema", "deli", "park", "logistics", "college"]) {
@@ -35,16 +37,18 @@ assert.match(source, /floorSize:\s*number/, "buildings track fixed floor area");
 assert.match(source, /usedFloor\(property\)/, "furniture consumes building floor area");
 assert.match(source, /usedRoomFloor\(room\)\+item\.area<=room\.floorSize/, "furniture placement checks floor capacity");
 assert.match(source, /properties: Property\[\]/, "property data is part of saved game state");
+const furnitureIds = (await liveData("furniture")).map((item) => item.id);
 for (const item of ["bed", "desk", "sofa", "bookcase", "kitchen", "fitness"]) {
-  assert.ok(source.includes(`id: "${item}"`), `furniture catalogue includes ${item}`);
+  assert.ok(furnitureIds.includes(item), `furniture catalogue includes ${item}`);
 }
+const activityIds = (await liveData("activities")).map((item) => item.id);
 for (const id of ["eat", "sleep", "shower", "work", "study", "workout", "movie"]) {
-  assert.ok(source.includes(`id: "${id}"`), `core activity exists: ${id}`);
+  assert.ok(activityIds.includes(id), `core activity exists: ${id}`);
 }
 
 console.log("QA smoke checks passed: production bundle, seven pages, city destinations, services, interactions and core activities.");
 
-assert.match(source, /x: 38, y: 35/, "city destinations have map coordinates");
+assert.ok((await liveData("locations")).every((item) => Number.isFinite(item.x) && Number.isFinite(item.y)), "city destinations have map coordinates");
 assert.match(source, /mapDistance\(current.id,selected.id\)/, "popup travel estimates use map distance");
 assert.match(source, /cityRouteDistance\(from.id,destination.id,game.city.homeNeighbourhood,game.city.map\)/, "travel follows shortest road route");
 assert.match(source, /roads:\[string,string\]\[\]/, "city roads are defined as reusable graph links");
@@ -57,11 +61,11 @@ assert.match(source, /name:"Bedroom",floorSize:12/, "starter apartment has room 
 assert.match(source, /function generateCityMap\(/, "new saves generate a city map");
 assert.match(source, /return \{seed,positions,roads:network\.roads,bends:network\.bends\}/, "generated city stores a seed, buildings and street network");
 assert.match(source, /parsed\.city\?\.map\?\.positions && Object\.keys\(parsed\.city\.map\.positions\)\.some\(id=>id\.startsWith\("street-"\)\) \? parsed\.city\.map : generateCityMap/, "older saves migrate to the connected street layout");
-assert.match(source, /id: "cafe"/, "city includes a cafe");
-assert.match(source, /id: "restaurant"/, "city includes a restaurant");
-assert.match(source, /id: "gym"/, "city includes a gym");
-assert.match(source, /id: "nightlife"/, "city includes nightlife");
-assert.match(source, /id: "arcade"/, "city includes an arcade");
+assert.ok(cityIds.includes("cafe"), "city includes a cafe");
+assert.ok(cityIds.includes("restaurant"), "city includes a restaurant");
+assert.ok(cityIds.includes("gym"), "city includes a gym");
+assert.ok(cityIds.includes("nightlife"), "city includes nightlife");
+assert.ok(cityIds.includes("arcade"), "city includes an arcade");
 assert.match(source, /home:\{label:"Sleep for the night"/, "home location offers sleep");
 
 assert.match(source, /function prioritiesView\(\)[\s\S]*game\.actions\.map|function prioritiesView\(\)[\s\S]*game\.actions\.filter/, "priority screen renders action controls");

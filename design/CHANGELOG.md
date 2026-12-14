@@ -5,6 +5,7 @@
 - The old Overview page is replaced. The activity-time graph moved to Finance.
 - The bottom-nav "Menu" is now "Home".
 - TASKS.md has a claiming rule for tickets.
+- `scripts/qa.mjs`: checks for locations, furniture and activities now read `design/data` (they had stopped finding them in `main.ts` after T-001, so main QA failed).
 
 ## 2026-12-14 — Home dashboard + map gestures
 - **Map pinch fixed directly in `src/` by the designer** (owner report "pinching is fucked"):
