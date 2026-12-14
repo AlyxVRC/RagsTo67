@@ -136,26 +136,73 @@ function actionCard(a: Action) {
     <div class="action-bottom"><span class="effect">${Object.entries(v.effects).map(([k,n]) => `${k} ${n! > 0 ? "+" : ""}${n}`).join(" · ") || "No direct effects"}</span><button class="do-button" data-do="${a.id}" ${disabled ? "disabled" : ""}>Start</button></div>
   </article>`;
 }
-function render() {
+let activePage = "home";
+const pageTitles: Record<string, string> = { home: "Overview", priorities: "Daily priorities", character: "Character", education: "Education", work: "Work", city: "City", finance: "Finance" };
+function prioritySummary() {
+  const counts = [1,2,3,4].map(p => game.actions.filter(a => a.priority === p).length);
+  return `<div class="priority-summary">${counts.map((count,i) => `<div class="priority-stat"><b>${count}</b><span>Priority ${i+1}</span></div>`).join("")}<div class="priority-stat muted"><b>${game.actions.filter(a => a.priority === null).length}</b><span>Disabled</span></div></div>`;
+}
+function feedItem(icon: string, title: string, detail: string, tag = "") {
+  return `<article class="feed-item"><span class="feed-icon">${icon}</span><div class="feed-copy"><strong>${title}</strong><small>${detail}</small></div>${tag ? `<span class="feed-tag">${tag}</span>` : ""}</article>`;
+}
+function dashboardView() {
+  const recent = game.log.slice(0,5).map(line => feedItem("•", line, "Recent event")).join("");
+  return `<section class="dashboard-grid">
+    <div class="main-feed panel"><div class="panel-heading"><div><h1>Life feed</h1><p>What's happening in your life</p></div><span class="live-dot">LIVE</span></div>
+      <div class="feed-list">${feedItem("◷", game.active ? game.current : "Free time", game.active ? `${Math.ceil(game.active.remaining)} in-game minutes remaining` : "No activity in progress", game.active ? "ACTIVE" : "IDLE")}${recent || feedItem("•","A new day begins","Your story starts here.")}</div>
+    </div>
+    <div class="side-stack">
+      <section class="panel quick-panel"><div class="panel-heading"><div><h2>Quick access</h2><p>Jump straight into a system</p></div></div><div class="quick-grid">
+        <button data-page="priorities"><b>◎</b><span>Priorities</span></button><button data-page="work"><b>▣</b><span>Work</span></button><button data-page="character"><b>♙</b><span>Character</span></button><button data-page="education"><b>▤</b><span>Education</span></button><button data-page="city"><b>⌖</b><span>City</span></button><button data-page="finance"><b>€</b><span>Finance</span></button>
+      </div></section>
+      <section class="panel priority-peek"><div class="panel-heading"><div><h2>Daily priorities</h2><p>Automatic activity order</p></div><button class="text-button" data-page="priorities">Edit</button></div>${prioritySummary()}<button class="wide-link" data-page="priorities">Manage priorities <span>→</span></button></section>
+    </div>
+  </section>
+  <section class="panel course-peek"><div><small>EDUCATION</small><strong>Business Management Diploma</strong></div><b>${Math.floor(game.courseMinutes/60)} / 120 h</b></section>`;
+}
+function prioritiesView() {
   const groups = [...new Set(game.actions.map(a => a.category))];
+  return `<section class="panel priority-guide"><div class="panel-heading"><div><h1>Automatic activity priorities</h1><p>Lower numbers are chosen first when you're free.</p></div></div>
+    <div class="priority-legend"><span><b>1</b> Highest</span><span><b>2</b> High</span><span><b>3</b> Normal</span><span><b>4</b> Low</span><span><b>—</b> Off</span></div>
+    ${prioritySummary()}
+  </section>
+  ${groups.map(group => `<section class="group priority-group"><h2>${group}</h2>${game.actions.filter(a => a.category === group).map(actionCard).join("")}</section>`).join("")}
+  <p class="page-note">The simulator chooses the highest-priority eligible activity. You can change these settings at any time.</p>`;
+}
+function characterView() {
+  return `<section class="panel skills-card"><div class="panel-heading"><div><h1>Character skills</h1><p>Skills grow through practice and slowly decay without it.</p></div></div><div class="skills-grid">${(Object.keys(skillNames) as SkillKey[]).map(key => `<div class="skill"><div><span>${skillNames[key]}</span><b>${Math.floor(game.skillLevels[key])}</b></div><div class="skill-track"><i style="width:${Math.min(100, game.skillLevels[key])}%"></i></div></div>`).join("")}</div></section>
+  <section class="panel"><div class="panel-heading"><div><h2>Character needs</h2><p>Current condition</p></div></div><div class="needs character-needs">${needBar("energy","Energy")}${needBar("hunger","Hunger")}${needBar("hygiene","Hygiene")}${needBar("mood","Mood")}</div></section>`;
+}
+function educationView() {
+  const pct = Math.min(100, game.courseMinutes/(120*60)*100);
+  return `<section class="panel course-card"><div class="course-heading"><div><small>ACTIVE EDUCATION</small><strong>Business Management Diploma</strong></div><b>${Math.floor(game.courseMinutes/60)} / 120 h</b></div><div class="course-progress"><i style="width:${pct}%"></i></div><p>${game.diplomaEarned ? "Qualification earned." : `${Math.round(pct)}% complete · Progress is saved between study sessions.`}</p></section>
+  <section class="panel"><div class="panel-heading"><div><h2>Study activity</h2><p>Choose an approach from Daily priorities.</p></div><button class="primary" data-page="priorities">Open priorities</button></div></section>`;
+}
+function placeholderView(page: string) {
+  const descriptions: Record<string,string> = { work: "Job search, applications, shifts and career progression will live here.", city: "Explore neighbourhoods, destinations, shops and transport here.", finance: "Track your wallet, bank balance, bills and finances here." };
+  return `<section class="panel placeholder-panel"><div class="placeholder-symbol">${page === "work" ? "▣" : page === "city" ? "⌖" : "€"}</div><h1>${pageTitles[page]}</h1><p>${descriptions[page] ?? "This section is planned."}</p><span>Planned feature · Not implemented yet</span></section>`;
+}
+function render() {
   const progress = game.active ? Math.round((1 - game.active.remaining / game.active.total) * 100) : 0;
-  const coursePercent = Math.min(100, game.courseMinutes / (120 * 60) * 100);
+  let pageContent = activePage === "home" ? dashboardView() : activePage === "priorities" ? prioritiesView() : activePage === "character" ? characterView() : activePage === "education" ? educationView() : placeholderView(activePage);
   app.innerHTML = `<main class="shell">
     <header class="top"><div><div class="brand">OPEN<span>LATE</span></div><div class="sub">DAY ${game.day} · <span id="clock">${clock(game.minute)}</span></div></div><div class="money"><small>WALLET</small><strong>€${game.cash.toFixed(0)}</strong><small>BANK €${game.bank.toFixed(0)}</small></div></header>
-    <section class="needs">${needBar("energy","Energy")}${needBar("hunger","Hunger")}${needBar("hygiene","Hygiene")}${needBar("mood","Mood")}</section>
-    <section class="hero"><div class="activity-info"><small>CURRENT ACTIVITY</small><strong>${game.current}</strong><span>${game.active ? `${Math.ceil(game.active.remaining)} min remaining` : "Ready for the next activity"}</span>${game.active ? `<div class="activity-progress"><i style="width:${progress}%"></i></div>` : ""}<span>Skills gained: ${game.skills}</span></div><div class="time-controls"><button id="run" class="primary">${game.running ? "Pause" : "Play"}</button><label>Speed<select id="speed">${[1,2,5,10,30,60].map(s => `<option value="${s}" ${game.speed === s ? "selected" : ""}>${s}×</option>`).join("")}</select></label></div></section>
-    <section class="skills-card"><div class="skills-title"><strong>Character skills</strong><small>Practice improves skills; inactivity slowly erodes them.</small></div><div class="skills-grid">${(Object.keys(skillNames) as SkillKey[]).map(key => `<div class="skill"><div><span>${skillNames[key]}</span><b>${Math.floor(game.skillLevels[key])}</b></div><div class="skill-track"><i style="width:${Math.min(100, game.skillLevels[key])}%"></i></div></div>`).join("")}</div></section>\n    <section class="course-card"><div class="course-heading"><div><small>ACTIVE EDUCATION</small><strong>Business Management Diploma</strong></div><b>${Math.floor(game.courseMinutes / 60)} / 120 h</b></div><div class="course-progress"><i style="width:${coursePercent}%"></i></div><p>${game.diplomaEarned ? "Qualification earned — new career options unlocked." : `${Math.round(coursePercent)}% complete · Progress is saved between study sessions.`}</p></section>
-    <section class="section-head"><div><h1>Activity priorities</h1><p>Choose what matters. The simulation handles the day.</p></div></section>
-    ${groups.map(group => `<section class="group"><h2>${group}</h2>${game.actions.filter(a => a.category === group).map(actionCard).join("")}</section>`).join("")}
-    <section class="log"><h2>Recent activity</h2>${game.log.map(line => `<p>${line}</p>`).join("")}</section>
-    <footer><button id="reset" class="text-button">Reset save</button><span>OpenLate · Web prototype</span></footer>
+    <section class="status-strip"><div class="needs">${needBar("energy","Energy")}${needBar("hunger","Hunger")}${needBar("hygiene","Hygiene")}${needBar("mood","Mood")}</div>
+      <div class="hero"><div class="activity-info"><small>CURRENT ACTIVITY</small><strong>${game.current}</strong><span>${game.active ? `${Math.ceil(game.active.remaining)} min remaining` : "Ready for the next activity"}</span>${game.active ? `<div class="activity-progress"><i style="width:${progress}%"></i></div>` : ""}</div><div class="time-controls"><button id="run" class="primary">${game.running ? "Pause" : "Play"}</button><label>Speed<select id="speed">${[1,2,5,10,30,60].map(s => `<option value="${s}" ${game.speed === s ? "selected" : ""}>${s}×</option>`).join("")}</select></label></div></div>
+    </section>
+    <div class="workspace"><aside class="side-nav"><div class="nav-caption">GAME</div>${[["home","⌂","Overview"],["priorities","◎","Priorities"],["character","♙","Character"],["education","▤","Education"],["work","▣","Work"],["city","⌖","City"],["finance","€","Finance"]].map(([id,icon,label]) => `<button data-page="${id}" class="${activePage===id?"active":""}"><span>${icon}</span>${label}${id==="priorities"?`<em>${game.actions.filter(a=>a.priority!==null).length}</em>`:""}</button>`).join("")}<div class="nav-foot"><button id="reset" class="text-button">Reset save</button></div></aside>
+      <section class="page-area"><div class="mobile-page-title"><span>${pageTitles[activePage] ?? "Overview"}</span><button data-page="priorities">◎ Priorities</button></div>${pageContent}</section>
+    </div>
+    <nav class="bottom-nav">${[["home","⌂","Home"],["priorities","◎","Priorities"],["character","♙","Person"],["work","▣","Work"],["city","⌖","City"]].map(([id,icon,label]) => `<button data-page="${id}" class="${activePage===id?"active":""}"><span>${icon}</span><small>${label}</small></button>`).join("")}</nav>
+    <footer><span>OpenLate · Web prototype</span><span>Autosaved</span></footer>
   </main>`;
+  app.querySelectorAll<HTMLButtonElement>("[data-page]").forEach(b => b.addEventListener("click", () => { activePage = b.dataset.page ?? "home"; render(); }));
   app.querySelectorAll<HTMLButtonElement>("[data-priority]").forEach(b => b.addEventListener("click", () => { const a = game.actions.find(x => x.id === b.dataset.action)!; a.priority = b.dataset.priority === "none" ? null : Number(b.dataset.priority) as Priority; save(); render(); }));
   app.querySelectorAll<HTMLSelectElement>("[data-variant]").forEach(s => s.addEventListener("change", () => { const a = game.actions.find(x => x.id === s.dataset.variant)!; a.selectedVariant = s.value; save(); render(); }));
   app.querySelectorAll<HTMLButtonElement>("[data-do]").forEach(b => b.addEventListener("click", () => { if (!game.active) { startActivity(game.actions.find(x => x.id === b.dataset.do)!); render(); } }));
   app.querySelector<HTMLButtonElement>("#run")!.addEventListener("click", toggleRun);
   app.querySelector<HTMLSelectElement>("#speed")!.addEventListener("change", e => { game.speed = Number((e.target as HTMLSelectElement).value); save(); });
-  app.querySelector<HTMLButtonElement>("#reset")!.addEventListener("click", () => { if (confirm("Reset your OpenLate save?")) { stopRun(); game = structuredClone(initial); save(); render(); } });
+  app.querySelector<HTMLButtonElement>("#reset")?.addEventListener("click", () => { if (confirm("Reset your OpenLate save?")) { stopRun(); game = structuredClone(initial); save(); render(); } });
 }
 function toggleRun() {
   if (game.running) { stopRun(); render(); return; }
