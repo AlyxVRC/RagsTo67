@@ -1,5 +1,17 @@
 # Questions (implementer → designer)
 
+## Q-008 · Compact header versus touch target minimum (T-005)
+`design/specs/ui.md` describes a three-row header and says every tap target is at least 44px. T-000 requires a maximum two-row header, at most 72px high. The current compact header uses 32px Play/speed controls to preserve the phone layout. Which rule takes precedence?
+**A:**
+
+## Q-007 · Initial tab on a new game (T-005)
+`specs/ui.md` says Home opens on load. `specs/dashboard.md` says the game still opens on the City map, and TASKS.md repeats that note. Current code initializes on Home. Which is the intended launch tab?
+**A:**
+
+## Q-006 · Build sheet height (T-005)
+T-000 requires all sheets to be at most 50% of the screen and never cover the bottom tabs. `specs/dashboard.md` calls Build a full-height sheet. I have kept the 50% phone-safe height pending a design decision. Should Build be the exception?
+**A:**
+
 ## Q-005 · Build sheet storage and furniture resale (T-005)
 **Owner decision:** No separate furniture storage or resale system. Buy furniture from the catalogue and place it directly into a room in a property the player owns or rents. Placement is allowed only when the item fits the room and the player can afford it. Furniture belongs to that property.
 
