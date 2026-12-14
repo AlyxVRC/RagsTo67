@@ -1,15 +1,17 @@
 import "./style.css";
 import { addSkill, decaySkills, skillNames, type SkillKey } from "./systems/skills";
 import { activityInterest, activeNeedKeys, learningMultiplier, needDefinitions, skillLearningMultiplier, startingNeeds, startingSkillLevels, traitInfo, type NeedKey, type TraitId, type QualificationId } from "./systems/character";
+import { liveActivities, liveCourses, liveFurniture, liveJobs, liveLocations } from "./data";
 
 type Priority = 0 | 1 | 2 | 3 | 4;
 
 type Variant = { id: string; label: string; minutes: number; cost: number; effects: Partial<Record<NeedKey, number>>; skill?: number };
 type Action = { id: string; name: string; category: string; priority: Priority; variants: Variant[]; selectedVariant: string };
 type ActiveActivity = { actionId: string; variantId: string; remaining: number; total: number };
-type Job = { id: string; title: string; employer: string; wage: number; requirement: SkillKey; minimum: number; weeklyHours: number; description: string };
+type Requirement = { skill?: string; level?: number; qual?: string; anyOf?: Requirement[] };
+type Job = { id: string; title: string; employer: string; wage: number; requires?: Requirement | null; weeklyHours: number; description: string; skillXp: Record<string,number>; levels: {title:string;payMult:number;hoursToReach:number}[] };
 type Employment = { jobId: string; hours: number; period: number; totalHours: number; level: number };
-type Course = { id: string; title: string; totalHours: number; monthlyHours: number; skill: SkillKey };
+type Course = { id: string; title: string; totalHours: number; monthlyHours: number; provider: string; fee: number; grants?: string; skillXp: Record<string,number>; requires?: Requirement | null };
 type Enrolment = { courseId: string; progressMinutes: number; monthHours: number; period: number };
 type ActivityStats = Record<string, { totalMinutes: number; sessions: number }>;
 type CityMapData = { seed: number; positions: Record<string,{x:number;y:number}>; roads: [string,string][]; bends: Record<string,number> };
@@ -50,15 +52,12 @@ function generateCityMap(seed=Math.floor(Math.random()*2147483646)+1):CityMapDat
  return {seed,positions,roads:network.roads,bends:network.bends};
 }
 const variant = (id: string, label: string, minutes: number, cost: number, effects: Partial<Record<NeedKey, number>>, skill = 0): Variant => ({ id, label, minutes, cost, effects, skill });
-const makeActions = (): Action[] => [
-  { id: "eat", name: "Eat", category: "Essential needs", priority: 1, selectedVariant: "cheap", variants: [variant("fancy", "Fancy meal", 45, 24, { hunger: 34, mood: 8 }), variant("cheap", "Cheap meal", 30, 8, { hunger: 25 }), variant("takeaway", "Takeaway", 20, 16, { hunger: 20, mood: 3 }), variant("cook", "Cook at home", 55, 5, { hunger: 32, energy: -4 })] },
-  { id: "sleep", name: "Sleep", category: "Essential needs", priority: 1, selectedVariant: "full", variants: [variant("full", "Full sleep", 240, 0, { energy: 65, mood: 8 }), variant("nap", "Short nap", 60, 0, { energy: 22 }), variant("rest", "Rest", 30, 0, { energy: 8 })] },
-  { id: "shower", name: "Shower", category: "Essential needs", priority: 2, selectedVariant: "normal", variants: [variant("normal", "Full shower", 20, 2, { hygiene: 38, mood: 2 }), variant("quick", "Quick wash", 8, 0, { hygiene: 14 })] },
-  { id: "work", name: "Work shift", category: "Work duties", priority: 1, selectedVariant: "normal", variants: [variant("hard", "Maximum effort", 120, 0, { energy: -24, hunger: -14, mood: -5 }, 4), variant("normal", "Normal effort", 120, 0, { energy: -15, hunger: -10 }, 2), variant("easy", "Minimum effort", 120, 0, { energy: -8, hunger: -7 }, 1)] },
-  { id: "study", name: "Study diploma", category: "Education", priority: 3, selectedVariant: "normal", variants: [variant("hard", "Study hard", 90, 0, { energy: -22, hunger: -12, mood: -4 }, 8), variant("normal", "Normal study", 60, 0, { energy: -12, hunger: -7 }, 5), variant("light", "Light revision", 35, 0, { energy: -5, hunger: -3 }, 2), variant("minimal", "Minimal effort", 15, 0, { energy: -2, hunger: -1 }, 1)] },
-  { id: "workout", name: "Workout", category: "Personal development", priority: 3, selectedVariant: "normal", variants: [variant("hard", "Intense", 60, 5, { energy: -26, hunger: -15, mood: 8 }, 5), variant("normal", "Normal", 40, 3, { energy: -15, hunger: -9, mood: 5 }, 3), variant("light", "Light", 20, 0, { energy: -6, hunger: -4, mood: 2 }, 1)] },
-  { id: "movie", name: "Watch a movie", category: "Entertainment", priority: 4, selectedVariant: "cinema", variants: [variant("cinema", "Cinema", 120, 18, { mood: 25, energy: -5 }), variant("home", "Watch at home", 100, 0, { mood: 12, energy: -3 })] }
-];
+const makeActions = (): Action[] => liveActivities.map((item:any) => ({
+  id:item.id,name:item.name,category:item.category,priority:item.priority as Priority,
+  selectedVariant:item.selectedVariant,
+  variants:item.variants.map((v:any)=>({id:v.id,label:v.label,minutes:v.minutes,cost:v.cost,effects:v.effects??{},skill:v.skill??0}))
+}));
+
 const initial: Game = { properties: [{ id: "apartment", name: "Starter apartment", kind: "home", floorSize: 36, owned: false, furniture: [], rooms: [{id:"living",name:"Living area",floorSize:16,furniture:[]},{id:"bedroom",name:"Bedroom",floorSize:12,furniture:[]},{id:"kitchen",name:"Kitchen",floorSize:8,furniture:[]}] }], groceries: 0, city: { homeNeighbourhood: "residential", locationId: "home", map: generateCityMap() }, activityStats: {}, jobId: null, jobExperience: 0, employments: [], selectedJobId: null, enrolments: [{ courseId: "business-management", progressMinutes: 0, monthHours: 0, period: 0 }], selectedCourseId: "business-management", workPerformance: 100, fulfilment: 55, aspirationProgress: 0, aspirationRewardClaimed: false, traits: ["bookworm", "disciplined"], qualifications: ["computer-science"], day: 1, minute: 8 * 60, cash: 180, bank: 820, needs: startingNeeds(["bookworm", "disciplined"]), skills: 0, skillLevels: startingSkillLevels(["bookworm", "disciplined"]), running: false, speed: 1, current: "Free time", active: null, courseMinutes: 0, diplomaEarned: false, log: ["You moved into a small apartment. A new day begins."], actions: makeActions() };
 
 let game: Game = load();
@@ -105,9 +104,8 @@ function canStart(a: Action, allowTravel = false) {
   const v = selected(a);
   if (game.cash < v.cost) return false;
   if (a.id === "work") {
-    const employerLocation: Record<string,string> = { "Corner Market":"market", "Daily Deli":"deli", "North Logistics":"logistics", "Civic Services":"civic" };
     const job = jobs.find(x => x.id === game.selectedJobId);
-    if (!job || (!allowTravel && game.city.locationId !== employerLocation[job.employer])) return false;
+    if (!job || (!allowTravel && game.city.locationId !== job.employer)) return false;
   }
   if (a.id === "study" && !allowTravel && !["home","college"].includes(game.city.locationId)) return false;
   if (a.id === "eat" && v.id === "cook" && ((!allowTravel && game.city.locationId !== "home") || game.groceries < 1)) return false;
@@ -121,7 +119,7 @@ function canStart(a: Action, allowTravel = false) {
 }
 function activityTargetLocation(a: Action): string | null {
  const v=selected(a);
- if(a.id==="work"){const job=jobs.find(x=>x.id===game.selectedJobId);const map:Record<string,string>={"Corner Market":"market","Daily Deli":"deli","North Logistics":"logistics","Civic Services":"civic"};return job?map[job.employer]??null:null;}
+ if(a.id==="work"){const job=jobs.find(x=>x.id===game.selectedJobId);return job?.employer ?? null;}
  if(a.id==="study") return game.city.locationId==="college"?"college":"home";
  if(a.id==="eat"&&v.id==="cook") return "home";
  if(a.id==="sleep"||a.id==="shower") return "home";
@@ -385,27 +383,21 @@ function cityRouteDistance(fromId:string,toId:string,homeNeighbourhood:string,ma
  }return 0;
 }
 
-const furnitureCatalog: FurnitureItem[] = [
- { id: "bed", name: "Bed", area: 5, price: 350, description: "A proper bed improves sleep and recovery.", buff: "Sleep restores extra energy and comfort." },
- { id: "desk", name: "Work desk", area: 2, price: 180, description: "A dedicated workspace for focused study and planning.", buff: "Study and planning build skills faster." },
- { id: "sofa", name: "Sofa", area: 4, price: 280, description: "A comfortable place to unwind.", buff: "Unlocks a relaxation activity." },
- { id: "bookcase", name: "Bookcase", area: 1.5, price: 120, description: "A shelf of reference books and learning material.", buff: "Study improves stimulation." },
- { id: "kitchen", name: "Kitchen counter", area: 3, price: 240, description: "A usable food preparation area.", buff: "Home cooking restores extra hunger." },
- { id: "fitness", name: "Exercise equipment", area: 5, price: 520, description: "A compact home training setup.", buff: "Unlocks home training." }
-];
+const furnitureCatalog: FurnitureItem[] = liveFurniture.map((item:any)=>({id:item.id,name:item.name,area:item.area,price:item.price,description:item.description,buff:item.buff}));
+
 const propertyDefinitions = { office: { id: "office", name: "Small office suite", kind: "office" as const, floorSize: 60, price: 6500, rooms:[{id:"workspace",name:"Open workspace",floorSize:40,furniture:[]},{id:"meeting",name:"Meeting room",floorSize:20,furniture:[]}] } };
 
-const jobs: Job[] = [
-  { id: "retail", title: "Shop Assistant", employer: "Corner Market", wage: 11, requirement: "communication", minimum: 0, weeklyHours: 20, description: "Serve customers, restock shelves and keep the shop tidy." },
-  { id: "kitchen", title: "Kitchen Assistant", employer: "Daily Deli", wage: 12, requirement: "cooking", minimum: 5, weeklyHours: 16, description: "Prepare ingredients, clean stations and support the kitchen." },
-  { id: "warehouse", title: "Warehouse Picker", employer: "North Logistics", wage: 13, requirement: "fitness", minimum: 8, weeklyHours: 24, description: "Pick, pack and organise outgoing orders." },
-  { id: "office", title: "Junior Office Clerk", employer: "Civic Services", wage: 15, requirement: "accounting", minimum: 12, weeklyHours: 20, description: "Handle records, basic accounts and office administration." }
-];
-const courses: Course[] = [
- { id: "business-management", title: "Business Management Diploma", totalHours: 120, monthlyHours: 20, skill: "business" },
- { id: "accounting", title: "Accounting Certificate", totalHours: 90, monthlyHours: 15, skill: "accounting" },
- { id: "digital-skills", title: "Digital Skills Certificate", totalHours: 60, monthlyHours: 12, skill: "communication" }
-];
+const jobs: Job[] = liveJobs as Job[];
+const courses: Course[] = liveCourses as Course[];
+const cityLocations: CityLocation[] = liveLocations.map((item:any)=>({id:item.id,name:item.name,neighbourhood:item.neighbourhood,kind:item.kind,description:item.description,x:item.x,y:item.y}));
+function requirementMet(requirement: Requirement | null | undefined): boolean {
+ if(!requirement) return true;
+ if(requirement.anyOf) return requirement.anyOf.some(requirementMet);
+ if(requirement.skill) return (game.skillLevels[requirement.skill]??0)>=(requirement.level??0);
+ if(requirement.qual) return game.qualifications.includes(requirement.qual);
+ return true;
+}
+
 function currentWeek() { return Math.floor((game.day - 1) / 7); }
 function dayOfWeek() { return (game.day - 1) % 7; }
 function isWeekend() { return dayOfWeek() >= 5; }
@@ -413,7 +405,7 @@ function weekdayName() { return ["Monday","Tuesday","Wednesday","Thursday","Frid
 function currentMonth() { return Math.floor((game.day - 1) / 30); }
 function workView() {
  const active=game.employments.map(e=>{const j=jobs.find(x=>x.id===e.jobId)!;if(e.period!==currentWeek()){e.period=currentWeek();e.hours=0;}return {e,j};});
- const offers=jobs.map(x=>{const eligible=game.skillLevels[x.requirement]>=x.minimum;const hired=game.employments.some(e=>e.jobId===x.id);return `<article class="job-card"><div class="job-head"><div><strong>${x.title}</strong><small>${x.employer} · €${x.wage.toFixed(2)}/hour</small></div><span class="job-requirement">${x.weeklyHours} h/week</span></div><p>${x.description}</p><button class="primary" data-apply="${x.id}" ${!eligible||hired?"disabled":""}>${hired?"Already employed":eligible?"Apply for job":`Need ${x.minimum} ${x.requirement}`}</button></article>`;}).join("");
+ const offers=jobs.map(x=>{const eligible=requirementMet(x.requires);const hired=game.employments.some(e=>e.jobId===x.id);return `<article class="job-card"><div class="job-head"><div><strong>${x.title}</strong><small>${x.employer} · €${x.wage.toFixed(2)}/hour</small></div><span class="job-requirement">${x.weeklyHours} h/week</span></div><p>${x.description}</p><button class="primary" data-apply="${x.id}" ${!eligible||hired?"disabled":""}>${hired?"Already employed":eligible?"Apply for job":`Requirements not met`}</button></article>`;}).join("");
  return `<section class="panel job-status"><div class="panel-heading"><div><h1>Employment</h1><p>Hold multiple jobs with weekly contracted hours. Automatic shifts run Monday–Friday, 08:00–18:00; weekends are reserved for recovery and personal time.</p><p class="page-note">Today: ${weekdayName()} · ${isWeekend()?"Weekend / recovery day":"Workday"}</p></div><span class="job-status-tag">${active.length} JOBS</span></div>${active.length?active.map(({e,j})=>`<div class="job-current"><div class="job-head"><div><strong>${j.title}</strong><small>${j.employer} · €${j.wage.toFixed(2)}/hour</small></div><b>${e.hours.toFixed(1)} / ${j.weeklyHours} h this week</b></div><div class="course-progress"><i style="width:${Math.min(100,e.hours/j.weeklyHours*100)}%"></i></div><p>${Math.max(0,j.weeklyHours-e.hours).toFixed(1)} hours remaining in this week's target.</p><div class="job-stats"><div><small>PERFORMANCE</small><b>${game.workPerformance}%</b></div><div><small>WEEKLY TARGET</small><b>${j.weeklyHours} h</b></div></div><button class="primary" data-select-job="${j.id}">${game.selectedJobId===j.id?"Selected for shifts":"Select for shifts"}</button><button class="text-button" data-quit-job="${j.id}">Resign</button></div>`).join(""):`<p class="job-intro">Apply to vacancies to build income. You can hold more than one job.</p>`}<h2>Available jobs</h2><div class="job-list">${offers}</div></section>`;
 }
 function educationView() {
@@ -559,7 +551,7 @@ function render() {
     <footer><span>OpenLate · Web prototype</span><span>Autosaved</span></footer>
   </main>`;
   setupCityMapGestures();
-  app.querySelectorAll<HTMLButtonElement>("[data-apply]").forEach(b => b.addEventListener("click", () => { const job = jobs.find(x => x.id === b.dataset.apply); if (!job || game.employments.some(e => e.jobId === job.id) || game.skillLevels[job.requirement] < job.minimum) return; game.employments.push({ jobId: job.id, hours: 0, period: currentWeek(), totalHours: 0, level: 0 }); game.jobId = game.jobId ?? job.id; game.selectedJobId = job.id; game.workPerformance = 100; addLog(`Hired as ${job.title} at ${job.employer} (${job.weeklyHours} h/week).`); save(); render(); }));
+  app.querySelectorAll<HTMLButtonElement>("[data-apply]").forEach(b => b.addEventListener("click", () => { const job = jobs.find(x => x.id === b.dataset.apply); if (!job || game.employments.some(e => e.jobId === job.id) || !requirementMet(job.requires)) return; game.employments.push({ jobId: job.id, hours: 0, period: currentWeek(), totalHours: 0, level: 0 }); game.jobId = game.jobId ?? job.id; game.selectedJobId = job.id; game.workPerformance = 100; addLog(`Hired as ${job.title} at ${job.employer} (${job.weeklyHours} h/week).`); save(); render(); }));
   app.querySelectorAll<HTMLButtonElement>("[data-quit-job]").forEach(b => b.addEventListener("click", () => { const id=b.dataset.quitJob; const job=jobs.find(x=>x.id===id); if(id&&confirm(`Resign from ${job?.employer ?? "this job"}?`)){game.employments=game.employments.filter(e=>e.jobId!==id);if(game.selectedJobId===id)game.selectedJobId=game.employments[0]?.jobId??null;game.jobId=game.employments[0]?.jobId??null;addLog(`You resigned from ${job?.employer??"your job"}.`);save();render();} }));
   app.querySelectorAll<HTMLButtonElement>("[data-select-job]").forEach(b=>b.addEventListener("click",()=>{game.selectedJobId=b.dataset.selectJob??null;save();render();}));
   app.querySelectorAll<HTMLButtonElement>("[data-enrol-course]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.enrolCourse;if(id&&!game.enrolments.some(e=>e.courseId===id)){game.enrolments.push({courseId:id,progressMinutes:0,monthHours:0,period:currentMonth()});game.selectedCourseId=id;addLog(`Enrolled in ${courses.find(c=>c.id===id)?.title}.`);save();render();}}));
