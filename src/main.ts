@@ -184,7 +184,7 @@ function dashboardView() {
     <div class="panel home-activity"><div class="section-title"><div><h2>Life feed</h2><p>Recent events and activity</p></div><span class="live-pill">● LIVE</span></div><div class="feed-list">${feedItem("◷", game.active ? game.current : "Free time", game.active ? `${Math.ceil(game.active.remaining)} min remaining` : "No activity in progress", game.active ? "ACTIVE" : "IDLE")}${recent || feedItem("•","A new day begins","Your story starts here.")}</div></div>
     <div class="home-progress"><section class="panel home-course"><div class="section-title"><div><h2>Current goal</h2><p>Business Management Diploma</p></div><b>${Math.round(learningPct)}%</b></div><div class="course-progress"><i style="width:${learningPct}%"></i></div><small>${game.diplomaEarned ? "Qualification earned" : `${Math.floor(game.courseMinutes / 60)} of 120 study hours`}</small><button class="module-link" data-page="education">View education <span>→</span></button></section>
     </div>
-  </section>``;
+  </section>`;
 }
 function actionRelevant(a: Action) {
  const needs=game.needs;
