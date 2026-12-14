@@ -76,17 +76,17 @@ function advanceClock(minutes: number) {
   game.minute += minutes;
   while (game.minute >= 1440) { game.minute -= 1440; game.day++; addLog("A new day begins."); }
 }
-function canStart(a: Action) {
+function canStart(a: Action, allowTravel = false) {
   const v = selected(a);
   if (game.cash < v.cost) return false;
   if (a.id === "work") {
     const employerLocation: Record<string,string> = { "Corner Market":"market", "Daily Deli":"deli", "North Logistics":"logistics", "Civic Services":"civic" };
     const job = jobs.find(x => x.id === game.selectedJobId);
-    if (!job || game.city.locationId !== employerLocation[job.employer]) return false;
+    if (!job || (!allowTravel && game.city.locationId !== employerLocation[job.employer])) return false;
   }
-  if (a.id === "study" && !["home","college"].includes(game.city.locationId)) return false;
-  if (a.id === "eat" && v.id === "cook" && (game.city.locationId !== "home" || game.groceries < 1)) return false;
-  if (a.id === "movie" && ((v.id === "cinema" && game.city.locationId !== "cinema") || (v.id === "home" && game.city.locationId !== "home"))) return false;
+  if (a.id === "study" && !allowTravel && !["home","college"].includes(game.city.locationId)) return false;
+  if (a.id === "eat" && v.id === "cook" && ((!allowTravel && game.city.locationId !== "home") || game.groceries < 1)) return false;
+  if (a.id === "movie" && !allowTravel && ((v.id === "cinema" && game.city.locationId !== "cinema") || (v.id === "home" && game.city.locationId !== "home"))) return false;
   if (a.id === "sleep" && game.needs.energy > 96) return false;
   if (a.id === "eat" && game.needs.hunger > 94) return false;
   if (a.id === "shower" && game.needs.hygiene > 96) return false;
@@ -94,8 +94,25 @@ function canStart(a: Action) {
   if (a.id === "study") { const e = game.enrolments.find(x => x.courseId === game.selectedCourseId); const c = courses.find(x => x.id === game.selectedCourseId); if (!e || !c || e.progressMinutes >= c.totalHours * 60 || (e.period === currentMonth() && e.monthHours >= c.monthlyHours)) return false; }
   return true;
 }
+function activityTargetLocation(a: Action): string | null {
+ const v=selected(a);
+ if(a.id==="work"){const job=jobs.find(x=>x.id===game.selectedJobId);const map:Record<string,string>={"Corner Market":"market","Daily Deli":"deli","North Logistics":"logistics","Civic Services":"civic"};return job?map[job.employer]??null:null;}
+ if(a.id==="study") return game.city.locationId==="college"?"college":"home";
+ if(a.id==="eat"&&v.id==="cook") return "home";
+ if(a.id==="sleep"||a.id==="shower") return "home";
+ if(a.id==="movie") return v.id==="cinema"?"cinema":"home";
+ return null;
+}
+function autoTravelTo(target:string):number {
+ if(target===game.city.locationId)return 0;
+ const distance=cityRouteDistance(game.city.locationId,target,game.city.homeNeighbourhood,game.city.map);
+ const minutes=Math.max(3,Math.round(4+distance*7));
+ game.city.locationId=target; game.city.selectedLocationId=target;
+ addLog(`Automatically travelled to ${cityLocations.find(x=>x.id===target)?.name??target} (${minutes} min walk).`);
+ return minutes;
+}
 function chooseAction() {
-  return game.actions.filter(a => a.priority > 0 && canStart(a)).sort((a, b) => ((5 - b.priority) * 60 + activityInterest(b.id, game.traits)) - ((5 - a.priority) * 60 + activityInterest(a.id, game.traits)) || a.name.localeCompare(b.name))[0];
+  return game.actions.filter(a => a.priority > 0 && canStart(a, true)).sort((a, b) => ((5 - b.priority) * 60 + activityInterest(b.id, game.traits)) - ((5 - a.priority) * 60 + activityInterest(a.id, game.traits)) || a.name.localeCompare(b.name))[0];
 }
 function startActivity(a: Action, automatic = false) {
   if (game.active || !canStart(a)) return;
@@ -160,8 +177,17 @@ function simulate(minutes: number) {
   while (remaining > 0.0001 && guard++ < 100) {
     if (!game.active) {
       const next = chooseAction();
-      if (next) startActivity(next, true);
-      else {
+      if (next) {
+        const target=activityTargetLocation(next);
+        if(target && target!==game.city.locationId) {
+          const travel=autoTravelTo(target);
+          const elapsed=Math.min(remaining,travel);
+          tickNeeds(elapsed); advanceClock(elapsed); remaining-=elapsed;
+          if(elapsed<travel) break;
+          if(remaining<=0.0001) break;
+        }
+        startActivity(next, true);
+      } else {
         tickNeeds(remaining); advanceClock(remaining); remaining = 0;
         continue;
       }
@@ -256,11 +282,10 @@ function activityAverageGraph() {
  return `<section class="panel activity-average"><div class="section-title"><div><h2>Average activity time</h2><p>Average minutes per completed session</p></div><span>${rows.length} ACTIVITIES</span></div><div class="activity-bars">${rows.map((x,i)=>`<div class="activity-bar-row"><span class="activity-bar-label">${x.a.name}</span><div class="activity-bar-track"><i style="width:${Math.max(2,x.avg/max*100)}%;background:${colors[i%colors.length]}"></i></div><b>${Math.round(x.avg)} min</b></div>`).join("")}</div></section>`;
 }
 function prioritiesView() {
- const relevant=game.actions.filter(actionRelevant);
- const groups=[...new Set(relevant.map(a=>a.category))];
- return `<section class="panel priority-guide"><div class="panel-heading"><div><h1>Daily priorities</h1><p>Only activities that currently matter are shown. 1 is highest.</p></div></div></section>
- ${groups.length?groups.map(group=>`<section class="priority-list-group"><h2>${group}</h2>${relevant.filter(a=>a.category===group).map(a=>`<div class="priority-row"><strong>${a.name}</strong>${priorityControl(a)}</div>`).join("")}</section>`).join(""):`<section class="panel"><p>No activities need attention right now. Your needs and commitments are on track.</p></section>`}
- <p class="page-note">The simulator chooses the highest-priority eligible activity when you're free.</p>`;
+ const groups=[...new Set(game.actions.map(a=>a.category))];
+ return `<section class="panel priority-guide"><div class="panel-heading"><div><h1>Daily priorities</h1><p>All activities stay available here. 1 is highest; – disables automatic selection.</p></div></div><p class="page-note">The character will travel to work, study, home and cinema when required. Actions that cannot currently be completed are skipped until eligible.</p></section>
+ ${groups.map(group=>`<section class="priority-list-group"><h2>${group}</h2>${game.actions.filter(a=>a.category===group).map(a=>{const eligible=canStart(a,true);const target=activityTargetLocation(a);const locationNote=target&&target!==game.city.locationId?` · travels to ${cityLocations.find(x=>x.id===target)?.name??target}`:"";return `<div class="priority-row"><div class="priority-row-copy"><strong>${a.name}</strong><small>${eligible?`Ready${locationNote}`:"Currently unavailable"}</small></div>${priorityControl(a)}</div>`;}).join("")}</section>`).join("")}
+ <p class="page-note">Priorities are saved and apply as soon as the activity becomes eligible.</p>`;
 }
 function characterView() {
   const traits = game.traits.map(id => `<article class="trait-card"><div class="trait-card-heading"><strong>${traitInfo[id].name}</strong><span>${traitInfo[id].description}</span></div><div class="drive-grid"><div><small>PERSONAL NEEDS</small><p>${traitInfo[id].needs}</p></div><div><small>WANTS</small><p>${traitInfo[id].wants}</p></div></div></article>`).join("");
