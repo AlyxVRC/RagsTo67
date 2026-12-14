@@ -23,7 +23,7 @@ for (const id of ["home", "market", "civic", "cinema", "deli", "park", "logistic
 for (const id of ["deli", "cinema", "park", "college"]) {
   assert.match(source, new RegExp(`\\b${id}:\\s*\\{`), `location service exists: ${id}`);
 }
-for (const selector of ["data-travel", "data-city-service", "data-buy-groceries", "data-buy-furniture", "data-buy-office", "data-property-action", "data-transfer", "data-home-neighbourhood"]) {
+for (const selector of ["data-travel", "data-map-node", "data-city-service", "data-buy-groceries", "data-buy-furniture", "data-buy-office", "data-property-action", "data-transfer", "data-home-neighbourhood"]) {
   assert.ok(source.includes(selector), `interaction handler exists: ${selector}`);
 }
 assert.match(source, /groceries:\s*number/, "saved game tracks pantry inventory");
