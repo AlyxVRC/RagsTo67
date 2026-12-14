@@ -1,0 +1,85 @@
+{
+  "_doc": "Need meters 0-100. decay = points lost per in-game minute. status: live = already in src, planned = not yet implemented.",
+  "items": [
+    {
+      "id": "hunger",
+      "label": "Hunger",
+      "description": "Food and nourishment",
+      "decay": 0.035,
+      "base": true,
+      "status": "live"
+    },
+    {
+      "id": "energy",
+      "label": "Energy",
+      "description": "Rest and recovery",
+      "decay": 0.018,
+      "base": true,
+      "status": "live"
+    },
+    {
+      "id": "hygiene",
+      "label": "Hygiene",
+      "description": "Cleanliness and self-care",
+      "decay": 0.009,
+      "base": true,
+      "status": "live"
+    },
+    {
+      "id": "mood",
+      "label": "Mood",
+      "description": "Enjoyment and emotional wellbeing",
+      "decay": 0.006,
+      "base": true,
+      "status": "live"
+    },
+    {
+      "id": "routine",
+      "label": "Routine",
+      "description": "Structure and a predictable daily rhythm",
+      "decay": 0.012,
+      "base": false,
+      "status": "live"
+    },
+    {
+      "id": "stimulation",
+      "label": "Stimulation",
+      "description": "Mental activity, learning and discovery",
+      "decay": 0.014,
+      "base": false,
+      "status": "live"
+    },
+    {
+      "id": "purpose",
+      "label": "Purpose",
+      "description": "Meaningful work and visible progress",
+      "decay": 0.01,
+      "base": false,
+      "status": "live"
+    },
+    {
+      "id": "comfort",
+      "label": "Comfort",
+      "description": "Relaxation and low-pressure downtime",
+      "decay": 0.008,
+      "base": false,
+      "status": "live"
+    },
+    {
+      "id": "social",
+      "label": "Social",
+      "description": "Time with friends and people",
+      "decay": 0.007,
+      "base": true,
+      "status": "planned"
+    },
+    {
+      "id": "health",
+      "label": "Health",
+      "description": "Physical health. Not a need you fill directly: drained by illness, bad food, burnout; restored by rest, good food, clinic.",
+      "decay": 0.0,
+      "base": true,
+      "status": "planned"
+    }
+  ]
+}

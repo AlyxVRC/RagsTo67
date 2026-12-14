@@ -1,0 +1,462 @@
+{
+  "_doc": "City destinations. x,y are 0-100 map coords (src regenerates positions per seed; these are defaults). companyType groups competitors in the same niche: the City buildings menu filters by it. open: [openHour, closeHour] (24 = midnight).",
+  "neighbourhoods": [
+    {
+      "id": "centre",
+      "name": "City Centre",
+      "character": "Busy streets, shops and services.",
+      "zone": 0,
+      "rentMult": 1.45
+    },
+    {
+      "id": "residential",
+      "name": "Residential",
+      "character": "Everyday homes and local amenities.",
+      "zone": 1,
+      "rentMult": 1.0
+    },
+    {
+      "id": "suburbs",
+      "name": "Outer Suburbs",
+      "character": "Quieter streets with more space.",
+      "zone": 2,
+      "rentMult": 0.75
+    },
+    {
+      "id": "industrial",
+      "name": "Industrial Quarter",
+      "character": "Warehouses, workshops and logistics.",
+      "zone": 3,
+      "rentMult": 0.8
+    }
+  ],
+  "items": [
+    {
+      "id": "home",
+      "name": "Your apartment",
+      "neighbourhood": "residential",
+      "kind": "Home",
+      "companyType": "home",
+      "description": "Your current place to rest and recharge.",
+      "x": 42,
+      "y": 54,
+      "status": "live"
+    },
+    {
+      "id": "market",
+      "name": "Corner Market",
+      "neighbourhood": "centre",
+      "kind": "Shopping",
+      "companyType": "grocery",
+      "description": "Buy everyday essentials and groceries.",
+      "x": 38,
+      "y": 35,
+      "open": [
+        7,
+        22
+      ],
+      "services": {
+        "groceries": {
+          "pricePerPortion": 4,
+          "quality": 1
+        }
+      },
+      "status": "live"
+    },
+    {
+      "id": "discount_grocer",
+      "name": "Penny Pantry",
+      "neighbourhood": "industrial",
+      "kind": "Shopping",
+      "companyType": "grocery",
+      "description": "Cheapest groceries in town. Quality varies.",
+      "x": 74,
+      "y": 66,
+      "open": [
+        8,
+        21
+      ],
+      "services": {
+        "groceries": {
+          "pricePerPortion": 2.5,
+          "quality": 0,
+          "illnessRisk": 0.04
+        }
+      },
+      "status": "planned"
+    },
+    {
+      "id": "fresh_market",
+      "name": "Greenleaf Market",
+      "neighbourhood": "suburbs",
+      "kind": "Shopping",
+      "companyType": "grocery",
+      "description": "Fresh produce, higher prices.",
+      "x": 26,
+      "y": 30,
+      "open": [
+        8,
+        19
+      ],
+      "services": {
+        "groceries": {
+          "pricePerPortion": 6,
+          "quality": 2,
+          "moodBonus": 2
+        }
+      },
+      "status": "planned"
+    },
+    {
+      "id": "civic",
+      "name": "Civic Services",
+      "neighbourhood": "centre",
+      "kind": "Workplace",
+      "companyType": "employer",
+      "description": "Offices and public services.",
+      "x": 52,
+      "y": 28,
+      "open": [
+        8,
+        18
+      ],
+      "status": "live"
+    },
+    {
+      "id": "cinema",
+      "name": "Grand Cinema",
+      "neighbourhood": "centre",
+      "kind": "Entertainment",
+      "companyType": "entertainment",
+      "description": "Catch a film and unwind.",
+      "x": 70,
+      "y": 34,
+      "open": [
+        12,
+        24
+      ],
+      "status": "live"
+    },
+    {
+      "id": "deli",
+      "name": "Daily Deli",
+      "neighbourhood": "residential",
+      "kind": "Food",
+      "companyType": "food",
+      "description": "A local kitchen and takeaway.",
+      "x": 24,
+      "y": 55,
+      "open": [
+        7,
+        21
+      ],
+      "status": "live"
+    },
+    {
+      "id": "park",
+      "name": "Riverside Park",
+      "neighbourhood": "suburbs",
+      "kind": "Leisure",
+      "companyType": "leisure",
+      "description": "Open space for walks and fresh air.",
+      "x": 18,
+      "y": 19,
+      "status": "live"
+    },
+    {
+      "id": "logistics",
+      "name": "North Logistics",
+      "neighbourhood": "industrial",
+      "kind": "Workplace",
+      "companyType": "employer",
+      "description": "Warehousing and distribution.",
+      "x": 82,
+      "y": 72,
+      "open": [
+        6,
+        22
+      ],
+      "status": "live"
+    },
+    {
+      "id": "college",
+      "name": "Community College",
+      "neighbourhood": "suburbs",
+      "kind": "Education",
+      "companyType": "education",
+      "description": "Classes, courses and study spaces.",
+      "x": 69,
+      "y": 15,
+      "open": [
+        8,
+        21
+      ],
+      "status": "live"
+    },
+    {
+      "id": "culinary_school",
+      "name": "Saffron Culinary School",
+      "neighbourhood": "centre",
+      "kind": "Education",
+      "companyType": "education",
+      "description": "Professional kitchen training.",
+      "x": 48,
+      "y": 40,
+      "open": [
+        9,
+        20
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "furniture",
+      "name": "Home & Office Furnishings",
+      "neighbourhood": "centre",
+      "kind": "Furniture store",
+      "companyType": "furniture",
+      "description": "Furniture for apartments, houses and offices.",
+      "x": 64,
+      "y": 47,
+      "open": [
+        9,
+        20
+      ],
+      "services": {
+        "catalog": "standard",
+        "priceMult": 1.0
+      },
+      "status": "live"
+    },
+    {
+      "id": "budget_furniture",
+      "name": "Flatpack Depot",
+      "neighbourhood": "industrial",
+      "kind": "Furniture store",
+      "companyType": "furniture",
+      "description": "Cheap self-assembly furniture. Smaller range.",
+      "x": 78,
+      "y": 80,
+      "open": [
+        9,
+        19
+      ],
+      "services": {
+        "catalog": "budget",
+        "priceMult": 0.75
+      },
+      "status": "planned"
+    },
+    {
+      "id": "design_furniture",
+      "name": "Oak & Linen",
+      "neighbourhood": "centre",
+      "kind": "Furniture store",
+      "companyType": "furniture",
+      "description": "Designer pieces. Expensive, better buffs.",
+      "x": 56,
+      "y": 44,
+      "open": [
+        10,
+        19
+      ],
+      "services": {
+        "catalog": "premium",
+        "priceMult": 1.6
+      },
+      "status": "planned"
+    },
+    {
+      "id": "office",
+      "name": "Your Office",
+      "neighbourhood": "industrial",
+      "kind": "Property",
+      "companyType": "property",
+      "description": "Your own business premises and workspace.",
+      "x": 89,
+      "y": 83,
+      "status": "live"
+    },
+    {
+      "id": "cafe",
+      "name": "Corner Café",
+      "neighbourhood": "centre",
+      "kind": "Food & drink",
+      "companyType": "food",
+      "description": "Coffee, snacks and a place to sit awhile.",
+      "x": 58,
+      "y": 36,
+      "open": [
+        7,
+        19
+      ],
+      "status": "live"
+    },
+    {
+      "id": "restaurant",
+      "name": "The Lantern Restaurant",
+      "neighbourhood": "centre",
+      "kind": "Dining",
+      "companyType": "food",
+      "description": "Sit-down meals and an evening out.",
+      "x": 62,
+      "y": 50,
+      "open": [
+        12,
+        23
+      ],
+      "status": "live"
+    },
+    {
+      "id": "gym",
+      "name": "City Fitness Club",
+      "neighbourhood": "suburbs",
+      "kind": "Fitness",
+      "companyType": "fitness",
+      "description": "Train, shower and build fitness.",
+      "x": 16,
+      "y": 29,
+      "open": [
+        6,
+        22
+      ],
+      "status": "live"
+    },
+    {
+      "id": "nightlife",
+      "name": "The Night Owl",
+      "neighbourhood": "industrial",
+      "kind": "Nightlife",
+      "companyType": "nightlife",
+      "description": "Meet people and enjoy a late night.",
+      "x": 86,
+      "y": 63,
+      "open": [
+        20,
+        24
+      ],
+      "status": "live"
+    },
+    {
+      "id": "arcade",
+      "name": "Pixel Arcade",
+      "neighbourhood": "industrial",
+      "kind": "Entertainment",
+      "companyType": "entertainment",
+      "description": "Games, friendly competition and fun.",
+      "x": 70,
+      "y": 83,
+      "open": [
+        12,
+        24
+      ],
+      "status": "live"
+    },
+    {
+      "id": "bank_high",
+      "name": "Harbour Savings Bank",
+      "neighbourhood": "centre",
+      "kind": "Bank",
+      "companyType": "bank",
+      "description": "Traditional bank. Low rates, strict credit checks.",
+      "x": 46,
+      "y": 32,
+      "open": [
+        9,
+        17
+      ],
+      "services": {
+        "bank": "harbour"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "bank_easy",
+      "name": "QuickLoan Express",
+      "neighbourhood": "industrial",
+      "kind": "Bank",
+      "companyType": "bank",
+      "description": "Lends to almost anyone. Expensive.",
+      "x": 80,
+      "y": 58,
+      "open": [
+        9,
+        20
+      ],
+      "services": {
+        "bank": "quickloan"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "letting_budget",
+      "name": "Roomly Lettings",
+      "neighbourhood": "residential",
+      "kind": "Letting agent",
+      "companyType": "letting",
+      "description": "Shared rooms and studios.",
+      "x": 30,
+      "y": 58,
+      "open": [
+        9,
+        18
+      ],
+      "services": {
+        "homes": "budget"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "letting_prime",
+      "name": "Crown Residential",
+      "neighbourhood": "centre",
+      "kind": "Letting agent",
+      "companyType": "letting",
+      "description": "Flats, houses and penthouses.",
+      "x": 54,
+      "y": 38,
+      "open": [
+        9,
+        18
+      ],
+      "services": {
+        "homes": "prime"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "clinic",
+      "name": "Westside Clinic",
+      "neighbourhood": "residential",
+      "kind": "Health",
+      "companyType": "health",
+      "description": "GP visits for illness and check-ups.",
+      "x": 36,
+      "y": 64,
+      "open": [
+        8,
+        20
+      ],
+      "services": {
+        "clinic": {
+          "fee": 45
+        }
+      },
+      "status": "planned"
+    },
+    {
+      "id": "office_park",
+      "name": "Northgate Office Park",
+      "neighbourhood": "industrial",
+      "kind": "Workplace",
+      "companyType": "employer",
+      "description": "Tech and service firms.",
+      "x": 76,
+      "y": 52,
+      "open": [
+        8,
+        19
+      ],
+      "status": "planned"
+    }
+  ]
+}

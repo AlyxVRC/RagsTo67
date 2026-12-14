@@ -1,0 +1,314 @@
+{
+  "_doc": "Rentable/buyable homes. floorSize = sum of rooms. rentPerMonth in EUR (src neighbourhood rents are monthly, e.g. 650). quality 0-3 (comfort at home), prestige 0-10 (mood everywhere, later social). fixtures: built-ins that count as furniture without using area. agent = letting location id.",
+  "items": [
+    {
+      "id": "shared_room",
+      "name": "Room in a shared flat",
+      "tier": "shared",
+      "neighbourhood": "industrial",
+      "floorSize": 12,
+      "rooms": [
+        {
+          "id": "bedroom",
+          "name": "Your room",
+          "floorSize": 12
+        }
+      ],
+      "rentPerMonth": 320,
+      "buyPrice": null,
+      "depositMonths": 1,
+      "quality": 0,
+      "prestige": 0,
+      "fixtures": [
+        "shared_kitchen",
+        "shared_bathroom"
+      ],
+      "minCredit": 0,
+      "agent": "letting_budget",
+      "description": "Cheap, noisy, five housemates. Sleep -15%, hygiene actions -20% unless you own a washing machine.",
+      "status": "planned"
+    },
+    {
+      "id": "bedsit",
+      "name": "Bedsit",
+      "tier": "shared",
+      "neighbourhood": "residential",
+      "floorSize": 18,
+      "rooms": [
+        {
+          "id": "studio",
+          "name": "Bed-sitting room",
+          "floorSize": 18
+        }
+      ],
+      "rentPerMonth": 420,
+      "buyPrice": null,
+      "depositMonths": 1,
+      "quality": 0,
+      "prestige": 1,
+      "fixtures": [
+        "kitchenette",
+        "shared_bathroom"
+      ],
+      "minCredit": 0,
+      "agent": "letting_budget",
+      "description": "One room with a kitchenette.",
+      "status": "planned"
+    },
+    {
+      "id": "apartment",
+      "name": "Starter apartment",
+      "tier": "flat",
+      "neighbourhood": "residential",
+      "floorSize": 36,
+      "rooms": [
+        {
+          "id": "living",
+          "name": "Living area",
+          "floorSize": 16
+        },
+        {
+          "id": "bedroom",
+          "name": "Bedroom",
+          "floorSize": 12
+        },
+        {
+          "id": "kitchen",
+          "name": "Kitchen",
+          "floorSize": 8
+        }
+      ],
+      "rentPerMonth": 650,
+      "buyPrice": null,
+      "depositMonths": 2,
+      "quality": 1,
+      "prestige": 2,
+      "fixtures": [
+        "bathroom"
+      ],
+      "minCredit": 450,
+      "agent": "letting_budget",
+      "description": "The current starting home in src.",
+      "status": "live"
+    },
+    {
+      "id": "studio_centre",
+      "name": "City studio",
+      "tier": "studio",
+      "neighbourhood": "centre",
+      "floorSize": 28,
+      "rooms": [
+        {
+          "id": "studio",
+          "name": "Studio",
+          "floorSize": 22
+        },
+        {
+          "id": "kitchen",
+          "name": "Kitchenette",
+          "floorSize": 6
+        }
+      ],
+      "rentPerMonth": 820,
+      "buyPrice": null,
+      "depositMonths": 2,
+      "quality": 1,
+      "prestige": 4,
+      "fixtures": [
+        "bathroom",
+        "kitchenette"
+      ],
+      "minCredit": 500,
+      "agent": "letting_prime",
+      "description": "Small but central. Short commutes.",
+      "status": "planned"
+    },
+    {
+      "id": "flat_2bed",
+      "name": "Two-bedroom flat",
+      "tier": "flat",
+      "neighbourhood": "suburbs",
+      "floorSize": 62,
+      "rooms": [
+        {
+          "id": "living",
+          "name": "Living room",
+          "floorSize": 22
+        },
+        {
+          "id": "bedroom",
+          "name": "Bedroom",
+          "floorSize": 14
+        },
+        {
+          "id": "study",
+          "name": "Second bedroom / study",
+          "floorSize": 12
+        },
+        {
+          "id": "kitchen",
+          "name": "Kitchen",
+          "floorSize": 14
+        }
+      ],
+      "rentPerMonth": 780,
+      "buyPrice": null,
+      "depositMonths": 2,
+      "quality": 2,
+      "prestige": 4,
+      "fixtures": [
+        "bathroom"
+      ],
+      "minCredit": 550,
+      "agent": "letting_budget",
+      "description": "Space for a home office.",
+      "status": "planned"
+    },
+    {
+      "id": "loft",
+      "name": "Live/work loft",
+      "tier": "loft",
+      "neighbourhood": "industrial",
+      "floorSize": 85,
+      "rooms": [
+        {
+          "id": "living",
+          "name": "Open living",
+          "floorSize": 40
+        },
+        {
+          "id": "bedroom",
+          "name": "Sleeping area",
+          "floorSize": 15
+        },
+        {
+          "id": "workspace",
+          "name": "Workshop corner",
+          "floorSize": 20
+        },
+        {
+          "id": "kitchen",
+          "name": "Kitchen",
+          "floorSize": 10
+        }
+      ],
+      "rentPerMonth": 1100,
+      "buyPrice": null,
+      "depositMonths": 2,
+      "quality": 2,
+      "prestige": 5,
+      "fixtures": [
+        "bathroom"
+      ],
+      "minCredit": 600,
+      "agent": "letting_prime",
+      "description": "A workspace room that can host a small business (counts as premises).",
+      "status": "planned"
+    },
+    {
+      "id": "house",
+      "name": "Terraced house",
+      "tier": "house",
+      "neighbourhood": "suburbs",
+      "floorSize": 110,
+      "rooms": [
+        {
+          "id": "living",
+          "name": "Living room",
+          "floorSize": 30
+        },
+        {
+          "id": "bedroom",
+          "name": "Main bedroom",
+          "floorSize": 18
+        },
+        {
+          "id": "bedroom2",
+          "name": "Second bedroom",
+          "floorSize": 14
+        },
+        {
+          "id": "study",
+          "name": "Study",
+          "floorSize": 12
+        },
+        {
+          "id": "kitchen",
+          "name": "Kitchen",
+          "floorSize": 18
+        },
+        {
+          "id": "garden",
+          "name": "Garden",
+          "floorSize": 18
+        }
+      ],
+      "rentPerMonth": 1400,
+      "buyPrice": 240000,
+      "depositMonths": 2,
+      "quality": 3,
+      "prestige": 6,
+      "fixtures": [
+        "bathroom",
+        "garden"
+      ],
+      "minCredit": 650,
+      "agent": "letting_prime",
+      "description": "Room for everything, and a garden.",
+      "status": "planned"
+    },
+    {
+      "id": "penthouse",
+      "name": "Penthouse",
+      "tier": "penthouse",
+      "neighbourhood": "centre",
+      "floorSize": 180,
+      "rooms": [
+        {
+          "id": "living",
+          "name": "Grand living room",
+          "floorSize": 60
+        },
+        {
+          "id": "bedroom",
+          "name": "Master suite",
+          "floorSize": 30
+        },
+        {
+          "id": "bedroom2",
+          "name": "Guest room",
+          "floorSize": 20
+        },
+        {
+          "id": "study",
+          "name": "Library",
+          "floorSize": 20
+        },
+        {
+          "id": "kitchen",
+          "name": "Chef's kitchen",
+          "floorSize": 25
+        },
+        {
+          "id": "terrace",
+          "name": "Terrace",
+          "floorSize": 25
+        }
+      ],
+      "rentPerMonth": 4200,
+      "buyPrice": 950000,
+      "depositMonths": 3,
+      "quality": 3,
+      "prestige": 10,
+      "fixtures": [
+        "bathroom",
+        "kitchen_premium",
+        "concierge"
+      ],
+      "minCredit": 750,
+      "agent": "letting_prime",
+      "description": "The view alone is worth it. Prestige 10.",
+      "status": "planned"
+    }
+  ]
+}

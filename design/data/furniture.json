@@ -1,0 +1,388 @@
+{
+  "_doc": "area in m² (floor space consumed in a room). rooms: room ids it may go in. effects: machine-readable buffs (see specs/data-format.md). tier: budget|standard|premium decides which store sells it; premium = stronger effect. decor feeds a room comfort score.",
+  "items": [
+    {
+      "id": "bed",
+      "name": "Bed",
+      "area": 5,
+      "price": 350,
+      "tier": "standard",
+      "decor": 1,
+      "rooms": [
+        "bedroom",
+        "studio"
+      ],
+      "description": "A proper bed improves sleep and recovery.",
+      "buff": "Sleep restores extra energy and comfort.",
+      "effects": [
+        {
+          "on": "finish:sleep",
+          "need": "energy",
+          "add": 10
+        },
+        {
+          "on": "finish:sleep",
+          "need": "comfort",
+          "add": 5
+        }
+      ],
+      "status": "live"
+    },
+    {
+      "id": "desk",
+      "name": "Work desk",
+      "area": 2,
+      "price": 180,
+      "tier": "standard",
+      "decor": 0,
+      "rooms": [
+        "bedroom",
+        "living",
+        "studio",
+        "workspace"
+      ],
+      "description": "A dedicated workspace for focused study and planning.",
+      "buff": "Study and planning build skills faster.",
+      "effects": [
+        {
+          "on": "study@home",
+          "skillMult": 1.25
+        }
+      ],
+      "status": "live"
+    },
+    {
+      "id": "sofa",
+      "name": "Sofa",
+      "area": 4,
+      "price": 280,
+      "tier": "standard",
+      "decor": 2,
+      "rooms": [
+        "living",
+        "studio",
+        "meeting"
+      ],
+      "description": "A comfortable place to unwind.",
+      "buff": "Unlocks a relaxation activity.",
+      "effects": [
+        {
+          "unlocks": "relax"
+        }
+      ],
+      "status": "live"
+    },
+    {
+      "id": "bookcase",
+      "name": "Bookcase",
+      "area": 1.5,
+      "price": 120,
+      "tier": "standard",
+      "decor": 1,
+      "rooms": [
+        "living",
+        "bedroom",
+        "studio",
+        "meeting"
+      ],
+      "description": "A shelf of reference books and learning material.",
+      "buff": "Study improves stimulation.",
+      "effects": [
+        {
+          "on": "finish:study@home",
+          "need": "stimulation",
+          "add": 8
+        }
+      ],
+      "status": "live"
+    },
+    {
+      "id": "kitchen",
+      "name": "Kitchen counter",
+      "area": 3,
+      "price": 240,
+      "tier": "standard",
+      "decor": 0,
+      "rooms": [
+        "kitchen",
+        "studio"
+      ],
+      "description": "A usable food preparation area.",
+      "buff": "Home cooking restores extra hunger.",
+      "effects": [
+        {
+          "on": "finish:eat.cook",
+          "need": "hunger",
+          "add": 10
+        }
+      ],
+      "status": "live"
+    },
+    {
+      "id": "fitness",
+      "name": "Exercise equipment",
+      "area": 5,
+      "price": 520,
+      "tier": "standard",
+      "decor": 0,
+      "rooms": [
+        "living",
+        "workspace"
+      ],
+      "description": "A compact home training setup.",
+      "buff": "Unlocks home training.",
+      "effects": [
+        {
+          "unlocks": "workout@home"
+        }
+      ],
+      "status": "live"
+    },
+    {
+      "id": "camp_bed",
+      "name": "Camp bed",
+      "area": 3,
+      "price": 60,
+      "tier": "budget",
+      "decor": 0,
+      "rooms": [
+        "bedroom",
+        "studio"
+      ],
+      "description": "Better than the floor. Barely.",
+      "buff": "Sleep restores a little extra energy.",
+      "effects": [
+        {
+          "on": "finish:sleep",
+          "need": "energy",
+          "add": 4
+        }
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "memory_bed",
+      "name": "Memory-foam bed",
+      "area": 5,
+      "price": 1100,
+      "tier": "premium",
+      "decor": 3,
+      "rooms": [
+        "bedroom"
+      ],
+      "description": "Hotel-grade sleep.",
+      "buff": "Sleep restores much more energy and comfort.",
+      "effects": [
+        {
+          "on": "finish:sleep",
+          "need": "energy",
+          "add": 16
+        },
+        {
+          "on": "finish:sleep",
+          "need": "comfort",
+          "add": 10
+        }
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "tv",
+      "name": "Television",
+      "area": 1,
+      "price": 300,
+      "tier": "standard",
+      "decor": 0,
+      "rooms": [
+        "living",
+        "studio",
+        "bedroom"
+      ],
+      "description": "Films and series at home.",
+      "buff": "Watching at home gives more mood.",
+      "effects": [
+        {
+          "on": "finish:movie.home",
+          "need": "mood",
+          "add": 6
+        }
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "plant",
+      "name": "House plant",
+      "area": 0.5,
+      "price": 25,
+      "tier": "budget",
+      "decor": 1,
+      "rooms": [
+        "living",
+        "bedroom",
+        "kitchen",
+        "studio",
+        "workspace",
+        "meeting"
+      ],
+      "description": "A bit of green.",
+      "buff": "Small comfort and mood boost at home.",
+      "effects": [
+        {
+          "passive": "home",
+          "need": "mood",
+          "perDay": 1
+        }
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "rug",
+      "name": "Rug",
+      "area": 2,
+      "price": 90,
+      "tier": "standard",
+      "decor": 2,
+      "rooms": [
+        "living",
+        "bedroom",
+        "studio"
+      ],
+      "description": "Warmer floor, nicer room.",
+      "buff": "Comfort decays slower at home.",
+      "effects": [
+        {
+          "passive": "home",
+          "needDecayMult": {
+            "comfort": 0.85
+          }
+        }
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "artwork",
+      "name": "Framed art",
+      "area": 0.2,
+      "price": 160,
+      "tier": "premium",
+      "decor": 3,
+      "rooms": [
+        "living",
+        "bedroom",
+        "studio",
+        "meeting"
+      ],
+      "description": "Something nice on the wall.",
+      "buff": "Decor.",
+      "effects": [],
+      "status": "planned"
+    },
+    {
+      "id": "dining_table",
+      "name": "Dining table",
+      "area": 3,
+      "price": 260,
+      "tier": "standard",
+      "decor": 1,
+      "rooms": [
+        "kitchen",
+        "living"
+      ],
+      "description": "Proper meals at a proper table.",
+      "buff": "Eating at home restores extra mood.",
+      "effects": [
+        {
+          "on": "finish:eat@home",
+          "need": "mood",
+          "add": 4
+        }
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "washing_machine",
+      "name": "Washing machine",
+      "area": 1,
+      "price": 400,
+      "tier": "standard",
+      "decor": 0,
+      "rooms": [
+        "kitchen",
+        "bathroom"
+      ],
+      "description": "Clean clothes on demand.",
+      "buff": "Hygiene decays slower.",
+      "effects": [
+        {
+          "passive": "home",
+          "needDecayMult": {
+            "hygiene": 0.85
+          }
+        }
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "office_desk",
+      "name": "Office workstation",
+      "area": 3,
+      "price": 450,
+      "tier": "standard",
+      "decor": 0,
+      "rooms": [
+        "workspace"
+      ],
+      "description": "Desk, chair and screen for one staff member.",
+      "buff": "Each one lets one employee work at full speed.",
+      "effects": [
+        {
+          "business": "staffSeat",
+          "count": 1
+        }
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "meeting_table",
+      "name": "Meeting table",
+      "area": 6,
+      "price": 700,
+      "tier": "standard",
+      "decor": 1,
+      "rooms": [
+        "meeting"
+      ],
+      "description": "Seats six.",
+      "buff": "Improves client deals and staff management.",
+      "effects": [
+        {
+          "business": "dealBonus",
+          "pct": 5
+        }
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "coffee_machine",
+      "name": "Office coffee machine",
+      "area": 1,
+      "price": 350,
+      "tier": "standard",
+      "decor": 0,
+      "rooms": [
+        "workspace",
+        "meeting",
+        "kitchen"
+      ],
+      "description": "Keeps the team going.",
+      "buff": "Staff morale up.",
+      "effects": [
+        {
+          "business": "staffMorale",
+          "add": 5
+        }
+      ],
+      "status": "planned"
+    }
+  ]
+}

@@ -1,0 +1,498 @@
+{
+  "_doc": "wage = EUR/hour at level 0. weeklyHours = quota, worked any time the employer location is open. requires: {skill,level} | {qual} | {anyOf:[...]}. levels: promotion ladder (hoursToReach = total paid hours, src currently uses 40/100/200 and x1/1.12/1.25/1.4). employer = location id.",
+  "items": [
+    {
+      "id": "retail",
+      "title": "Shop Assistant",
+      "employer": "market",
+      "status": "live",
+      "wage": 11,
+      "weeklyHours": 20,
+      "requires": {
+        "skill": "communication",
+        "level": 0
+      },
+      "description": "Serve customers, restock shelves and keep the shop tidy.",
+      "skillXp": {
+        "customer_service": 0.6,
+        "communication": 0.3,
+        "sales": 0.2
+      },
+      "levels": [
+        {
+          "title": "Junior",
+          "payMult": 1.0,
+          "hoursToReach": 0
+        },
+        {
+          "title": "Senior",
+          "payMult": 1.12,
+          "hoursToReach": 40
+        },
+        {
+          "title": "Supervisor",
+          "payMult": 1.25,
+          "hoursToReach": 100
+        },
+        {
+          "title": "Manager",
+          "payMult": 1.4,
+          "hoursToReach": 200
+        }
+      ]
+    },
+    {
+      "id": "kitchen",
+      "title": "Kitchen Assistant",
+      "employer": "deli",
+      "status": "live",
+      "wage": 12,
+      "weeklyHours": 16,
+      "requires": {
+        "skill": "cooking",
+        "level": 5
+      },
+      "description": "Prepare ingredients, clean stations and support the kitchen.",
+      "skillXp": {
+        "cooking": 0.8
+      },
+      "levels": [
+        {
+          "title": "Junior",
+          "payMult": 1.0,
+          "hoursToReach": 0
+        },
+        {
+          "title": "Senior",
+          "payMult": 1.12,
+          "hoursToReach": 40
+        },
+        {
+          "title": "Supervisor",
+          "payMult": 1.25,
+          "hoursToReach": 100
+        },
+        {
+          "title": "Manager",
+          "payMult": 1.4,
+          "hoursToReach": 200
+        }
+      ]
+    },
+    {
+      "id": "warehouse",
+      "title": "Warehouse Picker",
+      "employer": "logistics",
+      "status": "live",
+      "wage": 13,
+      "weeklyHours": 24,
+      "requires": {
+        "skill": "fitness",
+        "level": 8
+      },
+      "description": "Pick, pack and organise outgoing orders.",
+      "skillXp": {
+        "fitness": 0.4,
+        "logistics": 0.6
+      },
+      "levels": [
+        {
+          "title": "Junior",
+          "payMult": 1.0,
+          "hoursToReach": 0
+        },
+        {
+          "title": "Senior",
+          "payMult": 1.12,
+          "hoursToReach": 40
+        },
+        {
+          "title": "Supervisor",
+          "payMult": 1.25,
+          "hoursToReach": 100
+        },
+        {
+          "title": "Manager",
+          "payMult": 1.4,
+          "hoursToReach": 200
+        }
+      ]
+    },
+    {
+      "id": "office",
+      "title": "Junior Office Clerk",
+      "employer": "civic",
+      "status": "live",
+      "wage": 15,
+      "weeklyHours": 20,
+      "requires": {
+        "skill": "accounting",
+        "level": 12
+      },
+      "description": "Handle records, basic accounts and office administration.",
+      "skillXp": {
+        "accounting": 0.6,
+        "communication": 0.2
+      },
+      "levels": [
+        {
+          "title": "Junior",
+          "payMult": 1.0,
+          "hoursToReach": 0
+        },
+        {
+          "title": "Senior",
+          "payMult": 1.12,
+          "hoursToReach": 40
+        },
+        {
+          "title": "Supervisor",
+          "payMult": 1.25,
+          "hoursToReach": 100
+        },
+        {
+          "title": "Manager",
+          "payMult": 1.4,
+          "hoursToReach": 200
+        }
+      ]
+    },
+    {
+      "id": "barista",
+      "title": "Barista",
+      "employer": "cafe",
+      "status": "planned",
+      "wage": 11.5,
+      "weeklyHours": 18,
+      "requires": {
+        "skill": "customer_service",
+        "level": 0
+      },
+      "description": "Make coffee, take orders, keep the counter moving.",
+      "skillXp": {
+        "customer_service": 0.6,
+        "cooking": 0.2
+      },
+      "levels": [
+        {
+          "title": "Junior",
+          "payMult": 1.0,
+          "hoursToReach": 0
+        },
+        {
+          "title": "Senior",
+          "payMult": 1.12,
+          "hoursToReach": 40
+        },
+        {
+          "title": "Supervisor",
+          "payMult": 1.25,
+          "hoursToReach": 100
+        },
+        {
+          "title": "Manager",
+          "payMult": 1.4,
+          "hoursToReach": 200
+        }
+      ]
+    },
+    {
+      "id": "cook",
+      "title": "Line Cook",
+      "employer": "restaurant",
+      "status": "planned",
+      "wage": 15,
+      "weeklyHours": 30,
+      "requires": {
+        "anyOf": [
+          {
+            "skill": "cooking",
+            "level": 25
+          },
+          {
+            "qual": "food-hygiene"
+          }
+        ]
+      },
+      "description": "Cook to order during busy services.",
+      "skillXp": {
+        "cooking": 1.0
+      },
+      "levels": [
+        {
+          "title": "Junior",
+          "payMult": 1.0,
+          "hoursToReach": 0
+        },
+        {
+          "title": "Senior",
+          "payMult": 1.12,
+          "hoursToReach": 40
+        },
+        {
+          "title": "Supervisor",
+          "payMult": 1.25,
+          "hoursToReach": 100
+        },
+        {
+          "title": "Manager",
+          "payMult": 1.4,
+          "hoursToReach": 200
+        }
+      ]
+    },
+    {
+      "id": "forklift",
+      "title": "Forklift Operator",
+      "employer": "logistics",
+      "status": "planned",
+      "wage": 16,
+      "weeklyHours": 32,
+      "requires": {
+        "qual": "forklift"
+      },
+      "description": "Move pallets and load trucks.",
+      "skillXp": {
+        "logistics": 0.8
+      },
+      "levels": [
+        {
+          "title": "Junior",
+          "payMult": 1.0,
+          "hoursToReach": 0
+        },
+        {
+          "title": "Senior",
+          "payMult": 1.12,
+          "hoursToReach": 40
+        },
+        {
+          "title": "Supervisor",
+          "payMult": 1.25,
+          "hoursToReach": 100
+        },
+        {
+          "title": "Manager",
+          "payMult": 1.4,
+          "hoursToReach": 200
+        }
+      ]
+    },
+    {
+      "id": "bookkeeper",
+      "title": "Junior Bookkeeper",
+      "employer": "civic",
+      "status": "planned",
+      "wage": 18,
+      "weeklyHours": 24,
+      "requires": {
+        "anyOf": [
+          {
+            "qual": "accounting-cert"
+          },
+          {
+            "skill": "accounting",
+            "level": 35
+          }
+        ]
+      },
+      "description": "Keep the ledgers of small local businesses.",
+      "skillXp": {
+        "accounting": 1.0,
+        "discipline": 0.1
+      },
+      "levels": [
+        {
+          "title": "Junior",
+          "payMult": 1.0,
+          "hoursToReach": 0
+        },
+        {
+          "title": "Senior",
+          "payMult": 1.12,
+          "hoursToReach": 40
+        },
+        {
+          "title": "Supervisor",
+          "payMult": 1.25,
+          "hoursToReach": 100
+        },
+        {
+          "title": "Manager",
+          "payMult": 1.4,
+          "hoursToReach": 200
+        }
+      ]
+    },
+    {
+      "id": "tutor",
+      "title": "Maths Tutor",
+      "employer": "college",
+      "status": "planned",
+      "wage": 20,
+      "weeklyHours": 10,
+      "requires": {
+        "anyOf": [
+          {
+            "skill": "teaching_mathematics",
+            "level": 15
+          },
+          {
+            "qual": "teaching-cert"
+          }
+        ]
+      },
+      "description": "Evening tutoring for students.",
+      "skillXp": {
+        "teaching_mathematics": 1.0
+      },
+      "levels": [
+        {
+          "title": "Junior",
+          "payMult": 1.0,
+          "hoursToReach": 0
+        },
+        {
+          "title": "Senior",
+          "payMult": 1.12,
+          "hoursToReach": 40
+        },
+        {
+          "title": "Supervisor",
+          "payMult": 1.25,
+          "hoursToReach": 100
+        },
+        {
+          "title": "Manager",
+          "payMult": 1.4,
+          "hoursToReach": 200
+        }
+      ]
+    },
+    {
+      "id": "gym-instructor",
+      "title": "Fitness Instructor",
+      "employer": "gym",
+      "status": "planned",
+      "wage": 14,
+      "weeklyHours": 16,
+      "requires": {
+        "skill": "fitness",
+        "level": 40
+      },
+      "description": "Run classes and help members train.",
+      "skillXp": {
+        "fitness": 0.6,
+        "teaching": 0.3,
+        "communication": 0.2
+      },
+      "levels": [
+        {
+          "title": "Junior",
+          "payMult": 1.0,
+          "hoursToReach": 0
+        },
+        {
+          "title": "Senior",
+          "payMult": 1.12,
+          "hoursToReach": 40
+        },
+        {
+          "title": "Supervisor",
+          "payMult": 1.25,
+          "hoursToReach": 100
+        },
+        {
+          "title": "Manager",
+          "payMult": 1.4,
+          "hoursToReach": 200
+        }
+      ]
+    },
+    {
+      "id": "bar",
+      "title": "Bar Staff",
+      "employer": "nightlife",
+      "status": "planned",
+      "wage": 12.5,
+      "weeklyHours": 20,
+      "requires": {
+        "skill": "communication",
+        "level": 10
+      },
+      "description": "Late shifts serving drinks.",
+      "skillXp": {
+        "customer_service": 0.6,
+        "communication": 0.3
+      },
+      "levels": [
+        {
+          "title": "Junior",
+          "payMult": 1.0,
+          "hoursToReach": 0
+        },
+        {
+          "title": "Senior",
+          "payMult": 1.12,
+          "hoursToReach": 40
+        },
+        {
+          "title": "Supervisor",
+          "payMult": 1.25,
+          "hoursToReach": 100
+        },
+        {
+          "title": "Manager",
+          "payMult": 1.4,
+          "hoursToReach": 200
+        }
+      ]
+    },
+    {
+      "id": "dev",
+      "title": "Junior Developer",
+      "employer": "office_park",
+      "status": "planned",
+      "wage": 22,
+      "weeklyHours": 36,
+      "requires": {
+        "anyOf": [
+          {
+            "qual": "computer-science"
+          },
+          {
+            "skill": "programming",
+            "level": 40
+          }
+        ]
+      },
+      "description": "Build and fix software for local firms.",
+      "skillXp": {
+        "programming": 1.0,
+        "discipline": 0.1
+      },
+      "levels": [
+        {
+          "title": "Junior",
+          "payMult": 1.0,
+          "hoursToReach": 0
+        },
+        {
+          "title": "Senior",
+          "payMult": 1.12,
+          "hoursToReach": 40
+        },
+        {
+          "title": "Supervisor",
+          "payMult": 1.25,
+          "hoursToReach": 100
+        },
+        {
+          "title": "Manager",
+          "payMult": 1.4,
+          "hoursToReach": 200
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,247 @@
+{
+  "_doc": "Innate personality, fixed at creation. Fields mirror traitInfo in src/systems/character.ts. Values are additive. conflicts: never roll these together.",
+  "items": [
+    {
+      "id": "disciplined",
+      "status": "live",
+      "name": "Disciplined",
+      "description": "Likes structure, consistency and following through.",
+      "needs": "Routine, clear goals and a sense of progress.",
+      "wants": "Keep a schedule, improve skills and finish planned tasks.",
+      "studyInterest": 12,
+      "activityPreferences": {
+        "study": 14,
+        "workout": 12,
+        "work": 5
+      },
+      "startingSkills": {
+        "discipline": 7,
+        "fitness": 3,
+        "communication": 1,
+        "cooking": -1
+      },
+      "skillLearning": {
+        "discipline": 0.2,
+        "fitness": 0.1,
+        "business": 0.05
+      },
+      "needChanges": {
+        "replace": {
+          "mood": "routine"
+        }
+      },
+      "conflicts": [
+        "lazy",
+        "chaotic"
+      ]
+    },
+    {
+      "id": "bookworm",
+      "status": "live",
+      "name": "Bookworm",
+      "description": "Naturally curious and happiest when learning something.",
+      "needs": "Mental stimulation, discovery and time to learn.",
+      "wants": "Study, build knowledge and explore interesting ideas.",
+      "studyInterest": 28,
+      "activityPreferences": {
+        "study": 28,
+        "movie": 4
+      },
+      "startingSkills": {
+        "accounting": 7,
+        "business": 4,
+        "communication": 2,
+        "fitness": -2
+      },
+      "skillLearning": {
+        "accounting": 0.2,
+        "business": 0.1,
+        "communication": 0.05,
+        "fitness": -0.1
+      },
+      "needChanges": {
+        "add": [
+          "stimulation"
+        ]
+      },
+      "conflicts": []
+    },
+    {
+      "id": "workaholic",
+      "status": "live",
+      "name": "Workaholic",
+      "description": "Gets satisfaction from achievement and professional progress.",
+      "needs": "Purpose, responsibility and recognition for effort.",
+      "wants": "Work hard, earn more and advance a career.",
+      "studyInterest": 0,
+      "activityPreferences": {
+        "work": 28,
+        "study": 5
+      },
+      "startingSkills": {
+        "business": 7,
+        "accounting": 4,
+        "communication": 3,
+        "cooking": -2
+      },
+      "skillLearning": {
+        "business": 0.2,
+        "accounting": 0.1,
+        "communication": 0.1,
+        "cooking": -0.1
+      },
+      "needChanges": {
+        "add": [
+          "purpose"
+        ]
+      },
+      "conflicts": [
+        "lazy"
+      ]
+    },
+    {
+      "id": "lazy",
+      "status": "live",
+      "name": "Lazy",
+      "description": "Prefers an easy pace and avoids unnecessary effort.",
+      "needs": "Comfort, downtime and low-pressure routines.",
+      "wants": "Relax, enjoy entertainment and conserve energy.",
+      "studyInterest": -22,
+      "activityPreferences": {
+        "movie": 24,
+        "sleep": 12,
+        "study": -18,
+        "workout": -12,
+        "work": -8
+      },
+      "startingSkills": {
+        "fitness": -7,
+        "discipline": -5,
+        "accounting": -2,
+        "cooking": 2
+      },
+      "skillLearning": {
+        "fitness": -0.2,
+        "discipline": -0.15,
+        "accounting": -0.1,
+        "cooking": 0.05
+      },
+      "needChanges": {
+        "replace": {
+          "hygiene": "comfort"
+        }
+      },
+      "conflicts": [
+        "disciplined",
+        "workaholic"
+      ]
+    },
+    {
+      "id": "sociable",
+      "status": "planned",
+      "name": "Sociable",
+      "description": "Recharges around people.",
+      "needs": "Company and conversation.",
+      "wants": "Go out, meet friends, work with people.",
+      "studyInterest": -4,
+      "activityPreferences": {
+        "nightlife": 24,
+        "cafe": 10
+      },
+      "startingSkills": {
+        "communication": 8
+      },
+      "skillLearning": {
+        "communication": 0.2,
+        "customer_service": 0.15
+      },
+      "needChanges": {
+        "add": [
+          "social"
+        ]
+      },
+      "conflicts": [
+        "homebody"
+      ]
+    },
+    {
+      "id": "homebody",
+      "status": "planned",
+      "name": "Homebody",
+      "description": "Happiest at home.",
+      "needs": "A comfortable, furnished home.",
+      "wants": "Stay in, cook, decorate.",
+      "studyInterest": 4,
+      "activityPreferences": {
+        "movie": 10,
+        "sleep": 6,
+        "nightlife": -18
+      },
+      "startingSkills": {
+        "cooking": 5
+      },
+      "skillLearning": {
+        "cooking": 0.15
+      },
+      "needChanges": {
+        "add": [
+          "comfort"
+        ]
+      },
+      "conflicts": [
+        "sociable"
+      ]
+    },
+    {
+      "id": "glutton",
+      "status": "planned",
+      "name": "Glutton",
+      "description": "Loves food a bit too much.",
+      "needs": "Regular, tasty meals.",
+      "wants": "Eat out, snack, cook big.",
+      "studyInterest": 0,
+      "activityPreferences": {
+        "eat": 18
+      },
+      "startingSkills": {
+        "cooking": 4,
+        "fitness": -3
+      },
+      "skillLearning": {
+        "cooking": 0.1
+      },
+      "needChanges": {},
+      "modifiers": {
+        "needDecay.hunger": 1.3
+      },
+      "conflicts": []
+    },
+    {
+      "id": "chaotic",
+      "status": "planned",
+      "name": "Chaotic",
+      "description": "Enthusiastic but scattered.",
+      "needs": "Variety and novelty.",
+      "wants": "Try new things, switch tasks often.",
+      "studyInterest": 0,
+      "activityPreferences": {
+        "arcade": 12,
+        "nightlife": 8
+      },
+      "startingSkills": {
+        "discipline": -6
+      },
+      "skillLearning": {
+        "disorganisation": 0.3
+      },
+      "needChanges": {
+        "add": [
+          "stimulation"
+        ]
+      },
+      "conflicts": [
+        "disciplined"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "_doc": "Buffs/debuffs. modifiers keys: workSpeed, studySpeed, skillXp, needDecay.<need>, moodPerDay, healthPerDay, refuseChance (chance per decision to skip work/study), energyCap. durationDays null = until cured.",
+  "items": [
+    {
+      "id": "burnout",
+      "label": "Burnout",
+      "kind": "debuff",
+      "durationDays": null,
+      "trigger": "stress >= 90 (stress = hidden 0-100, +per work/study hour beyond 8/day, +weekly hours > 45, -sleep/rest/social)",
+      "modifiers": {
+        "workSpeed": 0.6,
+        "studySpeed": 0.6,
+        "moodPerDay": -6,
+        "refuseChance": 0.35
+      },
+      "cure": "3 consecutive days with stress < 50 and <= 2h work/study",
+      "status": "planned"
+    },
+    {
+      "id": "ill",
+      "label": "Ill",
+      "kind": "debuff",
+      "durationDays": 4,
+      "trigger": "daily roll: 1% base, +illnessRisk of eaten groceries, +3% if hygiene < 25, +2% if health < 40",
+      "modifiers": {
+        "workSpeed": 0.5,
+        "healthPerDay": -4,
+        "energyCap": 70,
+        "refuseChance": 0.5
+      },
+      "cure": "wears off, or clinic visit halves remaining days",
+      "status": "planned"
+    },
+    {
+      "id": "food_poisoning",
+      "label": "Food poisoning",
+      "kind": "debuff",
+      "durationDays": 2,
+      "trigger": "eating cheap/takeaway when hunger < 15 (20% chance) or grocery quality 0 (4%)",
+      "modifiers": {
+        "workSpeed": 0.4,
+        "needDecay.hunger": 0.5,
+        "healthPerDay": -6
+      },
+      "cure": "wears off",
+      "status": "planned"
+    },
+    {
+      "id": "exhausted",
+      "label": "Exhausted",
+      "kind": "debuff",
+      "durationDays": null,
+      "trigger": "energy < 10 for 6+ hours",
+      "modifiers": {
+        "workSpeed": 0.75,
+        "skillXp": 0.8
+      },
+      "cure": "a full sleep",
+      "status": "planned"
+    },
+    {
+      "id": "lonely",
+      "label": "Lonely",
+      "kind": "debuff",
+      "durationDays": null,
+      "trigger": "social < 15 for 2 days",
+      "modifiers": {
+        "moodPerDay": -4
+      },
+      "cure": "socialise",
+      "status": "planned"
+    },
+    {
+      "id": "well_rested",
+      "label": "Well rested",
+      "kind": "buff",
+      "durationDays": 1,
+      "trigger": "full sleep in own bed with energy >= 90 on waking",
+      "modifiers": {
+        "workSpeed": 1.1,
+        "skillXp": 1.1
+      },
+      "cure": null,
+      "status": "planned"
+    },
+    {
+      "id": "motivated",
+      "label": "Motivated",
+      "kind": "buff",
+      "durationDays": 5,
+      "trigger": "promotion or qualification earned",
+      "modifiers": {
+        "workSpeed": 1.15,
+        "refuseChance": -0.1
+      },
+      "cure": null,
+      "status": "planned"
+    },
+    {
+      "id": "in_the_zone",
+      "label": "In the zone",
+      "kind": "buff",
+      "durationDays": 0.25,
+      "trigger": "3h of the same work/study without interruption",
+      "modifiers": {
+        "skillXp": 1.3
+      },
+      "cure": null,
+      "status": "planned"
+    },
+    {
+      "id": "healthy_routine",
+      "label": "Healthy routine",
+      "kind": "buff",
+      "durationDays": 3,
+      "trigger": "7 days with >= 3 workouts and no takeaway",
+      "modifiers": {
+        "healthPerDay": 2,
+        "needDecay.energy": 0.9
+      },
+      "cure": null,
+      "status": "planned"
+    }
+  ]
+}

@@ -1,0 +1,196 @@
+{
+  "_doc": "Skills are 0-100 (current src scale). Grow by use; slowly decay (src: 0.015/hour). polarity negative = higher is worse (shown red). parent: child XP spills 25% to parent. requires: teaching-per-subject style dependency.",
+  "items": [
+    {
+      "id": "discipline",
+      "label": "Discipline",
+      "category": "Habits",
+      "polarity": "positive",
+      "status": "live",
+      "description": "Following through. Grows from meeting weekly/monthly targets and finishing planned activities."
+    },
+    {
+      "id": "accounting",
+      "label": "Accounting",
+      "category": "Business",
+      "polarity": "positive",
+      "status": "live",
+      "description": ""
+    },
+    {
+      "id": "cooking",
+      "label": "Cooking",
+      "category": "Trades",
+      "polarity": "positive",
+      "status": "live",
+      "description": ""
+    },
+    {
+      "id": "fitness",
+      "label": "Fitness",
+      "category": "Physical",
+      "polarity": "positive",
+      "status": "live",
+      "description": ""
+    },
+    {
+      "id": "business",
+      "label": "Business",
+      "category": "Business",
+      "polarity": "positive",
+      "status": "live",
+      "description": "General business sense. Parent of management, sales, marketing."
+    },
+    {
+      "id": "communication",
+      "label": "Communication",
+      "category": "Social",
+      "polarity": "positive",
+      "status": "live",
+      "description": ""
+    },
+    {
+      "id": "work_ethic",
+      "label": "Work ethic",
+      "category": "Habits",
+      "polarity": "positive",
+      "status": "planned",
+      "description": "Grows slowly from every hour of work, study or business. +work speed, -stress per work hour."
+    },
+    {
+      "id": "laziness",
+      "label": "Laziness",
+      "category": "Habits",
+      "polarity": "negative",
+      "status": "planned",
+      "description": "Grows from idling or resting at home when needs are already fine. Shrinks with productive hours."
+    },
+    {
+      "id": "disorganisation",
+      "label": "Disorganisation",
+      "category": "Habits",
+      "polarity": "negative",
+      "status": "planned",
+      "description": "Grows from missed targets and missed payments. Shrinks with on-target weeks."
+    },
+    {
+      "id": "bookworm",
+      "label": "Bookworm",
+      "category": "Habits",
+      "polarity": "positive",
+      "status": "planned",
+      "description": "Grows from studying, faster at home. +study speed, studying also restores stimulation."
+    },
+    {
+      "id": "management",
+      "label": "Management",
+      "category": "Business",
+      "polarity": "positive",
+      "status": "planned",
+      "description": "",
+      "parent": "business"
+    },
+    {
+      "id": "leadership",
+      "label": "Leadership",
+      "category": "Business",
+      "polarity": "positive",
+      "status": "planned",
+      "description": "",
+      "parent": "business"
+    },
+    {
+      "id": "sales",
+      "label": "Sales",
+      "category": "Business",
+      "polarity": "positive",
+      "status": "planned",
+      "description": "",
+      "parent": "business"
+    },
+    {
+      "id": "customer_service",
+      "label": "Customer service",
+      "category": "Social",
+      "polarity": "positive",
+      "status": "planned",
+      "description": "",
+      "parent": "communication"
+    },
+    {
+      "id": "repair",
+      "label": "Repair",
+      "category": "Trades",
+      "polarity": "positive",
+      "status": "planned",
+      "description": ""
+    },
+    {
+      "id": "logistics",
+      "label": "Logistics",
+      "category": "Trades",
+      "polarity": "positive",
+      "status": "planned",
+      "description": ""
+    },
+    {
+      "id": "mathematics",
+      "label": "Mathematics",
+      "category": "Academic",
+      "polarity": "positive",
+      "status": "planned",
+      "description": ""
+    },
+    {
+      "id": "languages",
+      "label": "Languages",
+      "category": "Academic",
+      "polarity": "positive",
+      "status": "planned",
+      "description": ""
+    },
+    {
+      "id": "programming",
+      "label": "Programming",
+      "category": "Academic",
+      "polarity": "positive",
+      "status": "planned",
+      "description": ""
+    },
+    {
+      "id": "teaching",
+      "label": "Teaching",
+      "category": "Teaching",
+      "polarity": "positive",
+      "status": "planned",
+      "description": "",
+      "parent": "communication"
+    },
+    {
+      "id": "teaching_mathematics",
+      "label": "Teaching: Mathematics",
+      "category": "Teaching",
+      "polarity": "positive",
+      "status": "planned",
+      "description": "Effective level = min(own level, mathematics). XP also feeds teaching and mathematics at 50%.",
+      "parent": "teaching",
+      "requires": [
+        "teaching",
+        "mathematics"
+      ]
+    },
+    {
+      "id": "teaching_languages",
+      "label": "Teaching: Languages",
+      "category": "Teaching",
+      "polarity": "positive",
+      "status": "planned",
+      "description": "",
+      "parent": "teaching",
+      "requires": [
+        "teaching",
+        "languages"
+      ]
+    }
+  ]
+}

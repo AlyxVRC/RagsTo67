@@ -1,0 +1,389 @@
+{
+  "_doc": "Mirror of makeActions() in src/main.ts. priority = default 0-4 (0 disabled, 1 highest). variants = 'approach' options; skill = skill gain per completed session.",
+  "items": [
+    {
+      "id": "eat",
+      "name": "Eat",
+      "category": "Essential needs",
+      "priority": 1,
+      "selectedVariant": "cheap",
+      "status": "live",
+      "variants": [
+        {
+          "id": "fancy",
+          "label": "Fancy meal",
+          "minutes": 45,
+          "cost": 24,
+          "effects": {
+            "hunger": 34,
+            "mood": 8
+          },
+          "skill": 0
+        },
+        {
+          "id": "cheap",
+          "label": "Cheap meal",
+          "minutes": 30,
+          "cost": 8,
+          "effects": {
+            "hunger": 25
+          },
+          "skill": 0
+        },
+        {
+          "id": "takeaway",
+          "label": "Takeaway",
+          "minutes": 20,
+          "cost": 16,
+          "effects": {
+            "hunger": 20,
+            "mood": 3
+          },
+          "skill": 0
+        },
+        {
+          "id": "cook",
+          "label": "Cook at home",
+          "minutes": 55,
+          "cost": 5,
+          "effects": {
+            "hunger": 32,
+            "energy": -4
+          },
+          "skill": 0
+        }
+      ]
+    },
+    {
+      "id": "sleep",
+      "name": "Sleep",
+      "category": "Essential needs",
+      "priority": 1,
+      "selectedVariant": "full",
+      "status": "live",
+      "variants": [
+        {
+          "id": "full",
+          "label": "Full sleep",
+          "minutes": 240,
+          "cost": 0,
+          "effects": {
+            "energy": 65,
+            "mood": 8
+          },
+          "skill": 0
+        },
+        {
+          "id": "nap",
+          "label": "Short nap",
+          "minutes": 60,
+          "cost": 0,
+          "effects": {
+            "energy": 22
+          },
+          "skill": 0
+        },
+        {
+          "id": "rest",
+          "label": "Rest",
+          "minutes": 30,
+          "cost": 0,
+          "effects": {
+            "energy": 8
+          },
+          "skill": 0
+        }
+      ]
+    },
+    {
+      "id": "shower",
+      "name": "Shower",
+      "category": "Essential needs",
+      "priority": 2,
+      "selectedVariant": "normal",
+      "status": "live",
+      "variants": [
+        {
+          "id": "normal",
+          "label": "Full shower",
+          "minutes": 20,
+          "cost": 2,
+          "effects": {
+            "hygiene": 38,
+            "mood": 2
+          },
+          "skill": 0
+        },
+        {
+          "id": "quick",
+          "label": "Quick wash",
+          "minutes": 8,
+          "cost": 0,
+          "effects": {
+            "hygiene": 14
+          },
+          "skill": 0
+        }
+      ]
+    },
+    {
+      "id": "work",
+      "name": "Work shift",
+      "category": "Work duties",
+      "priority": 1,
+      "selectedVariant": "normal",
+      "status": "live",
+      "variants": [
+        {
+          "id": "hard",
+          "label": "Maximum effort",
+          "minutes": 120,
+          "cost": 0,
+          "effects": {
+            "energy": -24,
+            "hunger": -14,
+            "mood": -5
+          },
+          "skill": 4
+        },
+        {
+          "id": "normal",
+          "label": "Normal effort",
+          "minutes": 120,
+          "cost": 0,
+          "effects": {
+            "energy": -15,
+            "hunger": -10
+          },
+          "skill": 2
+        },
+        {
+          "id": "easy",
+          "label": "Minimum effort",
+          "minutes": 120,
+          "cost": 0,
+          "effects": {
+            "energy": -8,
+            "hunger": -7
+          },
+          "skill": 1
+        }
+      ]
+    },
+    {
+      "id": "study",
+      "name": "Study diploma",
+      "category": "Education",
+      "priority": 3,
+      "selectedVariant": "normal",
+      "status": "live",
+      "variants": [
+        {
+          "id": "hard",
+          "label": "Study hard",
+          "minutes": 90,
+          "cost": 0,
+          "effects": {
+            "energy": -22,
+            "hunger": -12,
+            "mood": -4
+          },
+          "skill": 8
+        },
+        {
+          "id": "normal",
+          "label": "Normal study",
+          "minutes": 60,
+          "cost": 0,
+          "effects": {
+            "energy": -12,
+            "hunger": -7
+          },
+          "skill": 5
+        },
+        {
+          "id": "light",
+          "label": "Light revision",
+          "minutes": 35,
+          "cost": 0,
+          "effects": {
+            "energy": -5,
+            "hunger": -3
+          },
+          "skill": 2
+        },
+        {
+          "id": "minimal",
+          "label": "Minimal effort",
+          "minutes": 15,
+          "cost": 0,
+          "effects": {
+            "energy": -2,
+            "hunger": -1
+          },
+          "skill": 1
+        }
+      ]
+    },
+    {
+      "id": "workout",
+      "name": "Workout",
+      "category": "Personal development",
+      "priority": 3,
+      "selectedVariant": "normal",
+      "status": "live",
+      "variants": [
+        {
+          "id": "hard",
+          "label": "Intense",
+          "minutes": 60,
+          "cost": 5,
+          "effects": {
+            "energy": -26,
+            "hunger": -15,
+            "mood": 8
+          },
+          "skill": 5
+        },
+        {
+          "id": "normal",
+          "label": "Normal",
+          "minutes": 40,
+          "cost": 3,
+          "effects": {
+            "energy": -15,
+            "hunger": -9,
+            "mood": 5
+          },
+          "skill": 3
+        },
+        {
+          "id": "light",
+          "label": "Light",
+          "minutes": 20,
+          "cost": 0,
+          "effects": {
+            "energy": -6,
+            "hunger": -4,
+            "mood": 2
+          },
+          "skill": 1
+        }
+      ]
+    },
+    {
+      "id": "movie",
+      "name": "Watch a movie",
+      "category": "Entertainment",
+      "priority": 4,
+      "selectedVariant": "cinema",
+      "status": "live",
+      "variants": [
+        {
+          "id": "cinema",
+          "label": "Cinema",
+          "minutes": 120,
+          "cost": 18,
+          "effects": {
+            "mood": 25,
+            "energy": -5
+          },
+          "skill": 0
+        },
+        {
+          "id": "home",
+          "label": "Watch at home",
+          "minutes": 100,
+          "cost": 0,
+          "effects": {
+            "mood": 12,
+            "energy": -3
+          },
+          "skill": 0
+        }
+      ]
+    },
+    {
+      "id": "relax",
+      "name": "Relax on the sofa",
+      "category": "Entertainment",
+      "priority": 4,
+      "selectedVariant": "normal",
+      "status": "planned",
+      "requiresFurniture": "sofa",
+      "variants": [
+        {
+          "id": "normal",
+          "label": "Put your feet up",
+          "minutes": 45,
+          "cost": 0,
+          "effects": {
+            "comfort": 14,
+            "mood": 4,
+            "energy": 4
+          },
+          "skill": 0
+        }
+      ]
+    },
+    {
+      "id": "socialise",
+      "name": "See friends",
+      "category": "Social",
+      "priority": 3,
+      "selectedVariant": "cafe",
+      "status": "planned",
+      "variants": [
+        {
+          "id": "cafe",
+          "label": "Coffee with a friend",
+          "minutes": 60,
+          "cost": 8,
+          "effects": {
+            "social": 30,
+            "mood": 6
+          },
+          "skill": 0
+        },
+        {
+          "id": "night",
+          "label": "Night out",
+          "minutes": 180,
+          "cost": 30,
+          "effects": {
+            "social": 50,
+            "mood": 14,
+            "energy": -18
+          },
+          "skill": 0
+        }
+      ]
+    },
+    {
+      "id": "groceries",
+      "name": "Buy groceries",
+      "category": "Errands",
+      "priority": 2,
+      "selectedVariant": "week",
+      "status": "planned",
+      "variants": [
+        {
+          "id": "week",
+          "label": "Weekly shop (14 portions)",
+          "minutes": 45,
+          "cost": 0,
+          "effects": {},
+          "skill": 0
+        },
+        {
+          "id": "top_up",
+          "label": "Top up (4 portions)",
+          "minutes": 20,
+          "cost": 0,
+          "effects": {},
+          "skill": 0
+        }
+      ]
+    }
+  ]
+}

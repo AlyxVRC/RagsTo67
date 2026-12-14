@@ -1,0 +1,135 @@
+{
+  "_doc": "totalHours to complete; monthlyHours = target per 30-day month (studying more finishes faster, cap 1.5x target counts). fee in EUR, paid on enrolment (or student loan when bank exists). provider = location id. skillXp: per study hour weights.",
+  "items": [
+    {
+      "id": "business-management",
+      "title": "Business Management Diploma",
+      "status": "live",
+      "provider": "college",
+      "totalHours": 120,
+      "monthlyHours": 20,
+      "fee": 0,
+      "grants": "business-management",
+      "skillXp": {
+        "business": 1.0,
+        "accounting": 0.4,
+        "management": 0.3
+      },
+      "requires": null
+    },
+    {
+      "id": "accounting",
+      "title": "Accounting Certificate",
+      "status": "live",
+      "provider": "college",
+      "totalHours": 90,
+      "monthlyHours": 15,
+      "fee": 0,
+      "grants": "accounting-cert",
+      "skillXp": {
+        "accounting": 1.0,
+        "mathematics": 0.3
+      },
+      "requires": null
+    },
+    {
+      "id": "digital-skills",
+      "title": "Digital Skills Certificate",
+      "status": "live",
+      "provider": "college",
+      "totalHours": 60,
+      "monthlyHours": 12,
+      "fee": 0,
+      "grants": "digital-skills",
+      "skillXp": {
+        "communication": 0.6,
+        "programming": 0.6
+      },
+      "requires": null
+    },
+    {
+      "id": "food-hygiene",
+      "title": "Food Hygiene Certificate",
+      "status": "planned",
+      "provider": "college",
+      "totalHours": 12,
+      "monthlyHours": 12,
+      "fee": 60,
+      "grants": "food-hygiene",
+      "skillXp": {
+        "cooking": 0.6
+      },
+      "requires": null
+    },
+    {
+      "id": "culinary",
+      "title": "Culinary Diploma",
+      "status": "planned",
+      "provider": "culinary_school",
+      "totalHours": 200,
+      "monthlyHours": 30,
+      "fee": 1800,
+      "grants": "culinary-diploma",
+      "skillXp": {
+        "cooking": 1.2,
+        "management": 0.2
+      },
+      "requires": {
+        "qual": "food-hygiene"
+      }
+    },
+    {
+      "id": "teaching",
+      "title": "Teaching Certificate",
+      "status": "planned",
+      "provider": "college",
+      "totalHours": 150,
+      "monthlyHours": 25,
+      "fee": 1200,
+      "grants": "teaching-cert",
+      "skillXp": {
+        "teaching": 1.0,
+        "communication": 0.5
+      },
+      "requires": {
+        "anyOf": [
+          {
+            "skill": "communication",
+            "level": 20
+          },
+          {
+            "qual": "business-management"
+          }
+        ]
+      }
+    },
+    {
+      "id": "forklift",
+      "title": "Forklift Licence",
+      "status": "planned",
+      "provider": "logistics",
+      "totalHours": 16,
+      "monthlyHours": 16,
+      "fee": 250,
+      "grants": "forklift",
+      "skillXp": {
+        "logistics": 1.0
+      },
+      "requires": null
+    },
+    {
+      "id": "repair",
+      "title": "Repair Technician Certificate",
+      "status": "planned",
+      "provider": "college",
+      "totalHours": 100,
+      "monthlyHours": 20,
+      "fee": 900,
+      "grants": "repair-cert",
+      "skillXp": {
+        "repair": 1.2
+      },
+      "requires": null
+    }
+  ]
+}

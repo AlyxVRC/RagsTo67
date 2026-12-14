@@ -1,0 +1,87 @@
+{
+  "_doc": "Loan products per bank. rate = APR %. term in months. minCredit = 300-850 score (start 600). Planned system.",
+  "items": [
+    {
+      "id": "harbour",
+      "name": "Harbour Savings Bank",
+      "location": "bank_high",
+      "status": "planned",
+      "products": [
+        {
+          "id": "personal",
+          "label": "Personal loan",
+          "max": 3000,
+          "rate": 9.5,
+          "termMonths": 12,
+          "minCredit": 580
+        },
+        {
+          "id": "student",
+          "label": "Student loan",
+          "max": 8000,
+          "rate": 3.0,
+          "termMonths": 36,
+          "minCredit": 0,
+          "deferUntil": "course_end",
+          "onlyFor": "course_fees"
+        },
+        {
+          "id": "startup",
+          "label": "Business startup loan",
+          "max": 20000,
+          "rate": 7.5,
+          "termMonths": 36,
+          "minCredit": 620,
+          "requires": {
+            "anyOf": [
+              {
+                "qual": "business-management"
+              },
+              {
+                "skill": "business",
+                "level": 30
+              },
+              {
+                "savingsPctOfLoan": 15
+              }
+            ]
+          }
+        },
+        {
+          "id": "mortgage",
+          "label": "Mortgage",
+          "max": 800000,
+          "rate": 4.2,
+          "termMonths": 300,
+          "minCredit": 650,
+          "depositPct": 15,
+          "onlyFor": "home_purchase"
+        }
+      ]
+    },
+    {
+      "id": "quickloan",
+      "name": "QuickLoan Express",
+      "location": "bank_easy",
+      "status": "planned",
+      "products": [
+        {
+          "id": "payday",
+          "label": "Payday loan",
+          "max": 800,
+          "rate": 49,
+          "termMonths": 2,
+          "minCredit": 0
+        },
+        {
+          "id": "personal",
+          "label": "Personal loan",
+          "max": 2000,
+          "rate": 24,
+          "termMonths": 6,
+          "minCredit": 350
+        }
+      ]
+    }
+  ]
+}

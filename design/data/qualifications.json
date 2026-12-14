@@ -1,0 +1,84 @@
+{
+  "_doc": "Completing the granting course sets each listed skill to AT LEAST that level (never lowers).",
+  "items": [
+    {
+      "id": "computer-science",
+      "label": "Computer Science degree",
+      "status": "live",
+      "sets": {
+        "programming": 40,
+        "mathematics": 30
+      },
+      "description": "Starting test profile already holds this."
+    },
+    {
+      "id": "business-management",
+      "label": "Business Management Diploma",
+      "status": "live",
+      "sets": {
+        "business": 30,
+        "accounting": 15,
+        "management": 20
+      }
+    },
+    {
+      "id": "accounting-cert",
+      "label": "Accounting Certificate",
+      "status": "live",
+      "sets": {
+        "accounting": 30
+      }
+    },
+    {
+      "id": "digital-skills",
+      "label": "Digital Skills Certificate",
+      "status": "live",
+      "sets": {
+        "communication": 15,
+        "programming": 10
+      }
+    },
+    {
+      "id": "food-hygiene",
+      "label": "Food Hygiene Certificate",
+      "status": "planned",
+      "sets": {
+        "cooking": 15
+      }
+    },
+    {
+      "id": "culinary-diploma",
+      "label": "Culinary Diploma",
+      "status": "planned",
+      "sets": {
+        "cooking": 40,
+        "management": 10
+      }
+    },
+    {
+      "id": "teaching-cert",
+      "label": "Teaching Certificate",
+      "status": "planned",
+      "sets": {
+        "teaching": 30,
+        "communication": 20
+      }
+    },
+    {
+      "id": "forklift",
+      "label": "Forklift Licence",
+      "status": "planned",
+      "sets": {
+        "logistics": 20
+      }
+    },
+    {
+      "id": "repair-cert",
+      "label": "Repair Technician Certificate",
+      "status": "planned",
+      "sets": {
+        "repair": 30
+      }
+    }
+  ]
+}
