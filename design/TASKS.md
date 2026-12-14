@@ -59,3 +59,15 @@ Implement `specs/city.md`: seeded generation from `districts.json` + `building_t
 ## T-010 · Living economy: buildings hire and drive markets — open (after T-009; landmarks-only version may start after T-001)
 Implement `specs/economy.md`: a firm per relevant building (`building_types.firm`, landmarks via `locations.buildingType`), daily tick (demand split by price/quality/reputation/district, inputs from suppliers with import fallback, wages, rent), vacancies opened/filled/raised by firms (job centre + building sheet "Jobs here"), layoffs with player notice + severance, weekly price moves, firm closing/opening into vacant units, monthly rents, economy cycle, market news. Player hours count as staff capacity; player purchases count as firm sales; the player's business shares demand with rivals via the same `attract` formula (replaces static `rivalShare`). QA: headless 90-day sim on a fixed seed stays inside `economy.balanceTargets`, no NaN. Phone rules from T-000 apply.
 
+## T-011 · Home dashboard with modular tiles — open (after T-001; do with or right after T-005)
+Implement `specs/dashboard.md` with `data/tiles.json`, matching mock `ui/screens/7-dashboard.png`:
+- Home tab first in the tab bar.
+- 4/6/8-column dense grid with sizes s/m/w/l/xl.
+- `game.dashboard` saved as order + size + config.
+- Edit mode: size cycle, config, remove with undo, long-press reorder plus move up/down, Add-tile sheet with planned tiles greyed.
+- `defaultLayout` for new and old saves.
+- Daily `game.history` snapshots (90 days) with money-change reasons.
+- Build becomes a sheet.
+- Build every `status: "live"` tile now. Planned tiles appear in the Add sheet only.
+- QA: add/remove/resize/reorder survive reload; no horizontal overflow at 360 px; tile taps go to their link.
+

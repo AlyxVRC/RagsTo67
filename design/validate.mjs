@@ -99,6 +99,18 @@ for (const m of markets.values()) {
   const sold = [...btypes.values()].some(b => [...(b.firm?.sells ?? []), ...(b.firm?.produces ?? []), ...(b.firm?.producesOneOf ?? [])].some(s => s.market === m.id)) || [...ids("businesses").values()].some(b => b.products.some(p => p.market === m.id));
   if (!sold && !m.importPrice) warnings.push(`markets.${m.id}: nobody sells it`);
 }
+// Dashboard tiles (specs/dashboard.md)
+if (db.tiles) {
+  const T = db.tiles, tiles = ids("tiles");
+  for (const t of tiles.values()) {
+    for (const z of t.sizes) if (!T.sizes[z]) errors.push(`tiles.${t.id}: unknown size ${z}`);
+    if (!t.sizes.includes(t.defaultSize)) errors.push(`tiles.${t.id}: defaultSize not in sizes`);
+    if (t.requires && !T.requires[t.requires]) errors.push(`tiles.${t.id}: unknown requires ${t.requires}`);
+    if (t.status === "live" && t.requires) errors.push(`tiles.${t.id}: live tile cannot have requires`);
+    for (const z of Object.keys(t.shows ?? {})) if (!t.sizes.includes(z)) errors.push(`tiles.${t.id}.shows: size ${z} not allowed`);
+  }
+  for (const [id, z] of T.defaultLayout) { const t = tiles.get(id); if (!t) errors.push(`tiles.defaultLayout: unknown tile ${id}`); else { if (!t.sizes.includes(z)) errors.push(`tiles.defaultLayout: ${id} can't be ${z}`); if (t.status !== "live") errors.push(`tiles.defaultLayout: ${id} is not live`); } }
+}
 for (const w of warnings) console.warn("warn:", w);
 for (const e of errors) console.error("ERROR:", e);
 console.log(`design data: ${files.length} files, ${errors.length} errors, ${warnings.length} warnings`);

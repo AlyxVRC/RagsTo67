@@ -1,5 +1,17 @@
 # Design changelog
 
+## 2026-12-14 — Home dashboard + map gestures
+- **Map pinch fixed directly in `src/` by the designer** (owner report "pinching is fucked"):
+  - Pinch now zooms around the fingers.
+  - Two-finger pan works, including when a finger starts on a building.
+  - Drags never open a building.
+  - Taps select on pointerup, because Chrome can swallow the click after a drag.
+  - The pan is clamped so the map can't be lost.
+- Added `specs/dashboard.md`, `data/tiles.json` (39 tiles: 19 live, 20 planned with unlock reasons; sizes s/m/w/l/xl; default layout) and mock `ui/screens/7-dashboard.png`.
+- `specs/ui.md`: tab bar is now Home · Do · Life · City · Biz · Money; Build becomes a sheet.
+- Validator checks tiles.
+- Ticket T-011.
+
 ## 2026-12-14 — Living economy (buildings hire and drive markets)
 - **T-000 fixed directly in `src/` by the designer** (owner asked): floored clock, stacked phone layout, closable city sheet (✕ / map tap / Esc / Android back), quiet map labels, Play/speed always visible.
 - Added `specs/economy.md`, `markets.json` (15 consumer/export + 11 input markets, demand curves), `economy.json` (tuning + balance targets).

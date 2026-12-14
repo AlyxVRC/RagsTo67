@@ -16,17 +16,18 @@ The owner prefers the UI of the earlier "Open Late" prototype. Refit the current
    - Row 2 (small, dim): `Home: <home name> · €<rent>/month`.
    - Row 3: `Day N · Weekday HH:MM` (left); speed buttons `II`, `1x`, `4x`, `⏩` (opens a menu with 16x / 64x / skip to morning / 1 day / 1 week) (right). Active speed highlighted in accent.
 2. **Status block** under the top bar on the Do tab: icon of the current activity (sprite), activity name, one line "where · minutes left · what's next", a mood chip on the right ("Content 66"), progress bar. Below: needs as a **3-column grid** of label + value + thin bar (green ≥50, amber 25–49, red <25). Only active needs (trait-dependent) are shown.
-3. **Bottom tab bar**, fixed, 6 equal tabs, text labels, active tab in accent with a top indicator line.
+3. **Bottom tab bar**, fixed, 6 equal tabs (Home · Do · Life · City · Biz · Money, see `specs/dashboard.md`), text labels, active tab in accent with a top indicator line.
 
 ## Tabs (map current pages → tabs)
 | Tab | Content | Replaces |
 | --- | --- | --- |
+| **Home** | Modular tile dashboard (`specs/dashboard.md`), opens on load | Overview |
 | **Do** | Status block; fulfilment bar (compact); priority list | Overview (metrics move to Money/Life), Priorities |
 | **Life** | Character (traits, skills grouped by category, negative habits red), Work (jobs with weekly-hours bars, apply list), Education (courses with progress, enrol list), activity log at the bottom | Character, Work, Education |
 | **City** | The node map (keep it — it's good) above a filterable building list (chips by type, sorted by travel time). Tap a building/node → bottom sheet with its services/offerings and "Go there" / action buttons | City |
 | **Biz** | Placeholder card "Start a business (Phase 3)" until business exists | — |
 | **Money** | Wallet, bank, transfer, upcoming bills (rent, utilities), income breakdown, average activity time graph | Finance, Overview metrics |
-| **Build** | Home/Office toggle; floor space bar `used / total m²`; rooms as cards with their furniture (sell), storage list, catalog | property interior views |
+| **Build** (sheet, not a tab — opened from Properties tiles, home/office building sheet, Money → Properties) | Home/Office toggle; floor space bar `used / total m²`; rooms as cards with their furniture (sell), storage list, catalog | property interior views |
 
 ## Priority list (Do tab) — the key screen (`1-do.png`)
 - Grouped under small uppercase headings by `category` (Essential needs, Work duties, Education, …).

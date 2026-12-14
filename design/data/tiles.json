@@ -1,0 +1,706 @@
+{
+  "_doc": "Dashboard tile catalog (specs/dashboard.md). sizes: s=1x1, m=2x1, w=4x1 (full phone width), l=2x2, xl=4x2 grid cells. defaultSize must be in sizes. status live = data exists in src today; planned tiles are listed in the Add sheet greyed with their unlock reason (requires). source: what the tile reads. link: where tapping it goes (tab:<tab>, sheet:<sheet>, city:<locationId>). config: per-instance options the player picks (value = where the choices come from). shows: what each size displays.",
+  "sizes": {
+    "s": [
+      1,
+      1
+    ],
+    "m": [
+      2,
+      1
+    ],
+    "w": [
+      4,
+      1
+    ],
+    "l": [
+      2,
+      2
+    ],
+    "xl": [
+      4,
+      2
+    ]
+  },
+  "requires": {
+    "status_effects": "Buffs & debuffs update",
+    "history": "Daily history snapshots (this ticket)",
+    "housing": "T-003",
+    "banks": "Loans update",
+    "vehicles": "Vehicles (later)",
+    "economy": "T-010",
+    "generated_city": "T-009",
+    "business": "T-006"
+  },
+  "defaultLayout": [
+    [
+      "now",
+      "w"
+    ],
+    [
+      "needs",
+      "w"
+    ],
+    [
+      "wallet",
+      "s"
+    ],
+    [
+      "bank",
+      "s"
+    ],
+    [
+      "next_up",
+      "m"
+    ],
+    [
+      "work_week",
+      "w"
+    ],
+    [
+      "study_month",
+      "w"
+    ],
+    [
+      "skills_top",
+      "l"
+    ],
+    [
+      "properties",
+      "m"
+    ],
+    [
+      "pantry",
+      "s"
+    ],
+    [
+      "mood",
+      "s"
+    ],
+    [
+      "quick_travel",
+      "w"
+    ],
+    [
+      "log",
+      "l"
+    ]
+  ],
+  "items": [
+    {
+      "id": "now",
+      "label": "Now",
+      "category": "Life",
+      "sizes": [
+        "m",
+        "w"
+      ],
+      "defaultSize": "w",
+      "status": "live",
+      "source": "game.active / game.current / travel",
+      "link": "tab:do",
+      "shows": {
+        "m": "activity + minutes left",
+        "w": "activity, place, progress bar, what's next"
+      }
+    },
+    {
+      "id": "needs",
+      "label": "Needs",
+      "category": "Life",
+      "sizes": [
+        "w",
+        "xl"
+      ],
+      "defaultSize": "w",
+      "status": "live",
+      "source": "game.needs (active needs only)",
+      "link": "tab:do",
+      "shows": {
+        "w": "all needs, 3-col mini bars",
+        "xl": "bars + 7-day trend per need"
+      }
+    },
+    {
+      "id": "need",
+      "label": "One need",
+      "category": "Life",
+      "sizes": [
+        "s",
+        "m"
+      ],
+      "defaultSize": "s",
+      "status": "live",
+      "source": "game.needs[config.need]",
+      "link": "tab:do",
+      "config": {
+        "need": "needs"
+      },
+      "shows": {
+        "s": "value + colour",
+        "m": "value + 7-day sparkline"
+      }
+    },
+    {
+      "id": "mood",
+      "label": "Mood",
+      "category": "Life",
+      "sizes": [
+        "s",
+        "m"
+      ],
+      "defaultSize": "s",
+      "status": "live",
+      "source": "average of needs + fulfilment",
+      "link": "tab:life",
+      "shows": {
+        "s": "label + score",
+        "m": "score + 7-day sparkline"
+      }
+    },
+    {
+      "id": "fulfilment",
+      "label": "Fulfilment",
+      "category": "Life",
+      "sizes": [
+        "m",
+        "w"
+      ],
+      "defaultSize": "m",
+      "status": "live",
+      "source": "game.fulfilment / aspiration",
+      "link": "tab:life"
+    },
+    {
+      "id": "next_up",
+      "label": "Next up",
+      "category": "Life",
+      "sizes": [
+        "m",
+        "l"
+      ],
+      "defaultSize": "m",
+      "status": "live",
+      "source": "priorities 1-4 that are eligible now, in order",
+      "link": "tab:do",
+      "shows": {
+        "m": "next 2",
+        "l": "next 5 with travel time"
+      }
+    },
+    {
+      "id": "effects",
+      "label": "Buffs & debuffs",
+      "category": "Life",
+      "sizes": [
+        "m",
+        "l"
+      ],
+      "defaultSize": "m",
+      "status": "planned",
+      "source": "status effects",
+      "link": "tab:life",
+      "requires": "status_effects"
+    },
+    {
+      "id": "stress",
+      "label": "Stress & burnout",
+      "category": "Life",
+      "sizes": [
+        "s",
+        "m"
+      ],
+      "defaultSize": "s",
+      "status": "planned",
+      "source": "stress meter + burnout risk",
+      "link": "tab:life",
+      "requires": "status_effects"
+    },
+    {
+      "id": "skills_top",
+      "label": "Top skills",
+      "category": "Life",
+      "sizes": [
+        "m",
+        "l"
+      ],
+      "defaultSize": "l",
+      "status": "live",
+      "source": "game.skillLevels, highest first",
+      "link": "tab:life",
+      "shows": {
+        "m": "top 3",
+        "l": "top 6 with bars"
+      }
+    },
+    {
+      "id": "skill",
+      "label": "Skill watch",
+      "category": "Life",
+      "sizes": [
+        "s",
+        "m"
+      ],
+      "defaultSize": "s",
+      "status": "live",
+      "source": "game.skillLevels[config.skill]",
+      "link": "tab:life",
+      "config": {
+        "skill": "skills"
+      },
+      "shows": {
+        "s": "level",
+        "m": "level + gain this week"
+      }
+    },
+    {
+      "id": "habits",
+      "label": "Habits",
+      "category": "Life",
+      "sizes": [
+        "m",
+        "l"
+      ],
+      "defaultSize": "m",
+      "status": "live",
+      "source": "habit skills (discipline, work ethic, laziness, disorganisation, bookworm); negatives red",
+      "link": "tab:life"
+    },
+    {
+      "id": "log",
+      "label": "Recent events",
+      "category": "Life",
+      "sizes": [
+        "l",
+        "xl"
+      ],
+      "defaultSize": "l",
+      "status": "live",
+      "source": "game.log",
+      "link": "tab:life",
+      "shows": {
+        "l": "last 4 lines",
+        "xl": "last 10 lines"
+      }
+    },
+    {
+      "id": "work_week",
+      "label": "Work this week",
+      "category": "Work",
+      "sizes": [
+        "m",
+        "w",
+        "l"
+      ],
+      "defaultSize": "w",
+      "status": "live",
+      "source": "employments: hours this week vs weeklyHours",
+      "link": "tab:life",
+      "shows": {
+        "m": "total h / quota",
+        "w": "one bar per job",
+        "l": "bars + level + days left in week"
+      }
+    },
+    {
+      "id": "job",
+      "label": "One job",
+      "category": "Work",
+      "sizes": [
+        "m"
+      ],
+      "defaultSize": "m",
+      "status": "live",
+      "source": "one employment",
+      "link": "tab:life",
+      "config": {
+        "job": "employments"
+      }
+    },
+    {
+      "id": "study_month",
+      "label": "Study this month",
+      "category": "Work",
+      "sizes": [
+        "m",
+        "w",
+        "l"
+      ],
+      "defaultSize": "w",
+      "status": "live",
+      "source": "enrolments: hours this month vs quota, course progress",
+      "link": "tab:life"
+    },
+    {
+      "id": "employer_health",
+      "label": "Employer status",
+      "category": "Work",
+      "sizes": [
+        "m",
+        "w"
+      ],
+      "defaultSize": "m",
+      "status": "planned",
+      "source": "firm status line of each employer (Busy/Steady/Struggling/notice)",
+      "link": "tab:life",
+      "requires": "economy"
+    },
+    {
+      "id": "job_market",
+      "label": "Jobs for you",
+      "category": "Work",
+      "sizes": [
+        "m",
+        "l"
+      ],
+      "defaultSize": "m",
+      "status": "planned",
+      "source": "open vacancies you qualify for, best wage first",
+      "link": "sheet:job_centre",
+      "requires": "economy",
+      "shows": {
+        "m": "count + best wage",
+        "l": "top 4 vacancies with commute"
+      }
+    },
+    {
+      "id": "wallet",
+      "label": "Wallet",
+      "category": "Money",
+      "sizes": [
+        "s",
+        "m"
+      ],
+      "defaultSize": "s",
+      "status": "live",
+      "source": "game.cash",
+      "link": "tab:money",
+      "shows": {
+        "s": "amount",
+        "m": "amount + change today"
+      }
+    },
+    {
+      "id": "bank",
+      "label": "Bank",
+      "category": "Money",
+      "sizes": [
+        "s",
+        "m"
+      ],
+      "defaultSize": "s",
+      "status": "live",
+      "source": "game.bank",
+      "link": "tab:money"
+    },
+    {
+      "id": "net_worth",
+      "label": "Net worth",
+      "category": "Money",
+      "sizes": [
+        "m",
+        "l"
+      ],
+      "defaultSize": "m",
+      "status": "planned",
+      "source": "cash + bank + assets - loans",
+      "link": "tab:money",
+      "requires": "history",
+      "shows": {
+        "m": "value + 30-day sparkline",
+        "l": "value + 90-day chart"
+      }
+    },
+    {
+      "id": "cash_flow",
+      "label": "Cash flow",
+      "category": "Money",
+      "sizes": [
+        "l",
+        "xl"
+      ],
+      "defaultSize": "l",
+      "status": "planned",
+      "source": "income vs spending by day, 7 or 30 days",
+      "link": "tab:money",
+      "requires": "history",
+      "config": {
+        "period": [
+          "7d",
+          "30d"
+        ]
+      }
+    },
+    {
+      "id": "bills",
+      "label": "Upcoming bills",
+      "category": "Money",
+      "sizes": [
+        "m",
+        "l"
+      ],
+      "defaultSize": "m",
+      "status": "planned",
+      "source": "rent, utilities, loan payments due in the next 14 days",
+      "link": "tab:money",
+      "requires": "housing"
+    },
+    {
+      "id": "loans",
+      "label": "Loans & credit",
+      "category": "Money",
+      "sizes": [
+        "m",
+        "l"
+      ],
+      "defaultSize": "m",
+      "status": "planned",
+      "source": "loan balances, next payment, credit score",
+      "link": "tab:money",
+      "requires": "banks"
+    },
+    {
+      "id": "properties",
+      "label": "Properties",
+      "category": "Assets",
+      "sizes": [
+        "m",
+        "l"
+      ],
+      "defaultSize": "m",
+      "status": "live",
+      "source": "game.properties: name, rented/owned, floor used/total",
+      "link": "tab:build",
+      "shows": {
+        "m": "count + home name",
+        "l": "each property with floor bar"
+      }
+    },
+    {
+      "id": "floor",
+      "label": "Floor space",
+      "category": "Assets",
+      "sizes": [
+        "s",
+        "m"
+      ],
+      "defaultSize": "m",
+      "status": "live",
+      "source": "one property: used / total m2",
+      "link": "tab:build",
+      "config": {
+        "property": "properties"
+      }
+    },
+    {
+      "id": "pantry",
+      "label": "Pantry",
+      "category": "Assets",
+      "sizes": [
+        "s"
+      ],
+      "defaultSize": "s",
+      "status": "live",
+      "source": "game.groceries portions",
+      "link": "city:market"
+    },
+    {
+      "id": "vehicles",
+      "label": "Vehicles",
+      "category": "Assets",
+      "sizes": [
+        "m"
+      ],
+      "defaultSize": "m",
+      "status": "planned",
+      "source": "owned vehicles",
+      "link": "tab:money",
+      "requires": "vehicles"
+    },
+    {
+      "id": "market",
+      "label": "Market watch",
+      "category": "Market",
+      "sizes": [
+        "m",
+        "l"
+      ],
+      "defaultSize": "m",
+      "status": "planned",
+      "source": "one market: average price vs basePrice, demand, 14-day sparkline",
+      "link": "tab:biz",
+      "requires": "economy",
+      "config": {
+        "market": "markets"
+      }
+    },
+    {
+      "id": "inputs",
+      "label": "Supply prices",
+      "category": "Market",
+      "sizes": [
+        "l"
+      ],
+      "defaultSize": "l",
+      "status": "planned",
+      "source": "input-market prices with change vs last week",
+      "link": "tab:biz",
+      "requires": "economy"
+    },
+    {
+      "id": "competitors",
+      "label": "Competitors",
+      "category": "Market",
+      "sizes": [
+        "l",
+        "xl"
+      ],
+      "defaultSize": "l",
+      "status": "planned",
+      "source": "firms in one market: price, quality, share",
+      "link": "tab:biz",
+      "requires": "economy",
+      "config": {
+        "market": "markets"
+      }
+    },
+    {
+      "id": "economy",
+      "label": "Economy",
+      "category": "Market",
+      "sizes": [
+        "s",
+        "m"
+      ],
+      "defaultSize": "s",
+      "status": "planned",
+      "source": "economy cycle: Booming / Steady / Slowing",
+      "link": "tab:money",
+      "requires": "economy"
+    },
+    {
+      "id": "rents",
+      "label": "Rent index",
+      "category": "Market",
+      "sizes": [
+        "m"
+      ],
+      "defaultSize": "m",
+      "status": "planned",
+      "source": "average home and shop rent in one district vs base",
+      "link": "tab:city",
+      "requires": "economy",
+      "config": {
+        "district": "districts"
+      }
+    },
+    {
+      "id": "news",
+      "label": "City news",
+      "category": "Market",
+      "sizes": [
+        "l",
+        "xl"
+      ],
+      "defaultSize": "l",
+      "status": "planned",
+      "source": "market news feed (openings, closings, price moves, hiring waves)",
+      "link": "tab:life",
+      "requires": "economy"
+    },
+    {
+      "id": "quick_travel",
+      "label": "Quick travel",
+      "category": "City",
+      "sizes": [
+        "w",
+        "l"
+      ],
+      "defaultSize": "w",
+      "status": "live",
+      "source": "up to 4 favourite places with travel time and open/closed; tap = go there",
+      "link": "city:<id>",
+      "config": {
+        "places": "locations[]"
+      }
+    },
+    {
+      "id": "open_nearby",
+      "label": "Open nearby",
+      "category": "City",
+      "sizes": [
+        "l"
+      ],
+      "defaultSize": "l",
+      "status": "planned",
+      "source": "nearest open buildings of one category",
+      "link": "tab:city",
+      "requires": "generated_city",
+      "config": {
+        "category": "building categories"
+      }
+    },
+    {
+      "id": "biz_today",
+      "label": "Business today",
+      "category": "Business",
+      "sizes": [
+        "m",
+        "l",
+        "xl"
+      ],
+      "defaultSize": "l",
+      "status": "planned",
+      "source": "revenue, customers served/lost, profit today",
+      "link": "tab:biz",
+      "requires": "business",
+      "shows": {
+        "m": "profit today",
+        "l": "revenue, customers, profit",
+        "xl": "+ hourly customers chart"
+      }
+    },
+    {
+      "id": "biz_stock",
+      "label": "Stock",
+      "category": "Business",
+      "sizes": [
+        "s",
+        "m"
+      ],
+      "defaultSize": "m",
+      "status": "planned",
+      "source": "stock per product vs capacity; days left",
+      "link": "tab:biz",
+      "requires": "business"
+    },
+    {
+      "id": "biz_staff",
+      "label": "Staff",
+      "category": "Business",
+      "sizes": [
+        "m",
+        "l"
+      ],
+      "defaultSize": "m",
+      "status": "planned",
+      "source": "staff on shift, wages today, open roles",
+      "link": "tab:biz",
+      "requires": "business"
+    },
+    {
+      "id": "biz_rating",
+      "label": "Satisfaction",
+      "category": "Business",
+      "sizes": [
+        "s",
+        "m"
+      ],
+      "defaultSize": "s",
+      "status": "planned",
+      "source": "satisfaction and reputation",
+      "link": "tab:biz",
+      "requires": "business"
+    }
+  ]
+}
