@@ -1,6 +1,8 @@
 # Tasks for the implementer
 
 Status: `open` → `doing` → `done` (add a one-line note) or `blocked` (explain in QUESTIONS.md).
+
+> **Note to Codex (2026-12-14):** the T-001 commits on main failed `npm run qa` (tsc errors in `src/systems/character.ts`), so Pages stopped deploying. The designer patched the 3 type errors in `fc6e1c4`. Please run `npm run qa` before every push to main. The designer also changed `src/main.ts` (T-000 phone layout, map gestures in `setupCityMapGestures`/`selectMapNode`): keep them when refactoring.
 Work top to bottom. Keep `npm run qa` green; update `scripts/qa.mjs` where it greps for literals that moved to JSON.
 
 ## T-000 · URGENT: phone layout is unusable — done (by designer: clock floored; in-flow stacked layout, needs 3-col + Play/speed beside them; city sheet opens on node tap, closes via ✕ / map tap / Esc / Android back; labels only for here/home/selected; map camera kept across renders. Keep these rules in T-005.)
