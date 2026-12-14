@@ -76,3 +76,10 @@ assert.match(source, /hour>=20\|\|hour<6/, "sleep receives a night-time schedule
 assert.match(source, /hour>=8&&hour<12/, "work receives a daytime schedule preference");
 assert.match(source, /hour>=18&&hour<23/, "entertainment receives an evening schedule preference");
 assert.match(source, /sort\(\(a,b\)=>dailyScheduleScore\(b\)-dailyScheduleScore\(a\)/, "automatic action selection uses daily schedule scores");
+
+assert.match(source, /function dayOfWeek\(\)/, "weekly schedule identifies day of week");
+assert.match(source, /function isWeekend\(\)/, "weekly schedule identifies weekends");
+assert.match(source, /!e \|\| !j \|\| isWeekend\(\)/, "automatic work is unavailable on weekends");
+assert.match(source, /routine=isWeekend\(\)\?-100/, "work is strongly deprioritised on weekends");
+assert.match(source, /routine=isWeekend\(\)\?\(hour>=12&&hour<23\?22:-8\)/, "weekend leisure receives a daytime and evening preference");
+assert.match(source, /Today: \$\{weekdayName\(\)\}/, "employment page displays the current weekday and schedule type");
