@@ -1,9 +1,9 @@
 import "./style.css";
+import { addSkill, decaySkills, skillNames, type SkillKey } from "./systems/skills";
 
 type Priority = 1 | 2 | 3 | 4 | null;
 type NeedKey = "hunger" | "energy" | "hygiene" | "mood";
-type SkillKey = "discipline" | "accounting" | "cooking" | "fitness" | "business" | "communication";
-const skillNames: Record<SkillKey, string> = { discipline: "Discipline", accounting: "Accounting", cooking: "Cooking", fitness: "Fitness", business: "Business", communication: "Communication" };
+
 type Variant = { id: string; label: string; minutes: number; cost: number; effects: Partial<Record<NeedKey, number>>; skill?: number };
 type Action = { id: string; name: string; category: string; priority: Priority; variants: Variant[]; selectedVariant: string };
 type ActiveActivity = { actionId: string; variantId: string; remaining: number; total: number };
@@ -46,10 +46,10 @@ function tickNeeds(minutes: number) {
   game.needs.energy = clamp(game.needs.energy - minutes * .018);
   game.needs.hygiene = clamp(game.needs.hygiene - minutes * .009);
   game.needs.mood = clamp(game.needs.mood - minutes * .006);
-  for (const key of Object.keys(game.skillLevels) as SkillKey[]) game.skillLevels[key] = Math.max(0, game.skillLevels[key] - minutes / 60 * .015);
+  decaySkills(game.skillLevels, minutes);
 }
 function gainSkill(key: SkillKey, amount: number) {
-  game.skillLevels[key] = (game.skillLevels[key] ?? 0) + amount;
+  addSkill(game.skillLevels, key, amount);
   game.skills += amount;
 }
 function advanceClock(minutes: number) {
