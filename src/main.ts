@@ -30,9 +30,10 @@ function buildCityRoadNetwork(positions:Record<string,{x:number;y:number}>,seed:
   if(yi>0)add(id,`street-${xi}-${yi-1}`);
  }
  // Two street connections per destination create loops and alternative routes.
- for(const place of cityLocations){
-  const nearest=Object.entries(positions).filter(([id])=>id.startsWith("street-")).map(([id,p])=>({id,d:Math.hypot(p.x-positions[place.id].x,p.y-positions[place.id].y)})).sort((a,b)=>a.d-b.d).slice(0,2);
-  for(const street of nearest)add(place.id,street.id);
+ for(const placeId of Object.keys(positions).filter(id=>!id.startsWith("street-"))){
+  const placePosition=positions[placeId];
+  const nearest=Object.entries(positions).filter(([id])=>id.startsWith("street-")).map(([id,p])=>({id,d:Math.hypot(p.x-placePosition.x,p.y-placePosition.y)})).sort((a,b)=>a.d-b.d).slice(0,2);
+  for(const street of nearest)add(placeId,street.id);
  }
  // Add a few cross-street links to make the arterial network less grid-like.
  [["street-0-1","street-1-2"],["street-2-0","street-3-1"],["street-4-2","street-5-3"],["street-0-4","street-1-5"],["street-3-4","street-4-5"]].forEach(([a,b])=>add(a,b));
