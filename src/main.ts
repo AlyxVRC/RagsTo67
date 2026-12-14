@@ -286,9 +286,9 @@ function cityView() {
  const destinationCards=cityLocations.filter(x=>x.id!==current.id).map(place=>{
   const zone=neighbourhoods.find(n=>n.id===place.neighbourhood)?.zone ?? 1;
   const distance=Math.abs(zone-currentZone); const walk=5+distance*9; const bus=3+distance*4; const fare=2+distance*.75;
-  return `<article class="city-place"><div class="city-place-top"><div><strong>${place.name}</strong><small>${place.kind} · ${neighbourhoods.find(n=>n.id===place.neighbourhood)?.name}</small></div><span class="city-place-time">${walk} min walk</span></div><p>${place.description}</p><div class="city-travel-actions"><button data-travel="${place.id}" data-mode="walk" ${game.active||game.running?"disabled":""}>Walk · Free</button><button data-travel="${place.id}" data-mode="bus" ${game.active||game.running||game.cash<fare?"disabled":""}>Bus · €${fare.toFixed(2)} · ${bus} min</button></div></article>`;
+  return `<article class="city-place"><div class="city-place-top"><div><strong>${place.name}</strong><small>${place.kind} · ${neighbourhoods.find(n=>n.id===(place.id==="home"?game.city.homeNeighbourhood:place.neighbourhood))?.name}</small></div><span class="city-place-time">${walk} min walk</span></div><p>${place.description}</p><div class="city-travel-actions"><button data-travel="${place.id}" data-mode="walk" ${game.active||game.running?"disabled":""}>Walk · Free</button><button data-travel="${place.id}" data-mode="bus" ${game.active||game.running||game.cash<fare?"disabled":""}>Bus · €${fare.toFixed(2)} · ${bus} min</button></div></article>`;
  }).join("");
- return `<section class="panel city-current"><div class="panel-heading"><div><h1>Your location</h1><p>Travel takes game time and affects your needs.</p></div><span class="city-live">YOU ARE HERE</span></div><strong>${current.name}</strong><small>${current.kind} · ${neighbourhoods.find(n=>n.id===current.neighbourhood)?.name}</small></section>
+ return `<section class="panel city-current"><div class="panel-heading"><div><h1>Your location</h1><p>Travel takes game time and affects your needs.</p></div><span class="city-live">YOU ARE HERE</span></div><strong>${current.name}</strong><small>${current.kind} · ${neighbourhoods.find(n=>n.id===(current.id==="home"?game.city.homeNeighbourhood:current.neighbourhood))?.name}</small></section>
  <section class="panel city-home"><div class="panel-heading"><div><h2>Home neighbourhood</h2><p>Choose where your apartment is located.</p></div></div><div class="city-neighbourhoods">${neighbourhoods.map(n=>`<button class="city-neighbourhood ${n.id===home.id?"selected":""}" data-home-neighbourhood="${n.id}"><strong>${n.name}</strong><small>${n.character}</small><span>Indicative rent €${n.rent}/month</span></button>`).join("")}</div></section>
  <section class="panel city-destinations"><div class="panel-heading"><div><h2>Places to visit</h2><p>Walk or take the bus. Travel time depends on neighbourhood distance.</p></div><span>${cityLocations.length-1} PLACES</span></div><div class="city-place-list">${destinationCards}</div>${game.running||game.active?`<p class="page-note">Pause the simulation and finish your current activity before travelling.</p>`:""}</section>`;
 }
@@ -340,7 +340,7 @@ function render() {
   app.querySelectorAll<HTMLButtonElement>("[data-home-neighbourhood]").forEach(b => b.addEventListener("click", () => {
     if(game.active || game.running) return;
     const id=b.dataset.homeNeighbourhood; if(!neighbourhoods.some(n=>n.id===id)) return;
-    game.city.homeNeighbourhood=id!; const home=cityLocations.find(x=>x.id==="home")!; home.neighbourhood=id!;
+    game.city.homeNeighbourhood=id!;
     if(game.city.locationId==="home") addLog(`You moved your home base to ${neighbourhoods.find(n=>n.id===id)!.name}.`);
     save(); render();
   }));
@@ -348,8 +348,8 @@ function render() {
     if(game.active || game.running) return;
     const destination=cityLocations.find(x=>x.id===b.dataset.travel); if(!destination || destination.id===game.city.locationId) return;
     const from=cityLocations.find(x=>x.id===game.city.locationId) ?? cityLocations[0];
-    const fromZone=neighbourhoods.find(n=>n.id===from.neighbourhood)?.zone ?? 1;
-    const toZone=neighbourhoods.find(n=>n.id===destination.neighbourhood)?.zone ?? 1;
+    const fromZone=neighbourhoods.find(n=>n.id===(from.id==="home"?game.city.homeNeighbourhood:from.neighbourhood))?.zone ?? 1;
+    const toZone=neighbourhoods.find(n=>n.id===(destination.id==="home"?game.city.homeNeighbourhood:destination.neighbourhood))?.zone ?? 1;
     const distance=Math.abs(toZone-fromZone); const mode=b.dataset.mode==="bus"?"bus":"walk";
     const minutes=mode==="bus"?3+distance*4:5+distance*9; const fare=mode==="bus"?2+distance*.75:0;
     if(game.cash<fare) return; game.cash-=fare; tickNeeds(minutes); advanceClock(minutes); game.city.locationId=destination.id;
