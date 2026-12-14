@@ -13,7 +13,7 @@ type Course = { id: string; title: string; totalHours: number; monthlyHours: num
 type Enrolment = { courseId: string; progressMinutes: number; monthHours: number; period: number };
 type ActivityStats = Record<string, { totalMinutes: number; sessions: number }>;
 type CityState = { homeNeighbourhood: string; locationId: string; selectedLocationId?: string };
-type CityLocation = { id: string; name: string; neighbourhood: string; kind: string; description: string };
+type CityLocation = { id: string; name: string; neighbourhood: string; kind: string; description: string; x: number; y: number };
 type Property = { id: string; name: string; kind: "home" | "office"; floorSize: number; owned: boolean; furniture: string[] };
 type FurnitureItem = { id: string; name: string; area: number; price: number; description: string; buff: string };
 type Game = { properties: Property[]; groceries: number; city: CityState; activityStats: ActivityStats; jobId: string | null; jobExperience: number; employments: Employment[]; selectedJobId: string | null; enrolments: Enrolment[]; selectedCourseId: string | null; workPerformance: number; fulfilment: number; aspirationProgress: number; aspirationRewardClaimed: boolean; traits: TraitId[]; qualifications: QualificationId[]; day: number; minute: number; cash: number; bank: number; needs: Record<string, number>; skills: number; skillLevels: Record<SkillKey, number>; running: boolean; speed: number; current: string; active: ActiveActivity | null; courseMinutes: number; diplomaEarned: boolean; log: string[]; actions: Action[] };
@@ -263,16 +263,16 @@ const neighbourhoods = [
  { id: "industrial", name: "Industrial Quarter", character: "Warehouses, workshops and logistics.", zone: 3, rent: 520 }
 ];
 const cityLocations: CityLocation[] = [
- { id: "home", name: "Your apartment", neighbourhood: "residential", kind: "Home", description: "Your current place to rest and recharge." },
- { id: "market", name: "Corner Market", neighbourhood: "centre", kind: "Shopping", description: "Buy everyday essentials and groceries." },
- { id: "civic", name: "Civic Services", neighbourhood: "centre", kind: "Workplace", description: "Offices and public services." },
- { id: "cinema", name: "Grand Cinema", neighbourhood: "centre", kind: "Entertainment", description: "Catch a film and unwind." },
- { id: "deli", name: "Daily Deli", neighbourhood: "residential", kind: "Food", description: "A local kitchen and takeaway." },
- { id: "park", name: "Riverside Park", neighbourhood: "suburbs", kind: "Leisure", description: "Open space for walks and fresh air." },
- { id: "logistics", name: "North Logistics", neighbourhood: "industrial", kind: "Workplace", description: "Warehousing and distribution." },
- { id: "college", name: "Community College", neighbourhood: "suburbs", kind: "Education", description: "Classes, courses and study spaces." },
- { id: "furniture", name: "Home & Office Furnishings", neighbourhood: "centre", kind: "Furniture store", description: "Furniture for apartments, houses and offices." },
- { id: "office", name: "Your Office", neighbourhood: "industrial", kind: "Property", description: "Your own business premises and workspace." }
+ { id: "home", name: "Your apartment", neighbourhood: "residential", kind: "Home", description: "Your current place to rest and recharge.", x: 42, y: 54 },
+ { id: "market", name: "Corner Market", neighbourhood: "centre", kind: "Shopping", description: "Buy everyday essentials and groceries.", x: 38, y: 35 },
+ { id: "civic", name: "Civic Services", neighbourhood: "centre", kind: "Workplace", description: "Offices and public services.", x: 52, y: 28 },
+ { id: "cinema", name: "Grand Cinema", neighbourhood: "centre", kind: "Entertainment", description: "Catch a film and unwind.", x: 70, y: 34 },
+ { id: "deli", name: "Daily Deli", neighbourhood: "residential", kind: "Food", description: "A local kitchen and takeaway.", x: 24, y: 55 },
+ { id: "park", name: "Riverside Park", neighbourhood: "suburbs", kind: "Leisure", description: "Open space for walks and fresh air.", x: 18, y: 19 },
+ { id: "logistics", name: "North Logistics", neighbourhood: "industrial", kind: "Workplace", description: "Warehousing and distribution.", x: 82, y: 72 },
+ { id: "college", name: "Community College", neighbourhood: "suburbs", kind: "Education", description: "Classes, courses and study spaces.", x: 69, y: 15 },
+ { id: "furniture", name: "Home & Office Furnishings", neighbourhood: "centre", kind: "Furniture store", description: "Furniture for apartments, houses and offices.", x: 64, y: 47 },
+ { id: "office", name: "Your Office", neighbourhood: "industrial", kind: "Property", description: "Your own business premises and workspace.", x: 89, y: 83 }
 ];
 const furnitureCatalog: FurnitureItem[] = [
  { id: "bed", name: "Bed", area: 5, price: 350, description: "A proper bed improves sleep and recovery.", buff: "Sleep restores extra energy and comfort." },
@@ -334,12 +334,18 @@ function cityView() {
  const officeOwned=game.properties.some(p=>p.id==="office");
  const visible=cityLocations.filter(x=>x.id!=="office"||officeOwned);
  const selected=visible.find(x=>x.id===game.city.selectedLocationId) ?? current;
- const pos:Record<string,{x:number;y:number}>={home:{x:50,y:50},market:{x:37,y:34},civic:{x:51,y:23},cinema:{x:68,y:30},deli:{x:23,y:49},park:{x:19,y:16},logistics:{x:83,y:72},college:{x:70,y:12},furniture:{x:65,y:48},office:{x:87,y:84}};
- const routes=[["home","market","civic","cinema"],["home","deli"],["market","furniture"],["civic","college"],["home","park","college"],["home","logistics","office"]];
- const roads=routes.map(r=>`<polyline points="${r.map(id=>`${pos[id].x},${pos[id].y}`).join(" ")}"/>`).join("");
- const nodes=visible.map(p=>`<button class="city-map-node ${p.id===game.city.locationId?"is-here":""} ${p.id===selected.id?"is-selected":""}" style="left:${pos[p.id].x}%;top:${pos[p.id].y}%" data-map-node="${p.id}"><i></i><span>${p.name}</span></button>`).join("");
+ const homeAnchors:Record<string,{x:number;y:number}>={centre:{x:50,y:38},residential:{x:42,y:54},suburbs:{x:25,y:28},industrial:{x:76,y:70}};
+ const homePoint=homeAnchors[game.city.homeNeighbourhood]??homeAnchors.residential;
+ const pos:Record<string,{x:number;y:number}>=Object.fromEntries(cityLocations.map(p=>[p.id,p.id==="home"?homePoint:{x:p.x,y:p.y}]));
+ const allX=visible.map(p=>pos[p.id].x),allY=visible.map(p=>pos[p.id].y);
+ const minX=Math.min(...allX)-8,maxX=Math.max(...allX)+8,minY=Math.min(...allY)-8,maxY=Math.max(...allY)+8;
+ const mapPoint=(id:string)=>({x:7+(pos[id].x-minX)/(maxX-minX)*86,y:7+(pos[id].y-minY)/(maxY-minY)*86});
+ const mapDistance=(a:string,b:string)=>{const p=pos[a],q=pos[b];return Math.hypot(p.x-q.x,p.y-q.y)/10};
+ const routeIds=[["home","market","civic","cinema"],["home","deli"],["market","furniture"],["civic","college"],["home","park","college"],["home","logistics","office"]];
+ const roads=routeIds.map(r=>`<polyline points="${r.filter(id=>visible.some(p=>p.id===id)).map(id=>{const p=mapPoint(id);return `${p.x},${p.y}`}).join(" ")}"/>`).join("");
+ const nodes=visible.map(p=>`<button class="city-map-node ${p.id===game.city.locationId?"is-here":""} ${p.id===selected.id?"is-selected":""}" style="left:${mapPoint(p.id).x}%;top:${mapPoint(p.id).y}%" data-map-node="${p.id}"><i></i><span>${p.name}</span></button>`).join("");
  const zone=(id:string)=>neighbourhoods.find(n=>n.id===(id==="home"?game.city.homeNeighbourhood:(cityLocations.find(x=>x.id===id)?.neighbourhood??"residential")))?.zone??1;
- const distance=Math.abs(zone(current.id)-zone(selected.id)); const walk=5+distance*9; const bus=3+distance*4; const fare=2+distance*.75;
+ const distance=mapDistance(current.id,selected.id); const walk=Math.max(3,Math.round(4+distance*7)); const bus=Math.max(2,Math.round(2+distance*3)); const fare=Number((1.5+distance*.55).toFixed(2));
  const service=cityService(selected.id); const property=propertyForLocation(selected.id);
  const interior=property?propertyInteriorView(property):"";
  const market=selected.id==="market"?`<div class="city-popup-actions"><p>Pantry: <strong>${game.groceries} portions</strong></p><button data-buy-groceries="5" ${game.running||game.active||game.cash<20?"disabled":""}>Buy 5 · €20</button><button data-buy-groceries="12" ${game.running||game.active||game.cash<42?"disabled":""}>Buy 12 · €42</button></div>`:"";
@@ -460,10 +466,10 @@ function render() {
     if(game.active || game.running) return;
     const destination=cityLocations.find(x=>x.id===b.dataset.travel); if(!destination || destination.id===game.city.locationId) return;
     const from=cityLocations.find(x=>x.id===game.city.locationId) ?? cityLocations[0];
-    const fromZone=neighbourhoods.find(n=>n.id===(from.id==="home"?game.city.homeNeighbourhood:from.neighbourhood))?.zone ?? 1;
-    const toZone=neighbourhoods.find(n=>n.id===(destination.id==="home"?game.city.homeNeighbourhood:destination.neighbourhood))?.zone ?? 1;
-    const distance=Math.abs(toZone-fromZone); const mode=b.dataset.mode==="bus"?"bus":"walk";
-    const minutes=mode==="bus"?3+distance*4:5+distance*9; const fare=mode==="bus"?2+distance*.75:0;
+    const homeAnchors:Record<string,{x:number;y:number}>={centre:{x:50,y:38},residential:{x:42,y:54},suburbs:{x:25,y:28},industrial:{x:76,y:70}};
+    const point=(p:CityLocation)=>p.id==="home"?(homeAnchors[game.city.homeNeighbourhood]??homeAnchors.residential):{x:p.x,y:p.y};
+    const a=point(from),z=point(destination); const distance=Math.hypot(a.x-z.x,a.y-z.y)/10; const mode=b.dataset.mode==="bus"?"bus":"walk";
+    const minutes=mode==="bus"?Math.max(2,Math.round(2+distance*3)):Math.max(3,Math.round(4+distance*7)); const fare=mode==="bus"?Number((1.5+distance*.55).toFixed(2)):0;
     if(game.cash<fare) return; game.cash-=fare; tickNeeds(minutes); advanceClock(minutes); game.city.locationId=destination.id; game.city.selectedLocationId=destination.id;
     addLog(`Travelled to ${destination.name} by ${mode} (${minutes} min, €${fare.toFixed(2)}).`); save(); render();
   }));
