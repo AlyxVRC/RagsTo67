@@ -42,7 +42,7 @@ Implement `specs/ui.md`. Keep all current gameplay and the city node map; change
 ## T-002 · Promote the planned skills — done (codex; all catalogued skills tracked 0–100, grouped by category, negative polarity highlighted; save migration and QA added)
 Set every skill in `skills.json` to live in code (the designer will flip `status` once you confirm): character tracks all skills 0–100, Character page groups them by `category`, `polarity: "negative"` shown red. No new effects yet beyond XP gain from T-001.
 
-## T-003 · Housing listings, rent, bills, moving — doing (codex)
+## T-003 · Housing listings, rent, bills, moving — done (codex; all home listings and both letting agents surfaced; income/savings eligibility, deposit + first month, recurring rent/utilities, arrears, quality/prestige/fixtures, move-house routine, furniture relocation/storage, save migration and QA added)
 Implement `specs/housing.md` with `homes.json` + two letting agents (`letting_budget`, `letting_prime` in `locations.json` → flip to live when done). City popup for a letting agent lists its homes with rent, floor size, rooms, requirement met / why not, and a "Sign lease" action.
 
 ## T-004 · Competing shops (groceries, furniture) — open
