@@ -279,6 +279,15 @@ function educationView() {
  const cards=courses.map(c=>{const e=game.enrolments.find(x=>x.courseId===c.id);if(e&&e.period!==currentMonth()){e.period=currentMonth();e.monthHours=0;}const hours=e?e.progressMinutes/60:0;return `<article class="job-card"><div class="job-head"><div><strong>${c.title}</strong><small>${c.totalHours} total study hours · ${c.skill}</small></div><b>${e?`${e.monthHours.toFixed(1)} / ${c.monthlyHours} h this month`:"Not enrolled"}</b></div>${e?`<div class="course-progress"><i style="width:${Math.min(100,hours/c.totalHours*100)}%"></i></div><p>${hours.toFixed(1)} / ${c.totalHours} total hours · ${Math.max(0,c.monthlyHours-e.monthHours).toFixed(1)} monthly hours remaining.</p><button class="primary" data-select-course="${c.id}">${game.selectedCourseId===c.id?"Selected for study":"Select course"}</button><button class="text-button" data-drop-course="${c.id}">Withdraw</button>`:`<p>Monthly study target: ${c.monthlyHours} hours. Study at your own pace.</p><button class="primary" data-enrol-course="${c.id}">Enrol</button>`}</article>`;}).join("");
  return `<section class="panel course-card"><div class="panel-heading"><div><h1>Education</h1><p>Enrol in multiple courses and meet each monthly study target.</p></div><span>${game.enrolments.length} ENROLLED</span></div><div class="job-list">${cards}</div></section>`;
 }
+function cityService(id: string) {
+ const services: Record<string,{label:string;minutes:number;cost:number;description:string}> = {
+  deli:{label:"Buy and eat a meal",minutes:30,cost:12,description:"A fresh meal from the deli."},
+  cinema:{label:"Watch a film",minutes:120,cost:18,description:"A cinema visit and a proper break."},
+  park:{label:"Take a park walk",minutes:30,cost:0,description:"A little exercise and fresh air."},
+  college:{label:"Study in the library",minutes:60,cost:0,description:"A focused study session away from home."}
+ };
+ return services[id];
+}
 function cityView() {
  const current=cityLocations.find(x=>x.id===game.city.locationId) ?? cityLocations[0];
  const home=neighbourhoods.find(x=>x.id===game.city.homeNeighbourhood) ?? neighbourhoods[1];
@@ -288,7 +297,8 @@ function cityView() {
   const distance=Math.abs(zone-currentZone); const walk=5+distance*9; const bus=3+distance*4; const fare=2+distance*.75;
   return `<article class="city-place"><div class="city-place-top"><div><strong>${place.name}</strong><small>${place.kind} · ${neighbourhoods.find(n=>n.id===(place.id==="home"?game.city.homeNeighbourhood:place.neighbourhood))?.name}</small></div><span class="city-place-time">${walk} min walk</span></div><p>${place.description}</p><div class="city-travel-actions"><button data-travel="${place.id}" data-mode="walk" ${game.active||game.running?"disabled":""}>Walk · Free</button><button data-travel="${place.id}" data-mode="bus" ${game.active||game.running||game.cash<fare?"disabled":""}>Bus · €${fare.toFixed(2)} · ${bus} min</button></div></article>`;
  }).join("");
- return `<section class="panel city-current"><div class="panel-heading"><div><h1>Your location</h1><p>Travel takes game time and affects your needs.</p></div><span class="city-live">YOU ARE HERE</span></div><strong>${current.name}</strong><small>${current.kind} · ${neighbourhoods.find(n=>n.id===(current.id==="home"?game.city.homeNeighbourhood:current.neighbourhood))?.name}</small></section>
+ const currentService=cityService(current.id);
+ return `<section class="panel city-current"><div class="panel-heading"><div><h1>Your location</h1><p>Travel takes game time and affects your needs.</p></div><span class="city-live">YOU ARE HERE</span></div><strong>${current.name}</strong><small>${current.kind} · ${neighbourhoods.find(n=>n.id===(current.id==="home"?game.city.homeNeighbourhood:current.neighbourhood))?.name}</small>${currentService?`<div class="city-current-service"><span>${currentService.description}</span><button data-city-service="${current.id}" ${game.running||game.active||game.cash<currentService.cost?"disabled":""}>${currentService.label}${currentService.cost?` · €${currentService.cost}`:" · Free"}</button></div>`:""}</section>
  <section class="panel city-home"><div class="panel-heading"><div><h2>Home neighbourhood</h2><p>Choose where your apartment is located.</p></div></div><div class="city-neighbourhoods">${neighbourhoods.map(n=>`<button class="city-neighbourhood ${n.id===home.id?"selected":""}" data-home-neighbourhood="${n.id}"><strong>${n.name}</strong><small>${n.character}</small><span>Indicative rent €${n.rent}/month</span></button>`).join("")}</div></section>
  <section class="panel city-destinations"><div class="panel-heading"><div><h2>Places to visit</h2><p>Walk or take the bus. Travel time depends on neighbourhood distance.</p></div><span>${cityLocations.length-1} PLACES</span></div><div class="city-place-list">${destinationCards}</div>${game.running||game.active?`<p class="page-note">Pause the simulation and finish your current activity before travelling.</p>`:""}</section>`;
 }
@@ -343,6 +353,16 @@ function render() {
     game.city.homeNeighbourhood=id!;
     if(game.city.locationId==="home") addLog(`You moved your home base to ${neighbourhoods.find(n=>n.id===id)!.name}.`);
     save(); render();
+  }));
+  app.querySelectorAll<HTMLButtonElement>("[data-city-service]").forEach(b => b.addEventListener("click", () => {
+    if(game.running || game.active || b.dataset.cityService!==game.city.locationId) return;
+    const id=b.dataset.cityService!; const service=cityService(id); if(!service || game.cash<service.cost) return;
+    game.cash-=service.cost; tickNeeds(service.minutes); advanceClock(service.minutes);
+    if(id==="deli" && "hunger" in game.needs) game.needs.hunger=clamp(game.needs.hunger+30);
+    if(id==="cinema"){ if("mood" in game.needs) game.needs.mood=clamp(game.needs.mood+25); if("comfort" in game.needs) game.needs.comfort=clamp(game.needs.comfort+16); }
+    if(id==="park"){ if("mood" in game.needs) game.needs.mood=clamp(game.needs.mood+12); if("comfort" in game.needs) game.needs.comfort=clamp(game.needs.comfort+8); gainSkill("fitness",1); }
+    if(id==="college"){ if("stimulation" in game.needs) game.needs.stimulation=clamp(game.needs.stimulation+15); if("routine" in game.needs) game.needs.routine=clamp(game.needs.routine+4); gainSkill("discipline",1); gainSkill("business",2); }
+    addLog(`${service.label} at ${cityLocations.find(x=>x.id===id)?.name}. ${service.minutes} minutes${service.cost?`, €${service.cost.toFixed(2)}`:""}.`); save(); render();
   }));
   app.querySelectorAll<HTMLButtonElement>("[data-travel]").forEach(b => b.addEventListener("click", () => {
     if(game.active || game.running) return;
