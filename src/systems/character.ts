@@ -1,5 +1,5 @@
 import { liveNeeds, liveTraits, liveQualifications, liveCourses } from "../data";
-import type { SkillKey, SkillLevels } from "./skills";
+import { trackedSkillKeys, type SkillKey, type SkillLevels } from "./skills";
 
 export type TraitId = string;
 export type QualificationId = string;
@@ -41,7 +41,7 @@ export function startingNeeds(traits: TraitId[]): Record<NeedKey, number> {
 
 const baseStartingSkills: SkillLevels = { discipline: 8, accounting: 0, cooking: 5, fitness: 10, business: 0, communication: 5 };
 export function startingSkillLevels(traits: TraitId[]): SkillLevels {
-  const levels: SkillLevels = Object.fromEntries(Object.keys(baseStartingSkills).map(key => [key, baseStartingSkills[key]]));
+  const levels: SkillLevels = Object.fromEntries(trackedSkillKeys.map(key => [key, baseStartingSkills[key] ?? 0]));
   for (const trait of traits) {
     for (const [key, adjustment] of Object.entries(traitInfo[trait]?.startingSkills ?? {})) {
       if (!(key in levels)) continue;

@@ -158,3 +158,9 @@ body{background:var(--bg);color:var(--text);overflow-x:hidden}
 .refit-time-row .refit-controls{gap:4px}
 .refit-time-row .refit-controls button,.refit-time-row .refit-controls select{min-height:44px}
 @media(max-width:390px){.refit-identity-row .refit-brand{font-size:12px}.refit-home-line{gap:3px}.refit-home-line small{font-size:7px}.refit-time-row{gap:4px}.refit-time-row .refit-controls button{min-width:48px;padding:0 6px}.refit-time-row .refit-controls select{min-width:48px}}
+
+/* T-002: negative-polarity skills are clearly marked as adverse. */
+#panel .skill-negative span,#panel .skill-negative b{color:var(--bad)}
+#panel .skill-negative .skill-track i{background:var(--bad)}
+#panel .skill-category{margin-top:12px}
+#panel .skill-category h3{margin:0 0 7px;color:var(--dim);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
