@@ -253,6 +253,7 @@ function render() {
   app.querySelectorAll<HTMLSelectElement>("[data-variant]").forEach(s => s.addEventListener("change", () => { const a = game.actions.find(x => x.id === s.dataset.variant)!; a.selectedVariant = s.value; save(); render(); }));
   app.querySelectorAll<HTMLButtonElement>("[data-do]").forEach(b => b.addEventListener("click", () => { if (!game.active) { startActivity(game.actions.find(x => x.id === b.dataset.do)!); render(); } }));
   app.querySelector<HTMLButtonElement>("#run")!.addEventListener("click", toggleRun);
+  app.querySelector<HTMLButtonElement>("#home-run")?.addEventListener("click", toggleRun);
   app.querySelector<HTMLSelectElement>("#speed")!.addEventListener("change", e => { game.speed = Number((e.target as HTMLSelectElement).value); save(); });
   app.querySelector<HTMLButtonElement>("#reset")?.addEventListener("click", () => { if (confirm("Reset your OpenLate save?")) { stopRun(); game = structuredClone(initial); save(); render(); } });
 }
