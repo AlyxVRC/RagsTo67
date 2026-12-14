@@ -165,7 +165,7 @@ assert.ok(skillCatalog.length > 0, "skill catalog is populated");
 assert.match(source, /trackedSkillKeys\.map\(key => \[key, Math\.max\(0, Math\.min\(100, Number\(parsed\.skillLevels/, "existing saves migrate all skill levels into the 0–100 range");
 assert.match(source, /new Set\(Object\.values\(skillCategories\)\)/, "Character groups skills by catalog category");
 assert.match(source, /negativeSkillKeys\.has\(key\) \? " skill-negative"/, "negative-polarity skills receive a distinct class");
-assert.match(refitStyles, /\.skill-negative span,\.skill-negative b\{color:var\(--bad\)\}/, "negative skills use the adverse color token");
+assert.ok(refitStyles.includes(".skill-negative span,#panel .skill-negative b{color:var(--bad)}"), "negative skills use the adverse color token");
 assert.match(refitStyles, /\.skill-negative \.skill-track i\{background:var\(--bad\)\}/, "negative skill bars use the adverse color token");
 const skillSystem = await readFile("src/systems/skills.ts", "utf8");
 assert.match(skillSystem, /allSkills\.map\(skill => \[skill\.id, skill\.label\]\)/, "all catalogued skills, including planned skills, are tracked");
