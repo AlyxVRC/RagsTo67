@@ -20,7 +20,7 @@ type Enrolment = { courseId: string; progressMinutes: number; monthHours: number
 type ActivityStats = Record<string, { totalMinutes: number; sessions: number }>;
 type CityMapData = { seed: number; positions: Record<string,{x:number;y:number}>; roads: [string,string][]; bends: Record<string,number> };
 type CityState = { homeNeighbourhood: string; locationId: string; selectedLocationId?: string; map: CityMapData; travel?: { target: string; remaining: number; total: number } };
-type CityLocation = { id: string; name: string; neighbourhood: string; kind: string; description: string; x: number; y: number };
+type CityLocation = { id: string; name: string; neighbourhood: string; kind: string; companyType?: string; description: string; x: number; y: number };
 type PropertyRoom = { id: string; name: string; floorSize: number; furniture: string[] };
 type Property = { id: string; name: string; kind: "home" | "office"; floorSize: number; owned: boolean; furniture: string[]; rooms: PropertyRoom[] };
 type FurnitureItem = { id: string; name: string; area: number; price: number; description: string; buff: string };
@@ -321,7 +321,7 @@ const neighbourhoods = [
  { id: "suburbs", name: "Outer Suburbs", character: "Quieter streets with more space.", zone: 2, rent: 480 },
  { id: "industrial", name: "Industrial Quarter", character: "Warehouses, workshops and logistics.", zone: 3, rent: 520 }
 ];
-const cityLocations: CityLocation[] = liveLocations.map((item:any)=>({id:item.id,name:item.name,neighbourhood:item.neighbourhood,kind:item.kind,description:item.description,x:item.x,y:item.y}));
+const cityLocations: CityLocation[] = liveLocations.map((item:any)=>({id:item.id,name:item.name,neighbourhood:item.neighbourhood,kind:item.kind,companyType:item.companyType??item.kind,description:item.description,x:item.x,y:item.y}));
 function moveHomeToNeighbourhood(id:string) {
  const anchors:Record<string,{x:number;y:number}>={centre:{x:52,y:43},residential:{x:31,y:61},suburbs:{x:22,y:22},industrial:{x:79,y:73}};
  const anchor=anchors[id]; if(!anchor)return;
@@ -446,9 +446,12 @@ function lifeView() {
  const log=game.log.slice(0,50).map(line=>feedItem("·",line,"Life")).join("");
  return `<div class="life-stack">${characterView()}${workView()}${educationView()}<section class="panel"><div class="panel-heading"><div><h2>Activity log</h2><p>Recent events and completed activities</p></div><span>${Math.min(50,game.log.length)} / 50</span></div><div class="feed-list">${log || '<p class="page-note">No activity yet.</p>'}</div></section></div>`;
 }
+let cityDirectoryFilter = "all";
 function cityDirectoryView() {
  const places=cityLocations.filter(p=>p.id!=="office"||game.properties.some(x=>x.id==="office"));
- return `<section class="panel city-directory"><div class="panel-heading"><div><h2>Places</h2><p>Choose a destination to view its services and travel options.</p></div></div><div class="city-directory-list">${places.map(p=>`<button class="city-directory-item" data-city-list="${p.id}"><span><strong>${p.name}</strong><small>${p.kind} · ${neighbourhoods.find(n=>n.id===p.neighbourhood)?.name??p.neighbourhood}</small></span><b>${p.id===game.city.locationId?"HERE":"OPEN"}</b></button>`).join("")}</div></section>`;
+ const types=["all",...new Set(places.map(p=>p.companyType??p.kind))];
+ const visible=places.filter(p=>cityDirectoryFilter==="all"||(p.companyType??p.kind)===cityDirectoryFilter).sort((a,b)=>cityRouteDistance(game.city.locationId,a.id,game.city.homeNeighbourhood)-cityRouteDistance(game.city.locationId,b.id,game.city.homeNeighbourhood));
+ return `<section class="panel city-directory"><div class="panel-heading"><div><h2>Places</h2><p>Nearby destinations, sorted by walking distance.</p></div></div><div class="city-filter-chips">${types.map(type=>`<button data-city-filter="${type}" aria-pressed="${cityDirectoryFilter===type}">${type==="all"?"All":type.replace(/_/g," ")}</button>`).join("")}</div><div class="city-directory-list">${visible.map(p=>`<button class="city-directory-item" data-city-list="${p.id}"><span><strong>${p.name}</strong><small>${p.kind} · ${neighbourhoods.find(n=>n.id===p.neighbourhood)?.name??p.neighbourhood}</small></span><b>${p.id===game.city.locationId?"HERE":`${Math.max(3,Math.round(4+cityRouteDistance(game.city.locationId,p.id,game.city.homeNeighbourhood)*7))} MIN`}</b></button>`).join("")}</div></section>`;
 }
 function placeholderView(page: string) {
  const descriptions: Record<string,string> = { city: "Explore neighbourhoods, destinations, shops and transport here." };
@@ -560,6 +563,7 @@ function render() {
   setupCityMapGestures();
   if (activePage === "home") bindDashboard(app);
   app.querySelectorAll<HTMLButtonElement>("[data-city-list]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.cityList;if(id){selectMapNode(id);}}));
+  app.querySelectorAll<HTMLButtonElement>("[data-city-filter]").forEach(b=>b.addEventListener("click",()=>{cityDirectoryFilter=b.dataset.cityFilter??"all";render();}));
   app.querySelectorAll<HTMLButtonElement>("[data-apply]").forEach(b => b.addEventListener("click", () => { const job = jobs.find(x => x.id === b.dataset.apply); if (!job || game.employments.some(e => e.jobId === job.id) || !requirementMet(job.requires)) return; game.employments.push({ jobId: job.id, hours: 0, period: currentWeek(), totalHours: 0, level: 0 }); game.jobId = game.jobId ?? job.id; game.selectedJobId = job.id; game.workPerformance = 100; addLog(`Hired as ${job.title} at ${cityLocations.find(p=>p.id===job.employer)?.name ?? job.employer ?? "the employer"} (${job.weeklyHours} h/week).`); save(); render(); }));
   app.querySelectorAll<HTMLButtonElement>("[data-quit-job]").forEach(b => b.addEventListener("click", () => { const id=b.dataset.quitJob; const job=jobs.find(x=>x.id===id); if(id&&confirm(`Resign from ${job?.employer ?? "this job"}?`)){game.employments=game.employments.filter(e=>e.jobId!==id);if(game.selectedJobId===id)game.selectedJobId=game.employments[0]?.jobId??null;game.jobId=game.employments[0]?.jobId??null;addLog(`You resigned from ${job?.employer??"your job"}.`);save();render();} }));
   app.querySelectorAll<HTMLButtonElement>("[data-select-job]").forEach(b=>b.addEventListener("click",()=>{game.selectedJobId=b.dataset.selectJob??null;save();render();}));
