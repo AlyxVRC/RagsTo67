@@ -274,6 +274,33 @@ const cityLocations: CityLocation[] = [
  { id: "furniture", name: "Home & Office Furnishings", neighbourhood: "centre", kind: "Furniture store", description: "Furniture for apartments, houses and offices.", x: 64, y: 47 },
  { id: "office", name: "Your Office", neighbourhood: "industrial", kind: "Property", description: "Your own business premises and workspace.", x: 89, y: 83 }
 ];
+const cityHomeCoordinates:Record<string,{x:number;y:number}> = {
+ centre:{x:50,y:38}, residential:{x:42,y:54}, suburbs:{x:25,y:28}, industrial:{x:76,y:70}
+};
+const cityRoadLinks:[string,string][] = [
+ ["home","market"],["market","civic"],["civic","cinema"],["home","deli"],
+ ["market","furniture"],["civic","college"],["home","park"],["park","college"],
+ ["home","logistics"],["logistics","office"]
+];
+function cityRouteDistance(fromId:string,toId:string,homeNeighbourhood:string):number {
+ const point=(id:string)=>id==="home"?(cityHomeCoordinates[homeNeighbourhood]??cityHomeCoordinates.residential):cityLocations.find(p=>p.id===id);
+ const distances=new Map<string,number>([[fromId,0]]); const pending=new Set(cityLocations.map(p=>p.id));
+ while(pending.size){
+  let current:string|undefined; let best=Infinity;
+  for(const id of pending){const d=distances.get(id)??Infinity;if(d<best){best=d;current=id;}}
+  if(!current||!Number.isFinite(best)) break;
+  if(current===toId) return best/10;
+  pending.delete(current);
+  for(const [a,b] of cityRoadLinks){
+   const next=a===current?b:b===current?a:null;
+   if(!next||!pending.has(next)) continue;
+   const p=point(current),q=point(next); if(!p||!q) continue;
+   const candidate=best+Math.hypot(p.x-q.x,p.y-q.y);
+   if(candidate<(distances.get(next)??Infinity)) distances.set(next,candidate);
+  }
+ }
+ return 0;
+}
 const furnitureCatalog: FurnitureItem[] = [
  { id: "bed", name: "Bed", area: 5, price: 350, description: "A proper bed improves sleep and recovery.", buff: "Sleep restores extra energy and comfort." },
  { id: "desk", name: "Work desk", area: 2, price: 180, description: "A dedicated workspace for focused study and planning.", buff: "Study and planning build skills faster." },
@@ -334,15 +361,14 @@ function cityView() {
  const officeOwned=game.properties.some(p=>p.id==="office");
  const visible=cityLocations.filter(x=>x.id!=="office"||officeOwned);
  const selected=visible.find(x=>x.id===game.city.selectedLocationId) ?? current;
- const homeAnchors:Record<string,{x:number;y:number}>={centre:{x:50,y:38},residential:{x:42,y:54},suburbs:{x:25,y:28},industrial:{x:76,y:70}};
- const homePoint=homeAnchors[game.city.homeNeighbourhood]??homeAnchors.residential;
+ const homePoint=cityHomeCoordinates[game.city.homeNeighbourhood]??cityHomeCoordinates.residential;
  const pos:Record<string,{x:number;y:number}>=Object.fromEntries(cityLocations.map(p=>[p.id,p.id==="home"?homePoint:{x:p.x,y:p.y}]));
  const allX=visible.map(p=>pos[p.id].x),allY=visible.map(p=>pos[p.id].y);
  const minX=Math.min(...allX)-8,maxX=Math.max(...allX)+8,minY=Math.min(...allY)-8,maxY=Math.max(...allY)+8;
  const mapPoint=(id:string)=>({x:7+(pos[id].x-minX)/(maxX-minX)*86,y:7+(pos[id].y-minY)/(maxY-minY)*86});
- const mapDistance=(a:string,b:string)=>{const p=pos[a],q=pos[b];return Math.hypot(p.x-q.x,p.y-q.y)/10};
- const routeIds=[["home","market","civic","cinema"],["home","deli"],["market","furniture"],["civic","college"],["home","park","college"],["home","logistics","office"]];
- const roads=routeIds.map(r=>`<polyline points="${r.filter(id=>visible.some(p=>p.id===id)).map(id=>{const p=mapPoint(id);return `${p.x},${p.y}`}).join(" ")}"/>`).join("");
+ const mapDistance=(a:string,b:string)=>cityRouteDistance(a,b,game.city.homeNeighbourhood);
+
+ const roads=cityRoadLinks.filter(([a,b])=>visible.some(p=>p.id===a)&&visible.some(p=>p.id===b)).map(([a,b])=>{const p=mapPoint(a),q=mapPoint(b);return `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}"/>`;}).join("");
  const nodes=visible.map(p=>`<button class="city-map-node ${p.id===game.city.locationId?"is-here":""} ${p.id===selected.id?"is-selected":""}" style="left:${mapPoint(p.id).x}%;top:${mapPoint(p.id).y}%" data-map-node="${p.id}"><i></i><span>${p.name}</span></button>`).join("");
  const distance=mapDistance(current.id,selected.id); const walk=Math.max(3,Math.round(4+distance*7)); const bus=Math.max(2,Math.round(2+distance*3)); const fare=Number((1.5+distance*.55).toFixed(2));
  const service=cityService(selected.id); const property=propertyForLocation(selected.id);
@@ -465,9 +491,7 @@ function render() {
     if(game.active || game.running) return;
     const destination=cityLocations.find(x=>x.id===b.dataset.travel); if(!destination || destination.id===game.city.locationId) return;
     const from=cityLocations.find(x=>x.id===game.city.locationId) ?? cityLocations[0];
-    const homeAnchors:Record<string,{x:number;y:number}>={centre:{x:50,y:38},residential:{x:42,y:54},suburbs:{x:25,y:28},industrial:{x:76,y:70}};
-    const point=(p:CityLocation)=>p.id==="home"?(homeAnchors[game.city.homeNeighbourhood]??homeAnchors.residential):{x:p.x,y:p.y};
-    const a=point(from),z=point(destination); const distance=Math.hypot(a.x-z.x,a.y-z.y)/10; const mode=b.dataset.mode==="bus"?"bus":"walk";
+    const distance=cityRouteDistance(from.id,destination.id,game.city.homeNeighbourhood); const mode=b.dataset.mode==="bus"?"bus":"walk";
     const minutes=mode==="bus"?Math.max(2,Math.round(2+distance*3)):Math.max(3,Math.round(4+distance*7)); const fare=mode==="bus"?Number((1.5+distance*.55).toFixed(2)):0;
     if(game.cash<fare) return; game.cash-=fare; tickNeeds(minutes); advanceClock(minutes); game.city.locationId=destination.id; game.city.selectedLocationId=destination.id;
     addLog(`Travelled to ${destination.name} by ${mode} (${minutes} min, €${fare.toFixed(2)}).`); save(); render();
