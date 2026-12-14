@@ -1,7 +1,7 @@
 import "./style.css";
 import { addSkill, decaySkills, skillNames, type SkillKey } from "./systems/skills";
 
-type Priority = 1 | 2 | 3 | 4 | null;
+type Priority = 0 | 1 | 2 | 3 | 4;
 type NeedKey = "hunger" | "energy" | "hygiene" | "mood";
 
 type Variant = { id: string; label: string; minutes: number; cost: number; effects: Partial<Record<NeedKey, number>>; skill?: number };
@@ -31,7 +31,7 @@ function load(): Game {
     const saved = localStorage.getItem("openlate-save");
     if (saved) {
       const parsed = JSON.parse(saved) as Partial<Game>;
-      return { ...structuredClone(initial), ...parsed, actions: parsed.actions?.length ? parsed.actions : makeActions(), speed: parsed.speed ?? 1, active: parsed.active ?? null, courseMinutes: parsed.courseMinutes ?? 0, diplomaEarned: parsed.diplomaEarned ?? false, skillLevels: parsed.skillLevels ?? structuredClone(initial.skillLevels) };
+      return { ...structuredClone(initial), ...parsed, actions: parsed.actions?.length ? parsed.actions.map(a => ({ ...a, priority: (a.priority ?? 0) as Priority })) : makeActions(), speed: parsed.speed ?? 1, active: parsed.active ?? null, courseMinutes: parsed.courseMinutes ?? 0, diplomaEarned: parsed.diplomaEarned ?? false, skillLevels: parsed.skillLevels ?? structuredClone(initial.skillLevels) };
     }
   } catch {}
   return structuredClone(initial);
@@ -67,7 +67,7 @@ function canStart(a: Action) {
   return true;
 }
 function chooseAction() {
-  return game.actions.filter(a => a.priority !== null && canStart(a)).sort((a, b) => (a.priority! - b.priority!) || a.name.localeCompare(b.name))[0];
+  return game.actions.filter(a => a.priority > 0 && canStart(a)).sort((a, b) => a.priority - b.priority || a.name.localeCompare(b.name))[0];
 }
 function startActivity(a: Action, automatic = false) {
   if (game.active || !canStart(a)) return;
@@ -125,7 +125,7 @@ function needBar(key: NeedKey, label: string) {
   return `<div class="need"><div><span>${label}</span><b>${value}%</b></div><div class="bar"><i class="${tone}" style="width:${value}%"></i></div></div>`;
 }
 function priorityControl(a: Action) {
-  return `<div class="priorities" role="group" aria-label="Priority for ${a.name}">${[null,1,2,3,4].map(p => `<button class="priority ${a.priority === p ? "chosen" : ""}" data-priority="${p ?? "none"}" data-action="${a.id}" aria-pressed="${a.priority === p}">${p ?? "—"}</button>`).join("")}</div>`;
+  return `<div class="priorities" role="group" aria-label="Priority for ${a.name}">${[0,1,2,3,4].map(p => `<button class="priority ${a.priority === p ? "chosen" : ""}" data-priority="${p}" data-action="${a.id}" aria-pressed="${a.priority === p}">${p}</button>`).join("")}</div>`;
 }
 function actionCard(a: Action) {
   const v = selected(a);
@@ -140,7 +140,7 @@ let activePage = "home";
 const pageTitles: Record<string, string> = { home: "Overview", priorities: "Daily priorities", character: "Character", education: "Education", work: "Work", city: "City", finance: "Finance" };
 function prioritySummary() {
   const counts = [1,2,3,4].map(p => game.actions.filter(a => a.priority === p).length);
-  return `<div class="priority-summary">${counts.map((count,i) => `<div class="priority-stat"><b>${count}</b><span>Priority ${i+1}</span></div>`).join("")}<div class="priority-stat muted"><b>${game.actions.filter(a => a.priority === null).length}</b><span>Disabled</span></div></div>`;
+  return `<div class="priority-summary">${counts.map((count,i) => `<div class="priority-stat"><b>${count}</b><span>Priority ${i+1}</span></div>`).join("")}<div class="priority-stat muted"><b>${game.actions.filter(a => a.priority === 0).length}</b><span>Disabled</span></div></div>`;
 }
 function feedItem(icon: string, title: string, detail: string, tag = "") {
   return `<article class="feed-item"><span class="feed-icon">${icon}</span><div class="feed-copy"><strong>${title}</strong><small>${detail}</small></div>${tag ? `<span class="feed-tag">${tag}</span>` : ""}</article>`;
@@ -163,7 +163,7 @@ function dashboardView() {
 function prioritiesView() {
   const groups = [...new Set(game.actions.map(a => a.category))];
   return `<section class="panel priority-guide"><div class="panel-heading"><div><h1>Automatic activity priorities</h1><p>Lower numbers are chosen first when you're free.</p></div></div>
-    <div class="priority-legend"><span><b>1</b> Highest</span><span><b>2</b> High</span><span><b>3</b> Normal</span><span><b>4</b> Low</span><span><b>—</b> Off</span></div>
+    <div class="priority-legend"><span><b>1</b> Highest</span><span><b>2</b> High</span><span><b>3</b> Normal</span><span><b>4</b> Low</span><span><b>0</b> None</span></div>
     ${prioritySummary()}
   </section>
   ${groups.map(group => `<section class="group priority-group"><h2>${group}</h2>${game.actions.filter(a => a.category === group).map(actionCard).join("")}</section>`).join("")}
@@ -190,14 +190,14 @@ function render() {
     <section class="status-strip"><div class="needs">${needBar("energy","Energy")}${needBar("hunger","Hunger")}${needBar("hygiene","Hygiene")}${needBar("mood","Mood")}</div>
       <div class="hero"><div class="activity-info"><small>CURRENT ACTIVITY</small><strong>${game.current}</strong><span>${game.active ? `${Math.ceil(game.active.remaining)} min remaining` : "Ready for the next activity"}</span>${game.active ? `<div class="activity-progress"><i style="width:${progress}%"></i></div>` : ""}</div><div class="time-controls"><button id="run" class="primary">${game.running ? "Pause" : "Play"}</button><label>Speed<select id="speed">${[1,2,5,10,30,60].map(s => `<option value="${s}" ${game.speed === s ? "selected" : ""}>${s}×</option>`).join("")}</select></label></div></div>
     </section>
-    <div class="workspace"><aside class="side-nav"><div class="nav-caption">GAME</div>${[["home","⌂","Overview"],["priorities","◎","Priorities"],["character","♙","Character"],["education","▤","Education"],["work","▣","Work"],["city","⌖","City"],["finance","€","Finance"]].map(([id,icon,label]) => `<button data-page="${id}" class="${activePage===id?"active":""}"><span>${icon}</span>${label}${id==="priorities"?`<em>${game.actions.filter(a=>a.priority!==null).length}</em>`:""}</button>`).join("")}<div class="nav-foot"><button id="reset" class="text-button">Reset save</button></div></aside>
+    <div class="workspace"><aside class="side-nav"><div class="nav-caption">GAME</div>${[["home","⌂","Overview"],["priorities","◎","Priorities"],["character","♙","Character"],["education","▤","Education"],["work","▣","Work"],["city","⌖","City"],["finance","€","Finance"]].map(([id,icon,label]) => `<button data-page="${id}" class="${activePage===id?"active":""}"><span>${icon}</span>${label}${id==="priorities"?`<em>${game.actions.filter(a=>a.priority>0).length}</em>`:""}</button>`).join("")}<div class="nav-foot"><button id="reset" class="text-button">Reset save</button></div></aside>
       <section class="page-area"><div class="mobile-page-title"><span>${pageTitles[activePage] ?? "Overview"}</span><button data-page="priorities">◎ Priorities</button></div>${pageContent}</section>
     </div>
     <nav class="bottom-nav">${[["home","⌂","Home"],["priorities","◎","Priorities"],["character","♙","Person"],["work","▣","Work"],["city","⌖","City"]].map(([id,icon,label]) => `<button data-page="${id}" class="${activePage===id?"active":""}"><span>${icon}</span><small>${label}</small></button>`).join("")}</nav>
     <footer><span>OpenLate · Web prototype</span><span>Autosaved</span></footer>
   </main>`;
   app.querySelectorAll<HTMLButtonElement>("[data-page]").forEach(b => b.addEventListener("click", () => { activePage = b.dataset.page ?? "home"; render(); }));
-  app.querySelectorAll<HTMLButtonElement>("[data-priority]").forEach(b => b.addEventListener("click", () => { const a = game.actions.find(x => x.id === b.dataset.action)!; a.priority = b.dataset.priority === "none" ? null : Number(b.dataset.priority) as Priority; save(); render(); }));
+  app.querySelectorAll<HTMLButtonElement>("[data-priority]").forEach(b => b.addEventListener("click", () => { const a = game.actions.find(x => x.id === b.dataset.action)!; a.priority = Number(b.dataset.priority) as Priority; save(); render(); }));
   app.querySelectorAll<HTMLSelectElement>("[data-variant]").forEach(s => s.addEventListener("change", () => { const a = game.actions.find(x => x.id === s.dataset.variant)!; a.selectedVariant = s.value; save(); render(); }));
   app.querySelectorAll<HTMLButtonElement>("[data-do]").forEach(b => b.addEventListener("click", () => { if (!game.active) { startActivity(game.actions.find(x => x.id === b.dataset.do)!); render(); } }));
   app.querySelector<HTMLButtonElement>("#run")!.addEventListener("click", toggleRun);
