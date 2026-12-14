@@ -151,3 +151,19 @@
 .activity-average{margin-bottom:10px}
 .status-strip .needs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
 @media(max-width:620px){.status-strip .needs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.activity-bar-row{grid-template-columns:minmax(68px,88px) minmax(0,1fr) 43px;gap:6px}.activity-bars{gap:8px}}
+
+/* Finance page */
+.finance-summary{display:grid;grid-template-columns:1fr;gap:7px;margin-bottom:9px}
+.finance-total{background:linear-gradient(135deg,#24213b,#151c28);border-color:#49406f}
+.finance-total>span,.finance-balance>span{display:block;color:#a99be7;font-size:8px;font-weight:800;letter-spacing:.12em}
+.finance-total>strong{display:block;margin:6px 0 3px;font-size:25px;letter-spacing:-.7px}
+.finance-total>small,.finance-balance>small{color:#929db0;font-size:9px}
+.finance-balances{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.finance-balance>strong{display:block;margin:6px 0 3px;font-size:16px}
+.finance-balance>span{color:#929db0}
+.finance-transfer,.finance-history{margin-top:9px}
+.finance-amount{display:flex;flex-direction:column;gap:5px;color:#aab5c7;font-size:9px}
+.finance-amount input{width:100%;padding:10px;border:1px solid #354258;border-radius:8px;background:#101722;color:#f1f3f8;font-size:14px}
+.finance-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.finance-button{padding:10px 8px;border:1px solid #7563bb;border-radius:8px;background:#7659d8;color:#fff;font-size:10px;font-weight:750}
+.finance-button.secondary{border-color:#344157;background:#202a3b;color:#d4dbea}
