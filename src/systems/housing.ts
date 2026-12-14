@@ -1,6 +1,6 @@
 export type HousingJob = { wage: number; weeklyHours: number; levels?: { payMult: number }[] };
 export type HousingEmployment = { jobId: string; level: number };
-export type HousingRoom = { id: string; floorSize: number; furniture: string[] };
+export type HousingRoom = { id: string; name: string; floorSize: number; furniture: string[] };
 export type HousingFurniture = { id: string; area: number; rooms?: string[] };
 
 export function monthlyIncome(employments: HousingEmployment[], jobs: HousingJob[]): number {
