@@ -1,5 +1,6 @@
 import "./style.css";
 import { addSkill, decaySkills, skillNames, type SkillKey } from "./systems/skills";
+import { activityInterest, learningMultiplier, traitInfo, type TraitId, type QualificationId } from "./systems/character";
 
 type Priority = 0 | 1 | 2 | 3 | 4;
 type NeedKey = "hunger" | "energy" | "hygiene" | "mood";
@@ -7,7 +8,7 @@ type NeedKey = "hunger" | "energy" | "hygiene" | "mood";
 type Variant = { id: string; label: string; minutes: number; cost: number; effects: Partial<Record<NeedKey, number>>; skill?: number };
 type Action = { id: string; name: string; category: string; priority: Priority; variants: Variant[]; selectedVariant: string };
 type ActiveActivity = { actionId: string; variantId: string; remaining: number; total: number };
-type Game = { day: number; minute: number; cash: number; bank: number; needs: Record<NeedKey, number>; skills: number; skillLevels: Record<SkillKey, number>; running: boolean; speed: number; current: string; active: ActiveActivity | null; courseMinutes: number; diplomaEarned: boolean; log: string[]; actions: Action[] };
+type Game = { traits: TraitId[]; qualifications: QualificationId[]; day: number; minute: number; cash: number; bank: number; needs: Record<NeedKey, number>; skills: number; skillLevels: Record<SkillKey, number>; running: boolean; speed: number; current: string; active: ActiveActivity | null; courseMinutes: number; diplomaEarned: boolean; log: string[]; actions: Action[] };
 
 const variant = (id: string, label: string, minutes: number, cost: number, effects: Partial<Record<NeedKey, number>>, skill = 0): Variant => ({ id, label, minutes, cost, effects, skill });
 const makeActions = (): Action[] => [
@@ -19,7 +20,7 @@ const makeActions = (): Action[] => [
   { id: "workout", name: "Workout", category: "Personal development", priority: 3, selectedVariant: "normal", variants: [variant("hard", "Intense", 60, 5, { energy: -26, hunger: -15, mood: 8 }, 5), variant("normal", "Normal", 40, 3, { energy: -15, hunger: -9, mood: 5 }, 3), variant("light", "Light", 20, 0, { energy: -6, hunger: -4, mood: 2 }, 1)] },
   { id: "movie", name: "Watch a movie", category: "Entertainment", priority: 4, selectedVariant: "cinema", variants: [variant("cinema", "Cinema", 120, 18, { mood: 25, energy: -5 }), variant("home", "Watch at home", 100, 0, { mood: 12, energy: -3 })] }
 ];
-const initial: Game = { day: 1, minute: 8 * 60, cash: 180, bank: 820, needs: { hunger: 72, energy: 82, hygiene: 88, mood: 70 }, skills: 0, skillLevels: { discipline: 8, accounting: 0, cooking: 5, fitness: 10, business: 0, communication: 5 }, running: false, speed: 1, current: "Free time", active: null, courseMinutes: 0, diplomaEarned: false, log: ["You moved into a small apartment. A new day begins."], actions: makeActions() };
+const initial: Game = { traits: ["bookworm", "disciplined"], qualifications: ["computer-science"], day: 1, minute: 8 * 60, cash: 180, bank: 820, needs: { hunger: 72, energy: 82, hygiene: 88, mood: 70 }, skills: 0, skillLevels: { discipline: 8, accounting: 0, cooking: 5, fitness: 10, business: 0, communication: 5 }, running: false, speed: 1, current: "Free time", active: null, courseMinutes: 0, diplomaEarned: false, log: ["You moved into a small apartment. A new day begins."], actions: makeActions() };
 
 let game: Game = load();
 let timer: number | undefined;
@@ -31,7 +32,7 @@ function load(): Game {
     const saved = localStorage.getItem("openlate-save");
     if (saved) {
       const parsed = JSON.parse(saved) as Partial<Game>;
-      return { ...structuredClone(initial), ...parsed, actions: parsed.actions?.length ? parsed.actions.map(a => ({ ...a, priority: (a.priority ?? 0) as Priority })) : makeActions(), speed: parsed.speed ?? 1, active: parsed.active ?? null, courseMinutes: parsed.courseMinutes ?? 0, diplomaEarned: parsed.diplomaEarned ?? false, skillLevels: parsed.skillLevels ?? structuredClone(initial.skillLevels) };
+      return { ...structuredClone(initial), ...parsed, traits: parsed.traits ?? initial.traits, qualifications: parsed.qualifications ?? initial.qualifications, actions: parsed.actions?.length ? parsed.actions.map(a => ({ ...a, priority: (a.priority ?? 0) as Priority })) : makeActions(), speed: parsed.speed ?? 1, active: parsed.active ?? null, courseMinutes: parsed.courseMinutes ?? 0, diplomaEarned: parsed.diplomaEarned ?? false, skillLevels: parsed.skillLevels ?? structuredClone(initial.skillLevels) };
     }
   } catch {}
   return structuredClone(initial);
@@ -67,7 +68,7 @@ function canStart(a: Action) {
   return true;
 }
 function chooseAction() {
-  return game.actions.filter(a => a.priority > 0 && canStart(a)).sort((a, b) => a.priority - b.priority || a.name.localeCompare(b.name))[0];
+  return game.actions.filter(a => a.priority > 0 && canStart(a)).sort((a, b) => ((5 - b.priority) * 25 + activityInterest(b.id, game.traits)) - ((5 - a.priority) * 25 + activityInterest(a.id, game.traits)) || a.name.localeCompare(b.name))[0];
 }
 function startActivity(a: Action, automatic = false) {
   if (game.active || !canStart(a)) return;
@@ -90,7 +91,7 @@ function finishActivity() {
   if (a.id === "workout") gainSkill("fitness", gain);
   if (a.id === "eat" && v.id === "cook") gainSkill("cooking", 1.5);
   if (a.id === "study") {
-    game.courseMinutes += v.minutes;
+    game.courseMinutes += v.minutes * learningMultiplier("business-management", game.traits, game.qualifications, game.skillLevels);
     if (game.courseMinutes >= 120 * 60 && !game.diplomaEarned) {
       game.diplomaEarned = true;
       addLog("Qualification earned: Business Management Diploma!");
@@ -170,12 +171,16 @@ function prioritiesView() {
   <p class="page-note">The simulator chooses the highest-priority eligible activity. You can change these settings at any time.</p>`;
 }
 function characterView() {
-  return `<section class="panel skills-card"><div class="panel-heading"><div><h1>Character skills</h1><p>Skills grow through practice and slowly decay without it.</p></div></div><div class="skills-grid">${(Object.keys(skillNames) as SkillKey[]).map(key => `<div class="skill"><div><span>${skillNames[key]}</span><b>${Math.floor(game.skillLevels[key])}</b></div><div class="skill-track"><i style="width:${Math.min(100, game.skillLevels[key])}%"></i></div></div>`).join("")}</div></section>
+  const traits = game.traits.map(id => `<div class="trait-row"><strong>${traitInfo[id].name}</strong><span>${traitInfo[id].description}</span></div>`).join("");
+  return `<section class="panel"><div class="panel-heading"><div><h2>Personality traits</h2><p>Traits influence autonomous activity choices.</p></div><small>TEST PROFILE</small></div><div class="trait-list">${traits}</div></section>
+  <section class="panel skills-card"><div class="panel-heading"><div><h1>Character skills</h1><p>Skills grow through practice and slowly decay without it.</p></div></div><div class="skills-grid">${(Object.keys(skillNames) as SkillKey[]).map(key => `<div class="skill"><div><span>${skillNames[key]}</span><b>${Math.floor(game.skillLevels[key])}</b></div><div class="skill-track"><i style="width:${Math.min(100, game.skillLevels[key])}%"></i></div></div>`).join("")}</div></section>
   <section class="panel"><div class="panel-heading"><div><h2>Character needs</h2><p>Current condition</p></div></div><div class="needs character-needs">${needBar("energy","Energy")}${needBar("hunger","Hunger")}${needBar("hygiene","Hygiene")}${needBar("mood","Mood")}</div></section>`;
 }
 function educationView() {
+  const learningRate = learningMultiplier("business-management", game.traits, game.qualifications, game.skillLevels);
   const pct = Math.min(100, game.courseMinutes/(120*60)*100);
-  return `<section class="panel course-card"><div class="course-heading"><div><small>ACTIVE EDUCATION</small><strong>Business Management Diploma</strong></div><b>${Math.floor(game.courseMinutes/60)} / 120 h</b></div><div class="course-progress"><i style="width:${pct}%"></i></div><p>${game.diplomaEarned ? "Qualification earned." : `${Math.round(pct)}% complete · Progress is saved between study sessions.`}</p></section>
+  return `<section class="panel course-card"><div class="course-heading"><div><small>ACTIVE EDUCATION</small><strong>Business Management Diploma</strong></div><b>${Math.floor(game.courseMinutes/60)} / 120 h</b></div><div class="course-progress"><i style="width:${pct}%"></i></div><p>${game.diplomaEarned ? "Qualification earned." : `${Math.round(pct)}% complete · Prototype learning rate: +${Math.round((learningRate - 1) * 100)}%.`}</p></section>
+  <section class="panel"><div class="panel-heading"><div><h2>Related qualifications</h2><p>Existing qualifications can improve related study.</p></div></div><div class="trait-row"><strong>Computer Science Diploma</strong><span>Prototype qualification · +10% Business Management learning competence</span></div><div class="trait-row"><strong>Current course</strong><span>Business Management Diploma · skills and related qualifications contribute to learning speed</span></div></section>
   <section class="panel"><div class="panel-heading"><div><h2>Study activity</h2><p>Choose an approach from Daily priorities.</p></div><button class="primary" data-page="priorities">Open priorities</button></div></section>`;
 }
 function placeholderView(page: string) {
