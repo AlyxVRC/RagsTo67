@@ -220,13 +220,11 @@ function actionRelevant(a: Action) {
  return false;
 }
 function activityAverageGraph() {
+ const colors=["#9b8cff","#55c99a","#55a9e8","#e8ad55","#e879a8","#63c5c7","#b7cf65"];
  const rows=game.actions.map(a=>({a,avg:game.activityStats[a.id]?.sessions?game.activityStats[a.id].totalMinutes/game.activityStats[a.id].sessions:0})).filter(x=>x.avg>0);
- if(!rows.length) return `<section class="panel activity-average"><div class="section-title"><div><h2>Activity time averages</h2><p>Average minutes per completed session</p></div></div><p class="page-note">Complete activities to build your history graph.</p></section>`;
- const width=560,height=220,left=38,right=16,top=18,bottom=52,plotW=width-left-right,plotH=height-top-bottom,max=Math.max(30,...rows.map(x=>x.avg));
- const points=rows.map((x,i)=>({x:left+(rows.length===1?plotW/2:i*plotW/(rows.length-1)),y:top+plotH-(x.avg/max)*plotH,...x}));
- const line=points.map(p=>`${p.x},${p.y}`).join(" ");
- const dots=points.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="4"><title>${p.a.name}: ${Math.round(p.avg)} min average</title></circle><text x="${p.x}" y="${height-30}" text-anchor="middle">${p.a.name.length>9?p.a.name.slice(0,8)+"…":p.a.name}</text>`).join("");
- return `<section class="panel activity-average"><div class="section-title"><div><h2>Activity time averages</h2><p>Average minutes per completed session</p></div><span>${rows.length} ACTIVITIES</span></div><svg class="activity-graph" viewBox="0 0 ${width} ${height}" role="img" aria-label="Average activity duration in minutes"><line x1="${left}" y1="${top+plotH}" x2="${width-right}" y2="${top+plotH}" class="graph-axis"/><line x1="${left}" y1="${top}" x2="${left}" y2="${top+plotH}" class="graph-axis"/><polyline points="${line}" class="graph-line" fill="none"/>${dots}</svg><div class="activity-average-values">${rows.map(x=>`<span><b>${x.a.name}</b> ${Math.round(x.avg)} min</span>`).join("")}</div></section>`;
+ if(!rows.length) return `<section class="panel activity-average"><div class="section-title"><div><h2>Average activity time</h2><p>Average minutes per completed session</p></div></div><p class="page-note">Complete activities to build your history.</p></section>`;
+ const max=Math.max(1,...rows.map(x=>x.avg));
+ return `<section class="panel activity-average"><div class="section-title"><div><h2>Average activity time</h2><p>Average minutes per completed session</p></div><span>${rows.length} ACTIVITIES</span></div><div class="activity-bars">${rows.map((x,i)=>`<div class="activity-bar-row"><span class="activity-bar-label">${x.a.name}</span><div class="activity-bar-track"><i style="width:${Math.max(2,x.avg/max*100)}%;background:${colors[i%colors.length]}"></i></div><b>${Math.round(x.avg)} min</b></div>`).join("")}</div></section>`;
 }
 function prioritiesView() {
  const relevant=game.actions.filter(actionRelevant);
@@ -272,7 +270,7 @@ function render() {
   let pageContent = activePage === "home" ? dashboardView() : activePage === "priorities" ? prioritiesView() : activePage === "character" ? characterView() : activePage === "education" ? educationView() : activePage === "work" ? workView() : placeholderView(activePage);
   app.innerHTML = `<main class="shell">
     <header class="top"><div><div class="brand">OPEN<span>LATE</span></div><div class="sub">DAY <span id="day">${game.day}</span> · <span id="clock">${clock(game.minute)}</span></div></div><div class="money"><small>WALLET</small><strong id="wallet">€${game.cash.toFixed(0)}</strong><small>BANK <span id="bank">${game.bank.toFixed(0)}</span></small></div></header>
-    <section class="status-strip"><div class="needs">${needBar("energy","Energy")}${needBar("hunger","Hunger")}${needBar("hygiene","Hygiene")}${needBar("mood","Mood")}</div>
+    <section class="status-strip"><div class="needs">${activeNeedKeys(game.traits).map(key=>needBar(key)).join("")}</div>
       <div class="hero"><div class="activity-info"><small>CURRENT ACTIVITY</small><strong id="current-activity">${game.current}</strong><span id="activity-remaining">${game.active ? `${Math.ceil(game.active.remaining)} min remaining` : "Ready for the next activity"}</span><div class="activity-progress" id="activity-progress" style="${game.active ? "" : "display:none"}"><i style="width:${progress}%"></i></div></div><div class="time-controls"><button id="run" class="primary">${game.running ? "Pause" : "Play"}</button><label>Speed<select id="speed">${[1,2,5,10,30,60].map(s => `<option value="${s}" ${game.speed === s ? "selected" : ""}>${s}×</option>`).join("")}</select></label></div></div>
     </section>
     <div class="workspace"><aside class="side-nav"><div class="nav-caption">GAME</div>${[["home","⌂","Overview"],["priorities","◎","Priorities"],["character","♙","Character"],["education","▤","Education"],["work","▣","Work"],["city","⌖","City"],["finance","€","Finance"]].map(([id,icon,label]) => `<button data-page="${id}" class="${activePage===id?"active":""}"><span>${icon}</span>${label}${id==="priorities"?`<em>${game.actions.filter(a=>a.priority>0).length}</em>`:""}</button>`).join("")}<div class="nav-foot"><button id="reset" class="text-button">Reset save</button></div></aside>
