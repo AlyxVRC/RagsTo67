@@ -62,3 +62,10 @@ assert.match(source, /id: "gym"/, "city includes a gym");
 assert.match(source, /id: "nightlife"/, "city includes nightlife");
 assert.match(source, /id: "arcade"/, "city includes an arcade");
 assert.match(source, /home:\{label:"Sleep for the night"/, "home location offers sleep");
+
+assert.match(source, /function prioritiesView\(\)[\s\S]*game\.actions\.map|function prioritiesView\(\)[\s\S]*game\.actions\.filter/, "priority screen renders action controls");
+assert.match(source, /function chooseAction\(\)[\s\S]*canStart\(a, true\)/, "automatic selector considers actions requiring travel");
+assert.match(source, /function activityTargetLocation\(/, "automatic activities resolve destination locations");
+assert.match(source, /city\.travel=\{target,remaining:minutes,total:minutes\}/, "walking progress is persisted in game state");
+assert.match(source, /if \(!game\.active && game\.city\.travel\)/, "simulation completes travel before starting an activity");
+assert.match(source, /Currently unavailable/, "priority screen explains unavailable actions");
