@@ -451,6 +451,14 @@ function render() {
     if(id==="college"){ if("stimulation" in game.needs) game.needs.stimulation=clamp(game.needs.stimulation+15); if("routine" in game.needs) game.needs.routine=clamp(game.needs.routine+4); gainSkill("discipline",1); gainSkill("business",2); }
     addLog(`${service.label} at ${cityLocations.find(x=>x.id===id)?.name}. ${service.minutes} minutes${service.cost?`, €${service.cost.toFixed(2)}`:""}.`); save(); render();
   }));
+  app.querySelectorAll<HTMLButtonElement>("[data-map-node]").forEach(b => b.addEventListener("click", () => {
+    const id=b.dataset.mapNode;
+    if(!id || !cityLocations.some(x=>x.id===id) || (id==="office" && !game.properties.some(p=>p.id==="office"))) return;
+    game.city.selectedLocationId=id; save(); render();
+  }));
+  app.querySelector<HTMLButtonElement>("[data-close-map-popup]")?.addEventListener("click", () => {
+    game.city.selectedLocationId=""; save(); render();
+  });
   app.querySelectorAll<HTMLButtonElement>("[data-travel]").forEach(b => b.addEventListener("click", () => {
     if(game.active || game.running) return;
     const destination=cityLocations.find(x=>x.id===b.dataset.travel); if(!destination || destination.id===game.city.locationId) return;
@@ -459,7 +467,7 @@ function render() {
     const toZone=neighbourhoods.find(n=>n.id===(destination.id==="home"?game.city.homeNeighbourhood:destination.neighbourhood))?.zone ?? 1;
     const distance=Math.abs(toZone-fromZone); const mode=b.dataset.mode==="bus"?"bus":"walk";
     const minutes=mode==="bus"?3+distance*4:5+distance*9; const fare=mode==="bus"?2+distance*.75:0;
-    if(game.cash<fare) return; game.cash-=fare; tickNeeds(minutes); advanceClock(minutes); game.city.locationId=destination.id;
+    if(game.cash<fare) return; game.cash-=fare; tickNeeds(minutes); advanceClock(minutes); game.city.locationId=destination.id; game.city.selectedLocationId=destination.id;
     addLog(`Travelled to ${destination.name} by ${mode} (${minutes} min, €${fare.toFixed(2)}).`); save(); render();
   }));
   app.querySelectorAll<HTMLButtonElement>("[data-transfer]").forEach(b => b.addEventListener("click", () => {
