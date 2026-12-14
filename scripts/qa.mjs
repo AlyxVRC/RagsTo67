@@ -118,3 +118,9 @@ assert.match(source, /id="weekday"/, "header shows weekday");
 assert.match(source, /class="status-activity(?: refit-current)?"/, "Do tab shows current activity status");
 assert.match(refitStyles, /\.refit-home-line/, "compact three-row reference header styles exist");
 assert.match(refitStyles, /#status \.needs\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/, "needs use a three-column grid");
+
+assert.match(source, /function buildSheetView\(/, "Build opens as a dedicated sheet");
+assert.match(source, /data-build-close/, "Build sheet has close controls");
+assert.match(source, /data-build-property/, "Build sheet can switch properties");
+assert.match(source, /data-open-build/, "City and Money property views open Build");
+assert.match(refitStyles, /\.build-sheet\{position:fixed/, "Build sheet is full-height and fixed");
