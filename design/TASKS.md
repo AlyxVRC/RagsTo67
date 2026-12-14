@@ -25,7 +25,7 @@ Owner's phone screenshot: `design/ui/screens/bug-2026-12-14-city-phone.jpg` (And
 5. **Tab bar:** keep 5 tabs but ≤ 56px tall; current tab clearly marked.
 6. Add a QA check at 360×740 with Playwright if available in CI (or a CSS check otherwise): no element wider than the viewport, top bar height ≤ 80px, modal has a close button.
 
-## T-001 · Load live data from design/data — doing (codex) (needs, skills, traits, qualifications done; jobs, courses, locations, furniture, activities, homes still hard-coded in main.ts)
+## T-001 · Load live data from design/data — done (codex; live catalogs now drive needs, skills, traits, qualifications, activities, jobs, courses, locations, furniture and starter-home rooms; employer IDs, job XP/levels and course qualification floors use JSON; QA + Pages passed on 680dbf4)
 Replace hard-coded arrays in `src/` with imports from `design/data/*.json`, filtered to `status: "live"`:
 `needs` (needDefinitions), `skills` (skillNames + SkillKey list), `traits` (traitInfo), `activities` (makeActions), `jobs`, `courses`, `locations` + `neighbourhoods`, `furniture` (furnitureCatalog), `homes` (starter apartment rooms).
 - Job `employer` is now a location id: drop the `employerLocation` maps.
