@@ -55,7 +55,7 @@ assert.match(source, /name:"Bedroom",floorSize:12/, "starter apartment has room 
 
 assert.match(source, /function generateCityMap\(/, "new saves generate a city map");
 assert.match(source, /seed,positions,roads,bends/, "generated city stores a seed, buildings and roads");
-assert.match(source, /parsed\.city\?\.map \?\? generateCityMap\(\)/, "older saves receive a generated city layout");
+assert.match(source, /parsed\.city\?\.map\?\.positions && Object\.keys\(parsed\.city\.map\.positions\)\.some\(id=>id\.startsWith\("street-"\)\) \? parsed\.city\.map : generateCityMap/, "older saves migrate to the connected street layout");
 assert.match(source, /id: "cafe"/, "city includes a cafe");
 assert.match(source, /id: "restaurant"/, "city includes a restaurant");
 assert.match(source, /id: "gym"/, "city includes a gym");
@@ -90,3 +90,9 @@ assert.match(source, /game\.city\.map\.positions\.home=/, "moving home relocates
 assert.match(source, /game\.city\.map\.roads=game\.city\.map\.roads\.filter/, "moving home rebuilds its road connections");
 assert.match(source, /game\.city\.travel=\{target:destination\.id,remaining:minutes,total:minutes\}/, "manual travel persists a trip instead of teleporting");
 assert.match(source, /Travelling to \$\{cityLocations\.find/, "header identifies active travel destination");
+
+assert.match(source, /function buildCityRoadNetwork\(/, "city generates a connected street network");
+assert.match(source, /const xs=\[10,26,42,58,74,90\],ys=\[10,26,42,58,74,90\]/, "city streets form a block grid");
+assert.match(source, /Two street connections per destination create loops and alternative routes/, "destinations connect to multiple streets");
+assert.match(source, /new Set\(Object\.keys\(map\.positions\)\)/, "route finding includes street intersections");
+assert.match(source, /game\.city\.map\.roads=network\.roads;game\.city\.map\.bends=network\.bends/, "moving home reconnects it to the street network");
