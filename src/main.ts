@@ -635,6 +635,7 @@ const dashHost = {
  state: () => game.dashboard!,
  save,
  rerender: () => render(),
+ sheetChange: (open: boolean) => { if (open) pauseForSheet(); else resumeAfterSheet(); },
  go: (link: string, tileType: string) => {
   leaveDashboard();
   if (link.startsWith("city:")) { const id=link.slice(5); activePage="city"; if(cityLocations.some(x=>x.id===id)){ game.city.selectedLocationId=id; openCityPopup(); } save(); render(); return; }
