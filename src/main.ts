@@ -85,12 +85,14 @@ function load(): Game {
 function save() { localStorage.setItem("openlate-save", JSON.stringify(game)); }
 function clock(minute: number) { const m=Math.floor(minute); return `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; }
 // UI-only state (not saved): city sheet visibility and map camera, kept across re-renders.
-let cityPopupOpen=false; let buildSheetOpen=false; let buildPropertyId=""; const mapCamera={scale:1,tx:0,ty:0};
-function openCityPopup(){ if(!cityPopupOpen){ cityPopupOpen=true; if(!history.state?.rtSheet) history.pushState({rtSheet:true},""); } }
-function closeCityPopup(){ if(!cityPopupOpen) return; if(history.state?.rtSheet) history.back(); else { cityPopupOpen=false; render(); } }
-function openBuildSheet(propertyId?:string){const p=game.properties.find(x=>x.id===propertyId)||game.properties.find(x=>x.kind==="home")||game.properties[0];if(!p)return;if(cityPopupOpen){cityPopupOpen=false;history.replaceState(null,"");}buildPropertyId=p.id;buildSheetOpen=true;if(!history.state?.rtBuild)history.pushState({rtBuild:true},"");render();}
-function closeBuildSheet(){if(!buildSheetOpen)return;if(history.state?.rtBuild)history.back();else{buildSheetOpen=false;render();}}
-window.addEventListener("popstate",()=>{if(buildSheetOpen){buildSheetOpen=false;render();return;}if(cityPopupOpen){cityPopupOpen=false;render();}});
+let cityPopupOpen=false; let buildSheetOpen=false; let buildPropertyId=""; let sheetAutoPaused=false; const mapCamera={scale:1,tx:0,ty:0};
+function pauseForSheet(){if(game.running){sheetAutoPaused=true;stopRun();}}
+function resumeAfterSheet(){if(!sheetAutoPaused)return;sheetAutoPaused=false;if(!game.running)toggleRun();}
+function openCityPopup(){ if(!cityPopupOpen){ pauseForSheet();cityPopupOpen=true; if(!history.state?.rtSheet) history.pushState({rtSheet:true},""); } }
+function closeCityPopup(){ if(!cityPopupOpen) return; if(history.state?.rtSheet) history.back(); else { cityPopupOpen=false; render(); resumeAfterSheet(); } }
+function openBuildSheet(propertyId?:string){const p=game.properties.find(x=>x.id===propertyId)||game.properties.find(x=>x.kind==="home")||game.properties[0];if(!p)return;if(cityPopupOpen){cityPopupOpen=false;history.replaceState(null,"");}else pauseForSheet();buildPropertyId=p.id;buildSheetOpen=true;if(!history.state?.rtBuild)history.pushState({rtBuild:true},"");render();}
+function closeBuildSheet(){if(!buildSheetOpen)return;if(history.state?.rtBuild)history.back();else{buildSheetOpen=false;render();resumeAfterSheet();}}
+window.addEventListener("popstate",()=>{if(buildSheetOpen){buildSheetOpen=false;render();resumeAfterSheet();return;}if(cityPopupOpen){cityPopupOpen=false;render();resumeAfterSheet();}});
 window.addEventListener("keydown",e=>{if(e.key==="Escape"){if(buildSheetOpen)closeBuildSheet();else closeCityPopup();}});
 function clamp(n: number) { return Math.max(0, Math.min(100, n)); }
 function selected(a: Action) { return a.variants.find(v => v.id === a.selectedVariant) ?? a.variants[0]; }
@@ -811,7 +813,8 @@ function renderLive() {
   }
 }
 function toggleRun() {
-  if (game.running) { stopRun(); render(); return; }
+  if (game.running) { stopRun(); if(cityPopupOpen||buildSheetOpen) sheetAutoPaused=false; render(); return; }
+  sheetAutoPaused=false;
   game.running = true; lastFrame = performance.now(); render();
   timer = window.setInterval(() => {
     const now = performance.now();
