@@ -20,15 +20,33 @@ type Property = { id: string; name: string; kind: "home" | "office"; floorSize: 
 type FurnitureItem = { id: string; name: string; area: number; price: number; description: string; buff: string };
 type Game = { properties: Property[]; groceries: number; city: CityState; activityStats: ActivityStats; jobId: string | null; jobExperience: number; employments: Employment[]; selectedJobId: string | null; enrolments: Enrolment[]; selectedCourseId: string | null; workPerformance: number; fulfilment: number; aspirationProgress: number; aspirationRewardClaimed: boolean; traits: TraitId[]; qualifications: QualificationId[]; day: number; minute: number; cash: number; bank: number; needs: Record<string, number>; skills: number; skillLevels: Record<SkillKey, number>; running: boolean; speed: number; current: string; active: ActiveActivity | null; courseMinutes: number; diplomaEarned: boolean; log: string[]; actions: Action[] };
 
+function buildCityRoadNetwork(positions:Record<string,{x:number;y:number}>,seed:number):{roads:[string,string][];bends:Record<string,number>} {
+ const xs=[10,26,42,58,74,90],ys=[10,26,42,58,74,90];
+ const roads:[string,string][]=[];
+ const add=(a:string,b:string)=>{if(!roads.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a)))roads.push([a,b]);};
+ for(let yi=0;yi<ys.length;yi++)for(let xi=0;xi<xs.length;xi++){
+  const id=`street-${xi}-${yi}`;positions[id]={x:xs[xi],y:ys[yi]};
+  if(xi>0)add(id,`street-${xi-1}-${yi}`);
+  if(yi>0)add(id,`street-${xi}-${yi-1}`);
+ }
+ // Two street connections per destination create loops and alternative routes.
+ for(const place of cityLocations){
+  const nearest=Object.entries(positions).filter(([id])=>id.startsWith("street-")).map(([id,p])=>({id,d:Math.hypot(p.x-positions[place.id].x,p.y-positions[place.id].y)})).sort((a,b)=>a.d-b.d).slice(0,2);
+  for(const street of nearest)add(place.id,street.id);
+ }
+ // Add a few cross-street links to make the arterial network less grid-like.
+ [["street-0-1","street-1-2"],["street-2-0","street-3-1"],["street-4-2","street-5-3"],["street-0-4","street-1-5"],["street-3-4","street-4-5"]].forEach(([a,b])=>add(a,b));
+ const bends:Record<string,number>={};roads.forEach(([a,b],i)=>{bends[a+":"+b]=((seed+i*17)%2);});
+ return {roads,bends};
+}
 function generateCityMap(seed=Math.floor(Math.random()*2147483646)+1):CityMapData {
  let state=seed>>>0; const rand=()=>{state=(state*1664525+1013904223)>>>0;return state/4294967296;};
  const districts:Record<string,{x:number;y:number}>={centre:{x:52,y:43},residential:{x:31,y:61},suburbs:{x:22,y:22},industrial:{x:79,y:73}};
  const groups:Record<string,string[]>={centre:["market","civic","cinema","furniture","cafe","restaurant"],residential:["home","deli"],suburbs:["park","college","gym"],industrial:["logistics","office","nightlife","arcade"]};
  const positions:Record<string,{x:number;y:number}>={};
  for(const [district,ids] of Object.entries(groups)){const hub=districts[district];ids.forEach((id,index)=>{const angle=(index/ids.length)*Math.PI*2+rand()*.45;const radius=4+rand()*9;positions[id]={x:Math.max(7,Math.min(93,hub.x+Math.cos(angle)*radius)),y:Math.max(7,Math.min(93,hub.y+Math.sin(angle)*radius))};});}
- const roads:[string,string][]=[["market","civic"],["civic","cinema"],["market","furniture"],["home","deli"],["park","college"],["logistics","office"],["home","market"],["market","park"],["civic","college"],["furniture","logistics"],["deli","logistics"],["cafe","restaurant"],["restaurant","cinema"],["gym","park"],["nightlife","arcade"],["arcade","cinema"],["gym","college"]];
- const bends:Record<string,number>={}; roads.forEach(([a,b])=>{bends[a+":"+b]=rand()>.5?1:0;});
- return {seed,positions,roads,bends};
+ const network=buildCityRoadNetwork(positions,seed);
+ return {seed,positions,roads:network.roads,bends:network.bends};
 }
 const variant = (id: string, label: string, minutes: number, cost: number, effects: Partial<Record<NeedKey, number>>, skill = 0): Variant => ({ id, label, minutes, cost, effects, skill });
 const makeActions = (): Action[] => [
@@ -52,7 +70,7 @@ function load(): Game {
     const saved = localStorage.getItem("openlate-save");
     if (saved) {
       const parsed = JSON.parse(saved) as Partial<Game>;
-      return { ...structuredClone(initial), ...parsed, properties: (parsed.properties ?? structuredClone(initial.properties)).map((p:any)=>({...p,rooms:p.rooms?.length?p.rooms:(p.kind==="office"?[{id:"workspace",name:"Open workspace",floorSize:40,furniture:p.furniture?.filter((id:string)=>id==="desk"||id==="fitness")??[]},{id:"meeting",name:"Meeting room",floorSize:20,furniture:p.furniture?.filter((id:string)=>id==="sofa"||id==="bookcase")??[]}]:[{id:"living",name:"Living area",floorSize:16,furniture:p.furniture?.filter((id:string)=>id==="sofa"||id==="bookcase"||id==="fitness")??[]},{id:"bedroom",name:"Bedroom",floorSize:12,furniture:p.furniture?.filter((id:string)=>id==="bed"||id==="desk")??[]},{id:"kitchen",name:"Kitchen",floorSize:8,furniture:p.furniture?.filter((id:string)=>id==="kitchen")??[]}])})), groceries: Math.max(0, Math.floor(parsed.groceries ?? 0)), city: { ...structuredClone(initial.city), ...(parsed.city ?? {}), map: parsed.city?.map ?? generateCityMap(), selectedLocationId: parsed.city?.selectedLocationId ?? parsed.city?.locationId ?? "home" }, activityStats: parsed.activityStats ?? {}, fulfilment: parsed.fulfilment ?? 55, aspirationProgress: parsed.aspirationProgress ?? 0, aspirationRewardClaimed: parsed.aspirationRewardClaimed ?? false, jobId: parsed.jobId ?? null, jobExperience: parsed.jobExperience ?? 0, employments: parsed.employments ?? (parsed.jobId ? [{ jobId: parsed.jobId, hours: 0, period: Math.floor(((parsed.day ?? 1) - 1) / 7) }] : []), selectedJobId: parsed.selectedJobId ?? parsed.jobId ?? null, enrolments: parsed.enrolments ?? [{ courseId: "business-management", progressMinutes: parsed.courseMinutes ?? 0, monthHours: 0, period: Math.floor(((parsed.day ?? 1) - 1) / 30) }], selectedCourseId: parsed.selectedCourseId ?? "business-management", workPerformance: parsed.workPerformance ?? 100, traits: parsed.traits ?? initial.traits, needs: { ...startingNeeds(parsed.traits ?? initial.traits), ...(parsed.needs ?? {}) }, qualifications: parsed.qualifications ?? initial.qualifications, actions: parsed.actions?.length ? parsed.actions.map(a => ({ ...a, priority: (a.priority ?? 0) as Priority })) : makeActions(), speed: parsed.speed ?? 1, active: parsed.active ?? null, courseMinutes: parsed.courseMinutes ?? 0, diplomaEarned: parsed.diplomaEarned ?? false, skillLevels: parsed.skillLevels ?? structuredClone(initial.skillLevels) };
+      return { ...structuredClone(initial), ...parsed, properties: (parsed.properties ?? structuredClone(initial.properties)).map((p:any)=>({...p,rooms:p.rooms?.length?p.rooms:(p.kind==="office"?[{id:"workspace",name:"Open workspace",floorSize:40,furniture:p.furniture?.filter((id:string)=>id==="desk"||id==="fitness")??[]},{id:"meeting",name:"Meeting room",floorSize:20,furniture:p.furniture?.filter((id:string)=>id==="sofa"||id==="bookcase")??[]}]:[{id:"living",name:"Living area",floorSize:16,furniture:p.furniture?.filter((id:string)=>id==="sofa"||id==="bookcase"||id==="fitness")??[]},{id:"bedroom",name:"Bedroom",floorSize:12,furniture:p.furniture?.filter((id:string)=>id==="bed"||id==="desk")??[]},{id:"kitchen",name:"Kitchen",floorSize:8,furniture:p.furniture?.filter((id:string)=>id==="kitchen")??[]}])})), groceries: Math.max(0, Math.floor(parsed.groceries ?? 0)), city: { ...structuredClone(initial.city), ...(parsed.city ?? {}), map: parsed.city?.map?.positions && Object.keys(parsed.city.map.positions).some(id=>id.startsWith("street-")) ? parsed.city.map : generateCityMap(parsed.city?.map?.seed), selectedLocationId: parsed.city?.selectedLocationId ?? parsed.city?.locationId ?? "home" }, activityStats: parsed.activityStats ?? {}, fulfilment: parsed.fulfilment ?? 55, aspirationProgress: parsed.aspirationProgress ?? 0, aspirationRewardClaimed: parsed.aspirationRewardClaimed ?? false, jobId: parsed.jobId ?? null, jobExperience: parsed.jobExperience ?? 0, employments: parsed.employments ?? (parsed.jobId ? [{ jobId: parsed.jobId, hours: 0, period: Math.floor(((parsed.day ?? 1) - 1) / 7) }] : []), selectedJobId: parsed.selectedJobId ?? parsed.jobId ?? null, enrolments: parsed.enrolments ?? [{ courseId: "business-management", progressMinutes: parsed.courseMinutes ?? 0, monthHours: 0, period: Math.floor(((parsed.day ?? 1) - 1) / 30) }], selectedCourseId: parsed.selectedCourseId ?? "business-management", workPerformance: parsed.workPerformance ?? 100, traits: parsed.traits ?? initial.traits, needs: { ...startingNeeds(parsed.traits ?? initial.traits), ...(parsed.needs ?? {}) }, qualifications: parsed.qualifications ?? initial.qualifications, actions: parsed.actions?.length ? parsed.actions.map(a => ({ ...a, priority: (a.priority ?? 0) as Priority })) : makeActions(), speed: parsed.speed ?? 1, active: parsed.active ?? null, courseMinutes: parsed.courseMinutes ?? 0, diplomaEarned: parsed.diplomaEarned ?? false, skillLevels: parsed.skillLevels ?? structuredClone(initial.skillLevels) };
     }
   } catch {}
   return structuredClone(initial);
@@ -345,19 +363,15 @@ function moveHomeToNeighbourhood(id:string) {
  const anchors:Record<string,{x:number;y:number}>={centre:{x:52,y:43},residential:{x:31,y:61},suburbs:{x:22,y:22},industrial:{x:79,y:73}};
  const anchor=anchors[id]; if(!anchor)return;
  game.city.homeNeighbourhood=id;
- const home=game.city.map.positions.home;
  game.city.map.positions.home={x:Math.max(7,Math.min(93,anchor.x-5)),y:Math.max(7,Math.min(93,anchor.y+5))};
- const hub:Record<string,string[]>={centre:["market","civic"],residential:["deli","market"],suburbs:["park","college"],industrial:["logistics","office"]};
- const links=hub[id]??["market"];
- game.city.map.roads=game.city.map.roads.filter(([a,b])=>a!=="home"&&b!=="home");
- for(const destination of links) if(destination!=="office"||game.properties.some(p=>p.id==="office")) game.city.map.roads.push(["home",destination]);
- for(const destination of links) game.city.map.bends["home:"+destination]=((game.city.map.seed+destination.length)%2);
+ const network=buildCityRoadNetwork(game.city.map.positions,game.city.map.seed);
+ game.city.map.roads=network.roads;game.city.map.bends=network.bends;
  if(home && game.city.locationId==="home") game.city.selectedLocationId="home";
  addLog(`Moved your home to ${neighbourhoods.find(n=>n.id===id)?.name??id}. The city routes have been updated.`);
 }
 function cityRouteDistance(fromId:string,toId:string,homeNeighbourhood:string,map=game.city.map):number {
- const point=(id:string)=>map.positions[id]??cityLocations.find(p=>p.id===id);
- const distances=new Map<string,number>([[fromId,0]]),pending=new Set(cityLocations.map(p=>p.id));
+ const point=(id:string)=>map.positions[id];
+ const distances=new Map<string,number>([[fromId,0]]),pending=new Set(Object.keys(map.positions));
  while(pending.size){let current:string|undefined,best=Infinity;for(const id of pending){const d=distances.get(id)??Infinity;if(d<best){best=d;current=id;}}
  if(!current||!Number.isFinite(best))break;if(current===toId)return best/10;pending.delete(current);
  for(const [a,b] of map.roads){const next=a===current?b:b===current?a:null;if(!next||!pending.has(next))continue;const p=point(current),q=point(next);if(!p||!q)continue;const candidate=best+Math.hypot(p.x-q.x,p.y-q.y);if(candidate<(distances.get(next)??Infinity))distances.set(next,candidate);}
@@ -443,7 +457,7 @@ function cityView() {
  const mapPoint=(id:string)=>({x:7+(pos[id].x-minX)/(maxX-minX)*86,y:7+(pos[id].y-minY)/(maxY-minY)*86});
  const mapDistance=(a:string,b:string)=>cityRouteDistance(a,b,game.city.homeNeighbourhood,game.city.map);
 
- const roads=game.city.map.roads.filter(([a,b])=>visible.some(p=>p.id===a)&&visible.some(p=>p.id===b)).map(([a,b])=>{const p=mapPoint(a),q=mapPoint(b),bend=game.city.map.bends[a+":"+b]??0;return bend?`<polyline points="${p.x},${p.y} ${q.x},${p.y} ${q.x},${q.y}"/>`:`<polyline points="${p.x},${p.y} ${p.x},${q.y} ${q.x},${q.y}"/>`;}).join("");
+ const roads=game.city.map.roads.map(([a,b])=>{const p=mapPoint(a),q=mapPoint(b);return `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}"/>`;}).join("");
  const nodes=visible.map(p=>`<button class="city-map-node ${p.id===game.city.locationId?"is-here":""} ${p.id===selected.id?"is-selected":""}" style="left:${mapPoint(p.id).x}%;top:${mapPoint(p.id).y}%" data-map-node="${p.id}"><i></i><span>${p.name}</span></button>`).join("");
  const distance=mapDistance(current.id,selected.id); const walk=Math.max(3,Math.round(4+distance*7)); const bus=Math.max(2,Math.round(2+distance*3)); const fare=Number((1.5+distance*.55).toFixed(2));
  const service=cityService(selected.id); const property=propertyForLocation(selected.id);
