@@ -366,7 +366,7 @@ function moveHomeToNeighbourhood(id:string) {
  game.city.map.positions.home={x:Math.max(7,Math.min(93,anchor.x-5)),y:Math.max(7,Math.min(93,anchor.y+5))};
  const network=buildCityRoadNetwork(game.city.map.positions,game.city.map.seed);
  game.city.map.roads=network.roads;game.city.map.bends=network.bends;
- if(home && game.city.locationId==="home") game.city.selectedLocationId="home";
+ if(game.city.locationId==="home") game.city.selectedLocationId="home";
  addLog(`Moved your home to ${neighbourhoods.find(n=>n.id===id)?.name??id}. The city routes have been updated.`);
 }
 function cityRouteDistance(fromId:string,toId:string,homeNeighbourhood:string,map=game.city.map):number {
