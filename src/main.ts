@@ -9,7 +9,7 @@ type Variant = { id: string; label: string; minutes: number; cost: number; effec
 type Action = { id: string; name: string; category: string; priority: Priority; variants: Variant[]; selectedVariant: string };
 type ActiveActivity = { actionId: string; variantId: string; remaining: number; total: number };
 type Requirement = { skill?: string; level?: number; qual?: string; anyOf?: Requirement[] };
-type Job = { id: string; title: string; employer: string; wage: number; requires?: Requirement | null; weeklyHours: number; description: string; skillXp: Record<string,number>; levels: {title:string;payMult:number;hoursToReach:number}[] };
+type Job = { id: string; title: string; employer?: string; wage: number; requires?: Requirement | null; weeklyHours: number; description: string; skillXp: Record<string,number>; levels: {title:string;payMult:number;hoursToReach:number}[] };
 type Employment = { jobId: string; hours: number; period: number; totalHours: number; level: number };
 type Course = { id: string; title: string; totalHours: number; monthlyHours: number; provider: string; fee: number; grants?: string; skillXp: Record<string,number>; requires?: Requirement | null };
 type Enrolment = { courseId: string; progressMinutes: number; monthHours: number; period: number };
@@ -207,7 +207,7 @@ function finishActivity() {
   if (a.id === "work" && "routine" in game.needs) game.needs.routine = clamp(game.needs.routine + 5);
   const gain = v.skill ?? 0;
   if (a.id === "work") { gainSkill("discipline", gain * .35); gainSkill("accounting", gain * .25); gainSkill("business", gain * .4); const job = jobs.find(x => x.id === game.selectedJobId); const contract = game.employments.find(x => x.jobId === game.selectedJobId); if (job && contract) { if (contract.period !== currentWeek()) { contract.period = currentWeek(); contract.hours = 0; } const needs = activeNeedKeys(game.traits).reduce((sum, key) => sum + (game.needs[key] ?? 70), 0) / Math.max(1, activeNeedKeys(game.traits).length); game.workPerformance = Math.round(Math.max(50, Math.min(115, 65 + needs * .35))); const hours = completedMinutes / 60; const paidHours = Math.min(hours, Math.max(0, job.weeklyHours - contract.hours)); const levelMultiplier=[1,1.12,1.25,1.4][Math.min(3,contract.level)]; const pay = job.wage * levelMultiplier * paidHours * (game.workPerformance / 100); game.cash += pay; contract.hours = Math.min(job.weeklyHours, contract.hours + hours); contract.totalHours += paidHours; game.jobExperience += paidHours; addLog(`${job.employer} paid €${pay.toFixed(2)} for your shift (${game.workPerformance}% performance, level ${contract.level+1}).`); const promotionHours=[40,100,200][contract.level]; if(promotionHours!==undefined && contract.totalHours>=promotionHours){contract.level++;addLog(`Promotion at ${job.employer}: ${["Senior","Supervisor","Manager"][contract.level-1]} level. Hourly pay increased.`);} if (contract.hours >= job.weeklyHours) addLog(`Weekly hours target met at ${job.employer}.`); } }
-  if (a.id === "study") { const course = courses.find(x => x.id === game.selectedCourseId); if (course) gainSkill(course.skill, gain * (completedMinutes / v.minutes) * (game.city.locationId==="home" && hasFurniture(homeFurniture,"desk") ? 1.25 : 1));
+  if (a.id === "study") { const course = courses.find(x => x.id === game.selectedCourseId); if (course) for(const [skill,weight] of Object.entries(course.skillXp)) gainSkill(skill, weight * (completedMinutes/60) * (game.city.locationId==="home" && hasFurniture(homeFurniture,"desk") ? 1.25 : 1));
     if(game.city.locationId==="home" && hasFurniture(homeFurniture,"bookcase") && "stimulation" in game.needs) game.needs.stimulation=clamp(game.needs.stimulation+8); gainSkill("discipline", gain * .15 * (completedMinutes / v.minutes)); }
   if (a.id === "workout") gainSkill("fitness", gain);
   if (a.id === "eat" && v.id === "cook") gainSkill("cooking", 1.5);
@@ -347,23 +347,7 @@ const neighbourhoods = [
  { id: "suburbs", name: "Outer Suburbs", character: "Quieter streets with more space.", zone: 2, rent: 480 },
  { id: "industrial", name: "Industrial Quarter", character: "Warehouses, workshops and logistics.", zone: 3, rent: 520 }
 ];
-const cityLocations: CityLocation[] = [
- { id: "home", name: "Your apartment", neighbourhood: "residential", kind: "Home", description: "Your current place to rest and recharge.", x: 42, y: 54 },
- { id: "market", name: "Corner Market", neighbourhood: "centre", kind: "Shopping", description: "Buy everyday essentials and groceries.", x: 38, y: 35 },
- { id: "civic", name: "Civic Services", neighbourhood: "centre", kind: "Workplace", description: "Offices and public services.", x: 52, y: 28 },
- { id: "cinema", name: "Grand Cinema", neighbourhood: "centre", kind: "Entertainment", description: "Catch a film and unwind.", x: 70, y: 34 },
- { id: "deli", name: "Daily Deli", neighbourhood: "residential", kind: "Food", description: "A local kitchen and takeaway.", x: 24, y: 55 },
- { id: "park", name: "Riverside Park", neighbourhood: "suburbs", kind: "Leisure", description: "Open space for walks and fresh air.", x: 18, y: 19 },
- { id: "logistics", name: "North Logistics", neighbourhood: "industrial", kind: "Workplace", description: "Warehousing and distribution.", x: 82, y: 72 },
- { id: "college", name: "Community College", neighbourhood: "suburbs", kind: "Education", description: "Classes, courses and study spaces.", x: 69, y: 15 },
- { id: "furniture", name: "Home & Office Furnishings", neighbourhood: "centre", kind: "Furniture store", description: "Furniture for apartments, houses and offices.", x: 64, y: 47 },
- { id: "office", name: "Your Office", neighbourhood: "industrial", kind: "Property", description: "Your own business premises and workspace.", x: 89, y: 83 },
- { id: "cafe", name: "Corner Café", neighbourhood: "centre", kind: "Food & drink", description: "Coffee, snacks and a place to sit awhile.", x: 58, y: 36 },
- { id: "restaurant", name: "The Lantern Restaurant", neighbourhood: "centre", kind: "Dining", description: "Sit-down meals and an evening out.", x: 62, y: 50 },
- { id: "gym", name: "City Fitness Club", neighbourhood: "suburbs", kind: "Fitness", description: "Train, shower and build fitness.", x: 16, y: 29 },
- { id: "nightlife", name: "The Night Owl", neighbourhood: "industrial", kind: "Nightlife", description: "Meet people and enjoy a late night.", x: 86, y: 63 },
- { id: "arcade", name: "Pixel Arcade", neighbourhood: "industrial", kind: "Entertainment", description: "Games, friendly competition and fun.", x: 70, y: 83 }
-];
+const cityLocations: CityLocation[] = liveLocations.map((item:any)=>({id:item.id,name:item.name,neighbourhood:item.neighbourhood,kind:item.kind,description:item.description,x:item.x,y:item.y}));
 function moveHomeToNeighbourhood(id:string) {
  const anchors:Record<string,{x:number;y:number}>={centre:{x:52,y:43},residential:{x:31,y:61},suburbs:{x:22,y:22},industrial:{x:79,y:73}};
  const anchor=anchors[id]; if(!anchor)return;
@@ -387,9 +371,9 @@ const furnitureCatalog: FurnitureItem[] = liveFurniture.map((item:any)=>({id:ite
 
 const propertyDefinitions = { office: { id: "office", name: "Small office suite", kind: "office" as const, floorSize: 60, price: 6500, rooms:[{id:"workspace",name:"Open workspace",floorSize:40,furniture:[]},{id:"meeting",name:"Meeting room",floorSize:20,furniture:[]}] } };
 
-const jobs: Job[] = liveJobs as Job[];
-const courses: Course[] = liveCourses as Course[];
-const cityLocations: CityLocation[] = liveLocations.map((item:any)=>({id:item.id,name:item.name,neighbourhood:item.neighbourhood,kind:item.kind,description:item.description,x:item.x,y:item.y}));
+const jobs: Job[] = liveJobs as unknown as Job[];
+const courses: Course[] = liveCourses as unknown as Course[];
+
 function requirementMet(requirement: Requirement | null | undefined): boolean {
  if(!requirement) return true;
  if(requirement.anyOf) return requirement.anyOf.some(requirementMet);
