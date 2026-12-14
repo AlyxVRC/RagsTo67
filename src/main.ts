@@ -338,7 +338,7 @@ function cityView() {
  const routes=[["home","market","civic","cinema"],["home","deli"],["market","furniture"],["civic","college"],["home","park","college"],["home","logistics","office"]];
  const roads=routes.map(r=>`<polyline points="${r.map(id=>`${pos[id].x},${pos[id].y}`).join(" ")}"/>`).join("");
  const nodes=visible.map(p=>`<button class="city-map-node ${p.id===game.city.locationId?"is-here":""} ${p.id===selected.id?"is-selected":""}" style="left:${pos[p.id].x}%;top:${pos[p.id].y}%" data-map-node="${p.id}"><i></i><span>${p.name}</span></button>`).join("");
- const zone=id=>neighbourhoods.find(n=>n.id===(id==="home"?game.city.homeNeighbourhood:(cityLocations.find(x=>x.id===id)?.neighbourhood??"residential")))?.zone??1;
+ const zone=(id:string)=>neighbourhoods.find(n=>n.id===(id==="home"?game.city.homeNeighbourhood:(cityLocations.find(x=>x.id===id)?.neighbourhood??"residential")))?.zone??1;
  const distance=Math.abs(zone(current.id)-zone(selected.id)); const walk=5+distance*9; const bus=3+distance*4; const fare=2+distance*.75;
  const service=cityService(selected.id); const property=propertyForLocation(selected.id);
  const interior=property?propertyInteriorView(property):"";
