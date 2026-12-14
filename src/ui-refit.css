@@ -100,8 +100,8 @@ body{background:var(--bg);color:var(--text);overflow-x:hidden}
 }
 
 /* T-005 Build sheet */
-.build-backdrop{position:fixed;inset:0;z-index:50;background:#000b}
-.build-sheet{position:fixed;z-index:51;inset:0 auto 0 50%;transform:translateX(-50%);width:min(560px,100vw);max-height:100dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-inline:1px solid var(--line);padding:0 10px calc(18px + env(safe-area-inset-bottom))}
+.build-backdrop{position:fixed;inset:0 0 calc(var(--tabh) + env(safe-area-inset-bottom));z-index:50;background:#000b}
+.build-sheet{position:fixed;z-index:51;inset:auto auto calc(var(--tabh) + env(safe-area-inset-bottom)) 50%;transform:translateX(-50%);width:min(560px,100vw);height:min(50dvh,430px);max-height:50dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;padding:0 10px 18px}
 .build-sheet-head{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;background:var(--bg);border-bottom:1px solid var(--line)}
 .build-sheet-head small{color:var(--dim);font-size:8px;font-weight:800;letter-spacing:.1em}
 .build-sheet-head h2{margin:2px 0 0;font-size:17px}
