@@ -42,3 +42,7 @@ for (const id of ["eat", "sleep", "shower", "work", "study", "workout", "movie"]
 }
 
 console.log("QA smoke checks passed: production bundle, seven pages, city destinations, services, interactions and core activities.");
+
+assert.match(source, /x: 38, y: 35/, "city destinations have map coordinates");
+assert.match(source, /mapDistance\(current.id,selected.id\)/, "popup travel estimates use map distance");
+assert.match(source, /Math.hypot\(a.x-z.x,a.y-z.y\)/, "travel uses coordinate distance");
