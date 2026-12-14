@@ -130,3 +130,7 @@ body{background:var(--bg);color:var(--text);overflow-x:hidden}
 #status .status-fulfilment b{color:var(--text);font-size:9px;font-variant-numeric:tabular-nums}
 #status .status-fulfilment>div{grid-column:1/-1;height:4px;border-radius:4px;background:var(--panel2);overflow:hidden}
 #status .status-fulfilment i{display:block;height:100%;border-radius:4px;background:var(--accent)}
+
+/* T-005: interactive content controls keep phone-sized hit areas. */
+#panel button,.dash button,.build-sheet button{min-width:44px;min-height:44px}
+#panel select,#panel input{min-height:44px}
