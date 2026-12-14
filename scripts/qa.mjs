@@ -128,6 +128,7 @@ assert.match(source, /data-open-build/, "City and Money property views open Buil
 assert.match(source, /city-build-entry/, "City page exposes a direct Build & Furnish button");
 assert.match(refitStyles, /\.build-sheet\{position:fixed[^}]*height:min\(50dvh,430px\);max-height:50dvh/, "Build sheet stays within the 50vh sheet limit");
 assert.match(refitStyles, /\.build-backdrop\{position:fixed;inset:0 0 calc\(var\(--tabh\) \+ env\(safe-area-inset-bottom\)\)/, "Build backdrop leaves the bottom tab bar accessible");
+assert.match(refitStyles, /\.build-property-tab small\{display:block/, "Build property selector shows a compact ownership label");
 
 assert.match(source, /function pauseForSheet\(/, "opening a sheet soft-pauses simulation");
 assert.match(source, /function resumeAfterSheet\(/, "closing a sheet restores its prior running state");
