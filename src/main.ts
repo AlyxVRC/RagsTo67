@@ -1,6 +1,6 @@
 import "./style.css";
 import { addSkill, decaySkills, skillNames, type SkillKey } from "./systems/skills";
-import { activityInterest, learningMultiplier, traitInfo, type TraitId, type QualificationId } from "./systems/character";
+import { activityInterest, learningMultiplier, startingSkillLevels, traitInfo, type TraitId, type QualificationId } from "./systems/character";
 
 type Priority = 0 | 1 | 2 | 3 | 4;
 type NeedKey = "hunger" | "energy" | "hygiene" | "mood";
@@ -20,7 +20,7 @@ const makeActions = (): Action[] => [
   { id: "workout", name: "Workout", category: "Personal development", priority: 3, selectedVariant: "normal", variants: [variant("hard", "Intense", 60, 5, { energy: -26, hunger: -15, mood: 8 }, 5), variant("normal", "Normal", 40, 3, { energy: -15, hunger: -9, mood: 5 }, 3), variant("light", "Light", 20, 0, { energy: -6, hunger: -4, mood: 2 }, 1)] },
   { id: "movie", name: "Watch a movie", category: "Entertainment", priority: 4, selectedVariant: "cinema", variants: [variant("cinema", "Cinema", 120, 18, { mood: 25, energy: -5 }), variant("home", "Watch at home", 100, 0, { mood: 12, energy: -3 })] }
 ];
-const initial: Game = { fulfilment: 55, aspirationProgress: 0, aspirationRewardClaimed: false, traits: ["bookworm", "disciplined"], qualifications: ["computer-science"], day: 1, minute: 8 * 60, cash: 180, bank: 820, needs: { hunger: 72, energy: 82, hygiene: 88, mood: 70 }, skills: 0, skillLevels: { discipline: 8, accounting: 0, cooking: 5, fitness: 10, business: 0, communication: 5 }, running: false, speed: 1, current: "Free time", active: null, courseMinutes: 0, diplomaEarned: false, log: ["You moved into a small apartment. A new day begins."], actions: makeActions() };
+const initial: Game = { fulfilment: 55, aspirationProgress: 0, aspirationRewardClaimed: false, traits: ["bookworm", "disciplined"], qualifications: ["computer-science"], day: 1, minute: 8 * 60, cash: 180, bank: 820, needs: { hunger: 72, energy: 82, hygiene: 88, mood: 70 }, skills: 0, skillLevels: startingSkillLevels(["bookworm", "disciplined"]), running: false, speed: 1, current: "Free time", active: null, courseMinutes: 0, diplomaEarned: false, log: ["You moved into a small apartment. A new day begins."], actions: makeActions() };
 
 let game: Game = load();
 let timer: number | undefined;
