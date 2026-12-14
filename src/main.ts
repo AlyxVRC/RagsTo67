@@ -261,13 +261,30 @@ function educationView() {
  const cards=courses.map(c=>{const e=game.enrolments.find(x=>x.courseId===c.id);if(e&&e.period!==currentMonth()){e.period=currentMonth();e.monthHours=0;}const hours=e?e.progressMinutes/60:0;return `<article class="job-card"><div class="job-head"><div><strong>${c.title}</strong><small>${c.totalHours} total study hours · ${c.skill}</small></div><b>${e?`${e.monthHours.toFixed(1)} / ${c.monthlyHours} h this month`:"Not enrolled"}</b></div>${e?`<div class="course-progress"><i style="width:${Math.min(100,hours/c.totalHours*100)}%"></i></div><p>${hours.toFixed(1)} / ${c.totalHours} total hours · ${Math.max(0,c.monthlyHours-e.monthHours).toFixed(1)} monthly hours remaining.</p><button class="primary" data-select-course="${c.id}">${game.selectedCourseId===c.id?"Selected for study":"Select course"}</button><button class="text-button" data-drop-course="${c.id}">Withdraw</button>`:`<p>Monthly study target: ${c.monthlyHours} hours. Study at your own pace.</p><button class="primary" data-enrol-course="${c.id}">Enrol</button>`}</article>`;}).join("");
  return `<section class="panel course-card"><div class="panel-heading"><div><h1>Education</h1><p>Enrol in multiple courses and meet each monthly study target.</p></div><span>${game.enrolments.length} ENROLLED</span></div><div class="job-list">${cards}</div></section>`;
 }
+function financeView() {
+ const total=game.cash+game.bank;
+ return `<section class="finance-summary">
+  <article class="panel finance-total"><span>TOTAL MONEY</span><strong>€${total.toFixed(2)}</strong><small>Wallet + bank balance</small></article>
+  <div class="finance-balances">
+   <article class="panel finance-balance"><span>WALLET</span><strong>€${game.cash.toFixed(2)}</strong><small>Available for daily spending</small></article>
+   <article class="panel finance-balance"><span>BANK</span><strong>€${game.bank.toFixed(2)}</strong><small>Stored savings</small></article>
+  </div>
+ </section>
+ <section class="panel finance-transfer"><div class="panel-heading"><div><h2>Move money</h2><p>Transfer between your wallet and bank instantly.</p></div></div>
+  <label class="finance-amount">Amount (€)<input id="transfer-amount" type="number" min="0.01" max="${Math.max(game.cash,game.bank).toFixed(2)}" step="0.01" value="50" inputmode="decimal"></label>
+  <div class="finance-actions"><button class="finance-button" data-transfer="deposit">Wallet → Bank</button><button class="finance-button secondary" data-transfer="withdraw">Bank → Wallet</button></div>
+ </section>
+ <section class="panel finance-history"><div class="panel-heading"><div><h2>Recent money activity</h2><p>Latest income and transfers</p></div></div>
+  <div class="feed-list">${game.log.filter(x=>/paid €|transfer|moved €|reward/i.test(x)).slice(0,5).map(x=>feedItem("€",x,"Money")).join("") || '<p class="page-note">Your income and transfers will appear here as you play.</p>'}</div>
+ </section>`;
+}
 function placeholderView(page: string) {
-  const descriptions: Record<string,string> = { work: "Job search, applications, shifts and career progression will live here.", city: "Explore neighbourhoods, destinations, shops and transport here.", finance: "Track your wallet, bank balance, bills and finances here." };
-  return `<section class="panel placeholder-panel"><div class="placeholder-symbol">${page === "work" ? "▣" : page === "city" ? "⌖" : "€"}</div><h1>${pageTitles[page]}</h1><p>${descriptions[page] ?? "This section is planned."}</p><span>Planned feature · Not implemented yet</span></section>`;
+ const descriptions: Record<string,string> = { city: "Explore neighbourhoods, destinations, shops and transport here." };
+ return `<section class="panel placeholder-panel"><div class="placeholder-symbol">${page === "city" ? "⌖" : "▤"}</div><h1>${pageTitles[page]}</h1><p>${descriptions[page] ?? "This section is planned."}</p><span>Planned feature · Not implemented yet</span></section>`;
 }
 function render() {
   const progress = game.active ? Math.round((1 - game.active.remaining / game.active.total) * 100) : 0;
-  let pageContent = activePage === "home" ? dashboardView() : activePage === "priorities" ? prioritiesView() : activePage === "character" ? characterView() : activePage === "education" ? educationView() : activePage === "work" ? workView() : placeholderView(activePage);
+  let pageContent = activePage === "home" ? dashboardView() : activePage === "priorities" ? prioritiesView() : activePage === "character" ? characterView() : activePage === "education" ? educationView() : activePage === "work" ? workView() : activePage === "finance" ? financeView() : placeholderView(activePage);
   app.innerHTML = `<main class="shell">
     <header class="top"><div><div class="brand">OPEN<span>LATE</span></div><div class="sub">DAY <span id="day">${game.day}</span> · <span id="clock">${clock(game.minute)}</span></div></div><div class="money"><small>WALLET</small><strong id="wallet">€${game.cash.toFixed(0)}</strong><small>BANK <span id="bank">${game.bank.toFixed(0)}</span></small></div></header>
     <section class="status-strip"><div class="needs">${activeNeedKeys(game.traits).map(key=>needBar(key)).join("")}</div>
@@ -289,6 +306,15 @@ function render() {
   app.querySelectorAll<HTMLButtonElement>("[data-priority]").forEach(b => b.addEventListener("click", () => { const a = game.actions.find(x => x.id === b.dataset.action)!; a.priority = Number(b.dataset.priority) as Priority; save(); render(); }));
   app.querySelectorAll<HTMLSelectElement>("[data-variant]").forEach(s => s.addEventListener("change", () => { const a = game.actions.find(x => x.id === s.dataset.variant)!; a.selectedVariant = s.value; save(); render(); }));
   app.querySelectorAll<HTMLButtonElement>("[data-do]").forEach(b => b.addEventListener("click", () => { if (!game.active) { startActivity(game.actions.find(x => x.id === b.dataset.do)!); render(); } }));
+  app.querySelectorAll<HTMLButtonElement>("[data-transfer]").forEach(b => b.addEventListener("click", () => {
+    const input=app.querySelector<HTMLInputElement>("#transfer-amount");
+    const amount=Number(input?.value);
+    if (!Number.isFinite(amount) || amount<=0) return;
+    if (b.dataset.transfer==="deposit" && amount<=game.cash) { game.cash-=amount; game.bank+=amount; addLog(`Transferred €${amount.toFixed(2)} from wallet to bank.`); }
+    else if (b.dataset.transfer==="withdraw" && amount<=game.bank) { game.bank-=amount; game.cash+=amount; addLog(`Transferred €${amount.toFixed(2)} from bank to wallet.`); }
+    else { if(input) input.setCustomValidity("Insufficient funds in that account."); input?.reportValidity(); return; }
+    save(); render();
+  }));
   app.querySelector<HTMLButtonElement>("#run")!.addEventListener("click", toggleRun);
   app.querySelector<HTMLButtonElement>("#home-run")?.addEventListener("click", toggleRun);
   app.querySelector<HTMLSelectElement>("#speed")!.addEventListener("change", e => { game.speed = Number((e.target as HTMLSelectElement).value); save(); });
