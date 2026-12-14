@@ -341,6 +341,20 @@ const cityLocations: CityLocation[] = [
  { id: "nightlife", name: "The Night Owl", neighbourhood: "industrial", kind: "Nightlife", description: "Meet people and enjoy a late night.", x: 86, y: 63 },
  { id: "arcade", name: "Pixel Arcade", neighbourhood: "industrial", kind: "Entertainment", description: "Games, friendly competition and fun.", x: 70, y: 83 }
 ];
+function moveHomeToNeighbourhood(id:string) {
+ const anchors:Record<string,{x:number;y:number}>={centre:{x:52,y:43},residential:{x:31,y:61},suburbs:{x:22,y:22},industrial:{x:79,y:73}};
+ const anchor=anchors[id]; if(!anchor)return;
+ game.city.homeNeighbourhood=id;
+ const home=game.city.map.positions.home;
+ game.city.map.positions.home={x:Math.max(7,Math.min(93,anchor.x-5)),y:Math.max(7,Math.min(93,anchor.y+5))};
+ const hub:Record<string,string[]>={centre:["market","civic"],residential:["deli","market"],suburbs:["park","college"],industrial:["logistics","office"]};
+ const links=hub[id]??["market"];
+ game.city.map.roads=game.city.map.roads.filter(([a,b])=>a!=="home"&&b!=="home");
+ for(const destination of links) if(destination!=="office"||game.properties.some(p=>p.id==="office")) game.city.map.roads.push(["home",destination]);
+ for(const destination of links) game.city.map.bends["home:"+destination]=((game.city.map.seed+destination.length)%2);
+ if(home && game.city.locationId==="home") game.city.selectedLocationId="home";
+ addLog(`Moved your home to ${neighbourhoods.find(n=>n.id===id)?.name??id}. The city routes have been updated.`);
+}
 function cityRouteDistance(fromId:string,toId:string,homeNeighbourhood:string,map=game.city.map):number {
  const point=(id:string)=>map.positions[id]??cityLocations.find(p=>p.id===id);
  const distances=new Map<string,number>([[fromId,0]]),pending=new Set(cityLocations.map(p=>p.id));
@@ -465,9 +479,9 @@ function render() {
   const progress = game.active ? Math.round((1 - game.active.remaining / game.active.total) * 100) : 0;
   let pageContent = activePage === "home" ? dashboardView() : activePage === "priorities" ? prioritiesView() : activePage === "character" ? characterView() : activePage === "education" ? educationView() : activePage === "work" ? workView() : activePage === "finance" ? financeView() : activePage === "city" ? cityView() : placeholderView(activePage);
   app.innerHTML = `<main class="shell">
-    <header class="top"><div><div class="brand">OPEN<span>LATE</span></div><div class="sub">DAY <span id="day">${game.day}</span> · <span id="clock">${clock(game.minute)}</span></div></div><div class="money"><small>WALLET</small><strong id="wallet">€${game.cash.toFixed(0)}</strong><small>BANK <span id="bank">${game.bank.toFixed(0)}</span></small></div></header>
+    <header class="top"><div class="header-current-task"><small>CURRENT TASK</small><strong id="current-activity">${game.city.travel?`Travelling to ${cityLocations.find(x=>x.id===game.city.travel!.target)?.name??"destination"}`:game.current}</strong><span id="activity-remaining">${game.city.travel?`${Math.ceil(game.city.travel.remaining)} min travel remaining`:game.active?`${Math.ceil(game.active.remaining)} min remaining`:"Ready for the next activity"}</span><div class="activity-progress" id="activity-progress" style="${game.active||game.city.travel?"":"display:none"}"><i style="width:${game.active?Math.round((1-game.active.remaining/game.active.total)*100):game.city.travel?Math.round((1-game.city.travel.remaining/game.city.travel.total)*100):0}%"></i></div></div><div class="header-brand"><div class="brand">OPEN<span>LATE</span></div><div class="sub">DAY <span id="day">${game.day}</span> · <span id="clock">${clock(game.minute)}</span></div></div><div class="money"><small>WALLET</small><strong id="wallet">€${game.cash.toFixed(0)}</strong><small>BANK <span id="bank">${game.bank.toFixed(0)}</span></small></div></header>
     <section class="status-strip"><div class="needs">${activeNeedKeys(game.traits).map(key=>needBar(key)).join("")}</div>
-      <div class="hero"><div class="activity-info"><small>CURRENT ACTIVITY</small><strong id="current-activity">${game.current}</strong><span id="activity-remaining">${game.active ? `${Math.ceil(game.active.remaining)} min remaining` : "Ready for the next activity"}</span><div class="activity-progress" id="activity-progress" style="${game.active ? "" : "display:none"}"><i style="width:${progress}%"></i></div></div><div class="time-controls"><button id="run" class="primary">${game.running ? "Pause" : "Play"}</button><label>Speed<select id="speed">${[1,2,5,10,30,60].map(s => `<option value="${s}" ${game.speed === s ? "selected" : ""}>${s}×</option>`).join("")}</select></label></div></div>
+      <div class="hero"><div class="time-controls"><button id="run" class="primary">${game.running ? "Pause" : "Play"}</button><label>Speed<select id="speed">${[1,2,5,10,30,60].map(s => `<option value="${s}" ${game.speed === s ? "selected" : ""}>${s}×</option>`).join("")}</select></label></div></div>
     </section>
     <div class="workspace"><aside class="side-nav"><div class="nav-caption">GAME</div>${[["home","⌂","Overview"],["priorities","◎","Priorities"],["character","♙","Character"],["education","▤","Education"],["work","▣","Work"],["city","⌖","City"],["finance","€","Finance"]].map(([id,icon,label]) => `<button data-page="${id}" class="${activePage===id?"active":""}"><span>${icon}</span>${label}${id==="priorities"?`<em>${game.actions.filter(a=>a.priority>0).length}</em>`:""}</button>`).join("")}<div class="nav-foot"><button id="reset" class="text-button">Reset save</button></div></aside>
       <section class="page-area"><div class="mobile-page-title"><span>${pageTitles[activePage] ?? "Overview"}</span><button data-page="priorities">◎ Priorities</button></div>${pageContent}</section>
@@ -488,8 +502,7 @@ function render() {
   app.querySelectorAll<HTMLButtonElement>("[data-home-neighbourhood]").forEach(b => b.addEventListener("click", () => {
     if(game.active || game.running) return;
     const id=b.dataset.homeNeighbourhood; if(!neighbourhoods.some(n=>n.id===id)) return;
-    game.city.homeNeighbourhood=id!;
-    if(game.city.locationId==="home") addLog(`You moved your home base to ${neighbourhoods.find(n=>n.id===id)!.name}.`);
+    moveHomeToNeighbourhood(id!);
     save(); render();
   }));
   app.querySelectorAll<HTMLButtonElement>("[data-buy-office]").forEach(b => b.addEventListener("click", () => {
@@ -558,10 +571,15 @@ function render() {
     if(game.active || game.running) return;
     const destination=cityLocations.find(x=>x.id===b.dataset.travel); if(!destination || destination.id===game.city.locationId) return;
     const from=cityLocations.find(x=>x.id===game.city.locationId) ?? cityLocations[0];
-    const distance=cityRouteDistance(from.id,destination.id,game.city.homeNeighbourhood,game.city.map); const mode=b.dataset.mode==="bus"?"bus":"walk";
+    const distance=cityRouteDistance(from.id,destination.id,game.city.homeNeighbourhood,game.city.map);
+    if(!Number.isFinite(distance) || (from.id!==destination.id && distance<=0)) { addLog(`No road route to ${destination.name}. Try another destination.`); save(); render(); return; }
+    const mode=b.dataset.mode==="bus"?"bus":"walk";
     const minutes=mode==="bus"?Math.max(2,Math.round(2+distance*3)):Math.max(3,Math.round(4+distance*7)); const fare=mode==="bus"?Number((1.5+distance*.55).toFixed(2)):0;
-    if(game.cash<fare) return; game.cash-=fare; tickNeeds(minutes); advanceClock(minutes); game.city.locationId=destination.id; game.city.selectedLocationId=destination.id;
-    addLog(`Travelled to ${destination.name} by ${mode} (${minutes} min, €${fare.toFixed(2)}).`); save(); render();
+    if(game.cash<fare) return;
+    game.cash-=fare;
+    game.city.travel={target:destination.id,remaining:minutes,total:minutes};
+    addLog(`Started travelling to ${destination.name} by ${mode} (${minutes} min).`);
+    save(); render();
   }));
   app.querySelectorAll<HTMLButtonElement>("[data-transfer]").forEach(b => b.addEventListener("click", () => {
     const input=app.querySelector<HTMLInputElement>("#transfer-amount");
