@@ -139,7 +139,7 @@ function fulfilmentPanel() {
 }
 function needBar(key: NeedKey, label: string) {
   const value = Math.round(game.needs[key]); const tone = value < 25 ? "low" : value < 50 ? "mid" : "good";
-  return `<div class="need"><div><span>${label}</span><b>${value}%</b></div><div class="bar"><i class="${tone}" style="width:${value}%"></i></div></div>`;
+  return `<div class="need" data-need="${key}"><div><span>${label}</span><b>${value}%</b></div><div class="bar"><i class="${tone}" style="width:${value}%"></i></div></div>`;
 }
 function priorityControl(a: Action) {
   return `<div class="priorities" role="group" aria-label="Priority for ${a.name}">${[0,1,2,3,4].map(p => `<button class="priority ${a.priority === p ? "chosen" : ""}" data-priority="${p}" data-action="${a.id}" aria-pressed="${a.priority === p}">${p}</button>`).join("")}</div>`;
@@ -207,9 +207,9 @@ function render() {
   const progress = game.active ? Math.round((1 - game.active.remaining / game.active.total) * 100) : 0;
   let pageContent = activePage === "home" ? dashboardView() : activePage === "priorities" ? prioritiesView() : activePage === "character" ? characterView() : activePage === "education" ? educationView() : placeholderView(activePage);
   app.innerHTML = `<main class="shell">
-    <header class="top"><div><div class="brand">OPEN<span>LATE</span></div><div class="sub">DAY ${game.day} · <span id="clock">${clock(game.minute)}</span></div></div><div class="money"><small>WALLET</small><strong>€${game.cash.toFixed(0)}</strong><small>BANK €${game.bank.toFixed(0)}</small></div></header>
+    <header class="top"><div><div class="brand">OPEN<span>LATE</span></div><div class="sub">DAY <span id="day">${game.day}</span> · <span id="clock">${clock(game.minute)}</span></div></div><div class="money"><small>WALLET</small><strong id="wallet">€${game.cash.toFixed(0)}</strong><small>BANK <span id="bank">${game.bank.toFixed(0)}</span></small></div></header>
     <section class="status-strip"><div class="needs">${needBar("energy","Energy")}${needBar("hunger","Hunger")}${needBar("hygiene","Hygiene")}${needBar("mood","Mood")}</div>
-      <div class="hero"><div class="activity-info"><small>CURRENT ACTIVITY</small><strong>${game.current}</strong><span>${game.active ? `${Math.ceil(game.active.remaining)} min remaining` : "Ready for the next activity"}</span>${game.active ? `<div class="activity-progress"><i style="width:${progress}%"></i></div>` : ""}</div><div class="time-controls"><button id="run" class="primary">${game.running ? "Pause" : "Play"}</button><label>Speed<select id="speed">${[1,2,5,10,30,60].map(s => `<option value="${s}" ${game.speed === s ? "selected" : ""}>${s}×</option>`).join("")}</select></label></div></div>
+      <div class="hero"><div class="activity-info"><small>CURRENT ACTIVITY</small><strong id="current-activity">${game.current}</strong><span id="activity-remaining">${game.active ? `${Math.ceil(game.active.remaining)} min remaining` : "Ready for the next activity"}</span><div class="activity-progress" id="activity-progress" style="${game.active ? "" : "display:none"}"><i style="width:${progress}%"></i></div></div><div class="time-controls"><button id="run" class="primary">${game.running ? "Pause" : "Play"}</button><label>Speed<select id="speed">${[1,2,5,10,30,60].map(s => `<option value="${s}" ${game.speed === s ? "selected" : ""}>${s}×</option>`).join("")}</select></label></div></div>
     </section>
     <div class="workspace"><aside class="side-nav"><div class="nav-caption">GAME</div>${[["home","⌂","Overview"],["priorities","◎","Priorities"],["character","♙","Character"],["education","▤","Education"],["work","▣","Work"],["city","⌖","City"],["finance","€","Finance"]].map(([id,icon,label]) => `<button data-page="${id}" class="${activePage===id?"active":""}"><span>${icon}</span>${label}${id==="priorities"?`<em>${game.actions.filter(a=>a.priority>0).length}</em>`:""}</button>`).join("")}<div class="nav-foot"><button id="reset" class="text-button">Reset save</button></div></aside>
       <section class="page-area"><div class="mobile-page-title"><span>${pageTitles[activePage] ?? "Overview"}</span><button data-page="priorities">◎ Priorities</button></div>${pageContent}</section>
@@ -225,6 +225,38 @@ function render() {
   app.querySelector<HTMLSelectElement>("#speed")!.addEventListener("change", e => { game.speed = Number((e.target as HTMLSelectElement).value); save(); });
   app.querySelector<HTMLButtonElement>("#reset")?.addEventListener("click", () => { if (confirm("Reset your OpenLate save?")) { stopRun(); game = structuredClone(initial); save(); render(); } });
 }
+function renderLive() {
+  const setText = (selector: string, value: string) => {
+    const element = app.querySelector<HTMLElement>(selector);
+    if (element) element.textContent = value;
+  };
+  setText("#day", String(game.day));
+  setText("#clock", clock(game.minute));
+  setText("#wallet", `€${game.cash.toFixed(0)}`);
+  setText("#bank", game.bank.toFixed(0));
+  setText("#current-activity", game.current);
+  setText("#activity-remaining", game.active ? `${Math.ceil(game.active.remaining)} min remaining` : "Ready for the next activity");
+  const progress = app.querySelector<HTMLElement>("#activity-progress");
+  if (progress) {
+    progress.style.display = game.active ? "" : "none";
+    const fill = progress.querySelector<HTMLElement>("i");
+    if (fill) fill.style.width = `${game.active ? Math.round((1 - game.active.remaining / game.active.total) * 100) : 0}%`;
+  }
+  const run = app.querySelector<HTMLButtonElement>("#run");
+  if (run) run.textContent = game.running ? "Pause" : "Play";
+  for (const key of ["energy", "hunger", "hygiene", "mood"] as NeedKey[]) {
+    app.querySelectorAll<HTMLElement>(`[data-need="${key}"]`).forEach(element => {
+      const value = Math.round(game.needs[key]);
+      const label = element.querySelector("b");
+      const fill = element.querySelector<HTMLElement>(".bar i");
+      if (label) label.textContent = `${value}%`;
+      if (fill) {
+        fill.style.width = `${value}%`;
+        fill.className = value < 25 ? "low" : value < 50 ? "mid" : "good";
+      }
+    });
+  }
+}
 function toggleRun() {
   if (game.running) { stopRun(); render(); return; }
   game.running = true; lastFrame = performance.now(); render();
@@ -234,7 +266,7 @@ function toggleRun() {
     lastFrame = now;
     simulate(elapsedSeconds * game.speed);
     save();
-    render();
+    renderLive();
   }, 250);
 }
 function stopRun() { game.running = false; if (timer !== undefined) window.clearInterval(timer); timer = undefined; }
