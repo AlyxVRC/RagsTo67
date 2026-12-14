@@ -331,3 +331,10 @@
  .city-place-list{grid-template-columns:1fr}
  .home-progress{grid-template-columns:1fr}
 }
+
+
+.city-current-service{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding-top:7px;border-top:1px solid #344157}
+.city-current-service>span{color:#aab5c7;font-size:8px;line-height:1.35}
+.city-current-service button{flex-shrink:0;padding:7px 9px;border:1px solid #7563bb;border-radius:6px;background:#292443;color:#ddd5ff;font-size:8px;font-weight:750}
+.city-current-service button:disabled{opacity:.4}
+@media(max-width:370px){.city-current-service{align-items:stretch;flex-direction:column}.city-current-service button{width:100%}}
