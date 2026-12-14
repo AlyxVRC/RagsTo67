@@ -85,11 +85,13 @@ function load(): Game {
 function save() { localStorage.setItem("openlate-save", JSON.stringify(game)); }
 function clock(minute: number) { const m=Math.floor(minute); return `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; }
 // UI-only state (not saved): city sheet visibility and map camera, kept across re-renders.
-let cityPopupOpen=false; const mapCamera={scale:1,tx:0,ty:0};
+let cityPopupOpen=false; let buildSheetOpen=false; let buildPropertyId=""; const mapCamera={scale:1,tx:0,ty:0};
 function openCityPopup(){ if(!cityPopupOpen){ cityPopupOpen=true; if(!history.state?.rtSheet) history.pushState({rtSheet:true},""); } }
 function closeCityPopup(){ if(!cityPopupOpen) return; if(history.state?.rtSheet) history.back(); else { cityPopupOpen=false; render(); } }
-window.addEventListener("popstate",()=>{ if(cityPopupOpen){ cityPopupOpen=false; render(); } });
-window.addEventListener("keydown",e=>{ if(e.key==="Escape") closeCityPopup(); });
+function openBuildSheet(propertyId?:string){const p=game.properties.find(x=>x.id===propertyId)||game.properties.find(x=>x.kind==="home")||game.properties[0];if(!p)return;if(cityPopupOpen){cityPopupOpen=false;history.replaceState(null,"");}buildPropertyId=p.id;buildSheetOpen=true;if(!history.state?.rtBuild)history.pushState({rtBuild:true},"");render();}
+function closeBuildSheet(){if(!buildSheetOpen)return;if(history.state?.rtBuild)history.back();else{buildSheetOpen=false;render();}}
+window.addEventListener("popstate",()=>{if(buildSheetOpen){buildSheetOpen=false;render();return;}if(cityPopupOpen){cityPopupOpen=false;render();}});
+window.addEventListener("keydown",e=>{if(e.key==="Escape"){if(buildSheetOpen)closeBuildSheet();else closeCityPopup();}});
 function clamp(n: number) { return Math.max(0, Math.min(100, n)); }
 function selected(a: Action) { return a.variants.find(v => v.id === a.selectedVariant) ?? a.variants[0]; }
 function addLog(message: string) { game.log.unshift(message); game.log = game.log.slice(0, 5); }
@@ -488,6 +490,13 @@ function propertyInteriorView(property: Property) {
  return `<section class="panel property-interior"><div class="panel-heading"><div><h2>${property.name}</h2><p>${property.kind==="home"?"Your living space":"Your business workspace"} · ${property.owned?"Owned":"Rented"}</p></div><strong>${used}/${property.floorSize} m²</strong></div><div class="property-floor"><i style="width:${Math.min(100,used/property.floorSize*100)}%"></i></div><p class="page-note">${available.toFixed(1)} m² total floor space available</p><div class="property-rooms">${rooms}</div>${property.kind==="home"&&hasFurniture(property,"sofa")?'<button data-property-action="relax">Relax on the sofa · 30 min</button>':""}${property.kind==="office"&&hasFurniture(property,"desk")?'<button data-property-action="planning">Business planning · 60 min</button>':""}${property.kind==="home"&&hasFurniture(property,"fitness")?'<button data-property-action="training">Home training · 30 min</button>':""}</section>`;
 }
 
+function buildSheetView() {
+ const property=game.properties.find(p=>p.id===buildPropertyId)??game.properties.find(p=>p.kind==="home")??game.properties[0];
+ if(!property)return "";
+ const properties=game.properties.map(p=>`<button class="build-property-tab ${p.id===property.id?"on":""}" data-build-property="${p.id}">${p.kind==="home"?"Home":"Office"}</button>`).join("");
+ const catalog=furnitureCatalog.map(item=>`<article class="build-catalog-item"><div><strong>${item.name}</strong><small>${item.area} m² · €${item.price.toFixed(2)}</small><p>${item.description}</p></div><div class="build-place-actions">${property.rooms.map(room=>{const fits=usedRoomFloor(room)+item.area<=room.floorSize;return `<button data-buy-furniture="${item.id}" data-property="${property.id}" data-room="${room.id}" ${game.running||game.active||game.cash<item.price||!fits?"disabled":""}>${room.name} · ${fits?"Place":"Full"}</button>`;}).join("")}</div></article>`).join("");
+ return `<div class="build-backdrop" data-build-close></div><section class="build-sheet" role="dialog" aria-modal="true" aria-label="Build and furnish"><div class="sheet-handle" aria-hidden="true"></div><header class="build-sheet-head"><div><small>PROPERTY MANAGEMENT</small><h2>Build & furnish</h2></div><button class="sheet-close" data-build-close aria-label="Close">✕</button></header><div class="build-property-tabs">${properties}</div><div class="build-content">${propertyInteriorView(property)}<section class="panel build-catalog"><div class="panel-heading"><div><h2>Furniture catalogue</h2><p>Choose an item and place it in a room with enough floor space.</p></div></div>${catalog}</section></div></section>`;
+}
 function cityView() {
  const current=cityLocations.find(x=>x.id===game.city.locationId) ?? cityLocations[0];
  const home=neighbourhoods.find(x=>x.id===game.city.homeNeighbourhood) ?? neighbourhoods[1];
@@ -524,6 +533,7 @@ function financeView() {
   <label class="finance-amount">Amount (€)<input id="transfer-amount" type="number" min="0.01" max="${Math.max(game.cash,game.bank).toFixed(2)}" step="0.01" value="50" inputmode="decimal"></label>
   <div class="finance-actions"><button class="finance-button" data-transfer="deposit">Wallet → Bank</button><button class="finance-button secondary" data-transfer="withdraw">Bank → Wallet</button></div>
  </section>
+ <section class="panel finance-properties"><div class="panel-heading"><div><h2>Properties</h2><p>Manage rooms and furniture.</p></div></div>${game.properties.map(p=>`<div class="finance-property"><div><strong>${p.name}</strong><small>${p.kind==="home"?"Home":"Office"} · ${usedFloor(p).toFixed(0)} / ${p.floorSize} m²</small></div><button data-open-build="${p.id}">Furnish</button></div>`).join("")}</section>
  <section class="panel finance-history"><div class="panel-heading"><div><h2>Recent money activity</h2><p>Latest income and transfers</p></div></div>
   <div class="feed-list">${game.log.filter(x=>/paid €|transfer|moved €|reward/i.test(x)).slice(0,5).map(x=>feedItem("€",x,"Money")).join("") || '<p class="page-note">Your income and transfers will appear here as you play.</p>'}</div>
  </section>`;
@@ -628,7 +638,7 @@ const dashHost = {
   if (link.startsWith("city:")) { const id=link.slice(5); activePage="city"; if(cityLocations.some(x=>x.id===id)){ game.city.selectedLocationId=id; openCityPopup(); } save(); render(); return; }
   const tab=link.replace(/^(tab|sheet):/,"");
   const page=tileType==="work_week"||tileType==="job"?"life":tileType==="study_month"?"life":({ do:"do", life:"life", money:"money", city:"city", biz:"biz", job_centre:"life" } as Record<string,string>)[tab];
-  if(tab==="build"){ activePage="city"; game.city.selectedLocationId="home"; openCityPopup(); render(); return; }
+  if(tab==="build"){ openBuildSheet(); return; }
   activePage=page??"home"; render();
  }
 };
@@ -644,6 +654,7 @@ function render() {
     </header>
     ${activePage==="do"?`<section id="status" class="status-strip"><div class="status-activity refit-current"><small>CURRENT TASK</small><strong id="current-activity">${game.city.travel?`Travelling to ${cityLocations.find(x=>x.id===game.city.travel!.target)?.name??"destination"}`:game.current}</strong><span id="activity-remaining">${game.city.travel?`${Math.ceil(game.city.travel.remaining)} min travel remaining`:game.active?`${Math.ceil(game.active.remaining)} min remaining`:"Ready for the next activity"}</span><div class="activity-progress" id="activity-progress" style="${game.active||game.city.travel?"":"display:none"}"><i style="width:${game.active?Math.round((1-game.active.remaining/game.active.total)*100):game.city.travel?Math.round((1-game.city.travel.remaining/game.city.travel.total)*100):0}%"></i></div></div><div class="needs">${activeNeedKeys(game.traits).map(key=>needBar(key)).join("")}</div></section>`:""}
     <section id="panel" class="page-area">${pageContent}</section>
+    ${buildSheetOpen?buildSheetView():""}
     <nav id="tabs" class="refit-tabs"><div class="inner">${[["home","Home"],["do","Do"],["life","Life"],["city","City"],["biz","Biz"],["money","Money"]].map(([id,label])=>`<button data-page="${id}" aria-selected="${activePage===id}">${label}</button>`).join("")}</div></nav>
     <footer><span>OpenLate</span><button id="reset" class="text-button">Reset save</button></footer>
   </main>`;
@@ -680,7 +691,7 @@ function render() {
     addLog(`Purchased a ${propertyDefinitions.office.floorSize} m² office for €${price.toLocaleString("en-IE")}.`); save(); render();
   }));
   app.querySelectorAll<HTMLButtonElement>("[data-buy-furniture]").forEach(b => b.addEventListener("click", () => {
-    if(game.running || game.active || game.city.locationId!=="furniture") return;
+    if(game.running || game.active || (game.city.locationId!=="furniture"&&!buildSheetOpen)) return;
     const item=furnitureCatalog.find(x=>x.id===b.dataset.buyFurniture); const property=game.properties.find(x=>x.id===b.dataset.property);
     const room=property?.rooms.find(x=>x.id===b.dataset.room);
     if(!item || !property || !room || game.cash<item.price || usedRoomFloor(room)+item.area>room.floorSize) return;
@@ -732,6 +743,9 @@ function render() {
   // Pointer taps are handled in setupCityMapGestures; this keeps keyboard (Enter/Space) working.
   app.querySelectorAll<HTMLButtonElement>("[data-map-node]").forEach(b => b.addEventListener("click", () => selectMapNode(b.dataset.mapNode)));
   app.querySelectorAll<HTMLButtonElement>("[data-close-sheet]").forEach(b=>b.addEventListener("click",closeCityPopup));
+   app.querySelectorAll<HTMLButtonElement>("[data-open-build]").forEach(b=>b.addEventListener("click",()=>openBuildSheet(b.dataset.openBuild)));
+   app.querySelectorAll<HTMLButtonElement>("[data-build-close]").forEach(b=>b.addEventListener("click",closeBuildSheet));
+   app.querySelectorAll<HTMLButtonElement>("[data-build-property]").forEach(b=>b.addEventListener("click",()=>{buildPropertyId=b.dataset.buildProperty??buildPropertyId;render();}));
   app.querySelectorAll<HTMLButtonElement>("[data-travel]").forEach(b => b.addEventListener("click", () => {
     if(game.active || game.running) return;
     const destination=cityLocations.find(x=>x.id===b.dataset.travel); if(!destination || destination.id===game.city.locationId) return;
