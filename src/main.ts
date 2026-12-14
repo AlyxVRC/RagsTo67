@@ -139,8 +139,8 @@ function fulfilmentPanel() {
   const tier = fulfilmentTier(value);
   return `<section class="panel fulfilment-panel"><div class="panel-heading"><div><h2>Life fulfilment</h2><p>Overall satisfaction and aspiration momentum</p></div><strong>${tier}</strong></div><div class="fulfilment-track ${tier.toLowerCase()}"><i style="width:${value}%"></i></div><div class="fulfilment-meta"><span>${value} / 100</span><span>Red → Green → Platinum</span></div></section>`;
 }
-function needBar(key: NeedKey, label: string) {
-  const value = Math.round(game.needs[key]); const tone = value < 25 ? "low" : value < 50 ? "mid" : "good";
+function needBar(key: NeedKey, label = needDefinitions[key].label) {
+  const value = Math.round(game.needs[key] ?? 70); const tone = value < 25 ? "low" : value < 50 ? "mid" : "good";
   return `<div class="need" data-need="${key}"><div><span>${label}</span><b>${value}%</b></div><div class="bar"><i class="${tone}" style="width:${value}%"></i></div></div>`;
 }
 function priorityControl(a: Action) {
