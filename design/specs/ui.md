@@ -6,6 +6,7 @@ The owner prefers the UI of the earlier "Open Late" prototype. Refit the current
 - Phone portrait first, max content width 560px, centred on desktop.
 - Dark theme. Tokens (from `reference-style.css`):
   `--bg #16181f`, `--panel #1f222b`, `--panel2 #282c37`, `--line #353a47`, `--text #e8e9ee`, `--dim #9aa0ad`, `--accent #e0a040`, `--good #5fbf7a`, `--bad #e2685f`, `--info #6aa7e8`; priority colours `--p1 #e2685f`, `--p2 #e0a040`, `--p3 #c9c36a`, `--p4 #6f8fb0`.
+  - **Owner decision 2026-12-14: the accent is amber, everywhere. No purple.** Chosen priority buttons and map badges use `--p1…--p4` through `data-p`. Text on amber is dark (`--bg`), not white. The city map ground is near-black `#0e1015`, with roads in `--panel`.
 - System font, 15px base. Every tap target ≥ 44px. **No horizontal scrolling anywhere**, at 360px width too.
 - Flat inline-SVG icons from `reference-sprites.ts` (`sprite(key)`, `avatar(seed)`); no emoji or image files.
 - Lists are vertical cards; detail opens as a bottom sheet/modal, not a new page.

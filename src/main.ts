@@ -325,7 +325,7 @@ function needBar(key: NeedKey, label = needDefinitions[key].label) {
   return `<div class="need" data-need="${key}"><div><span>${label}</span><b>${value}%</b></div><div class="bar"><i class="${tone}" style="width:${value}%"></i></div></div>`;
 }
 function priorityControl(a: Action) {
-  return `<div class="priorities" role="group" aria-label="Priority for ${a.name}">${[0,1,2,3,4].map(p => `<button class="priority ${a.priority === p ? "chosen" : ""}" data-priority="${p}" data-action="${a.id}" aria-pressed="${a.priority === p}">${p === 0 ? "–" : p}</button>`).join("")}</div>`;
+  return `<div class="priorities" role="group" aria-label="Priority for ${a.name}">${[0,1,2,3,4].map(p => `<button data-p="${p}" class="priority ${a.priority === p ? "chosen" : ""}" data-priority="${p}" data-action="${a.id}" aria-pressed="${a.priority === p}">${p === 0 ? "–" : p}</button>`).join("")}</div>`;
 }
 function actionCard(a: Action) {
   const v = selected(a);
@@ -364,7 +364,7 @@ function activityAverageGraph() {
  return `<section class="panel activity-average"><div class="section-title"><div><h2>Average activity time</h2><p>Average minutes per completed session</p></div><span>${rows.length} ACTIVITIES</span></div><div class="activity-bars">${rows.map((x,i)=>`<div class="activity-bar-row"><span class="activity-bar-label">${x.a.name}</span><div class="activity-bar-track"><i style="width:${Math.max(2,x.avg/max*100)}%;background:${colors[i%colors.length]}"></i></div><b>${Math.round(x.avg)} min</b></div>`).join("")}</div></section>`;
 }
 function routinePriorityControl(activityId:string,slot:PlaceSlot,current:number,label:string){
- return `<div class="priorities" role="group" aria-label="Priority for ${label}">${[0,1,2,3,4].map(p=>`<button class="priority ${current===p?"chosen":""}" data-routine-set="${p}" data-activity="${activityId}" data-place="${slot.placeId}" data-ref="${slot.ref??""}" data-selector="${slot.selector}" aria-pressed="${current===p}">${p===0?"–":p}</button>`).join("")}</div>`;
+ return `<div class="priorities" role="group" aria-label="Priority for ${label}">${[0,1,2,3,4].map(p=>`<button data-p="${p}" class="priority ${current===p?"chosen":""}" data-routine-set="${p}" data-activity="${activityId}" data-place="${slot.placeId}" data-ref="${slot.ref??""}" data-selector="${slot.selector}" aria-pressed="${current===p}">${p===0?"–":p}</button>`).join("")}</div>`;
 }
 /** Rows for one place: every activity it offers, with its priority (or – if not in the routine). */
 function placeRoutineRows(placeId:string, onlySet=false){
@@ -501,7 +501,7 @@ function cityView() {
  const mapDistance=(a:string,b:string)=>cityRouteDistance(a,b,game.city.homeNeighbourhood,game.city.map);
 
  const roads=game.city.map.roads.filter(([a,b])=>(a.startsWith("street-")||visible.some(p=>p.id===a))&&(b.startsWith("street-")||visible.some(p=>p.id===b))).map(([a,b])=>{const p=mapPoint(a),q=mapPoint(b);return `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}"/>`;}).join("");
- const nodes=visible.map(p=>`<button class="city-map-node ${p.id===game.city.locationId?"is-here":""} ${cityPopupOpen&&p.id===selected.id?"is-selected":""} ${p.id==="home"?"is-home":""}" aria-label="${p.name}" style="left:${mapPoint(p.id).x}%;top:${mapPoint(p.id).y}%" data-map-node="${p.id}"><i></i>${(()=>{const best=Math.min(...(game.routine??[]).filter(e=>e.placeId===p.id).map(e=>e.priority));return Number.isFinite(best)?`<b class="node-prio">${best}</b>`:"";})()}<span>${p.name}</span></button>`).join("");
+ const nodes=visible.map(p=>`<button class="city-map-node ${p.id===game.city.locationId?"is-here":""} ${cityPopupOpen&&p.id===selected.id?"is-selected":""} ${p.id==="home"?"is-home":""}" aria-label="${p.name}" style="left:${mapPoint(p.id).x}%;top:${mapPoint(p.id).y}%" data-map-node="${p.id}"><i></i>${(()=>{const best=Math.min(...(game.routine??[]).filter(e=>e.placeId===p.id).map(e=>e.priority));return Number.isFinite(best)?`<b class="node-prio" data-p="${best}">${best}</b>`:"";})()}<span>${p.name}</span></button>`).join("");
  const distance=mapDistance(current.id,selected.id); const walk=Math.max(3,Math.round(4+distance*7)); const bus=Math.max(2,Math.round(2+distance*3)); const fare=Number((1.5+distance*.55).toFixed(2));
  const service=cityService(selected.id); const property=propertyForLocation(selected.id);
  const interior=property?propertyInteriorView(property):"";

@@ -1,5 +1,12 @@
 # Design changelog
 
+## 2026-12-14 — Amber accent (owner decision, via UI concept agent)
+- Purple is gone. `src/style.css` is recoloured to the `specs/ui.md` tokens: purple shades → amber; blue-grey neutrals → the nearest neutral token; greens, reds and blues → good, bad and info.
+- Text on amber backgrounds is now dark.
+- Priority chips and map badges are coloured per priority (`data-p`: 1 red, 2 amber, 3 olive, 4 blue).
+- The city map ground is near-black.
+- `ui/screens/7-dashboard.png` is regenerated from the live game.
+
 ## 2026-12-14 — Positions (T-013 spec)
 - `specs/positions.md`: each place has several positions. The field (`building_types.firm.staff`) decides which jobs exist; company size (micro/small/medium/large) scales headcount and adds management posts with field titles (Shift Supervisor, Charge Nurse, Plant Manager, Principal…).
 - New `data/positions.json`: sizes, growth review, management effects, default sizes by category, titles by field.
