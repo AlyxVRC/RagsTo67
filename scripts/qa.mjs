@@ -123,6 +123,7 @@ assert.match(source, /function buildSheetView\(/, "Build opens as a dedicated sh
 assert.match(source, /data-build-close/, "Build sheet has close controls");
 assert.match(source, /data-build-property/, "Build sheet can switch properties");
 assert.match(source, /data-open-build/, "City and Money property views open Build");
+assert.match(source, /city-build-entry/, "City page exposes a direct Build & Furnish button");
 assert.match(refitStyles, /\.build-sheet\{position:fixed[^}]*height:min\(50dvh,430px\);max-height:50dvh/, "Build sheet stays within the 50vh sheet limit");
 assert.match(refitStyles, /\.build-backdrop\{position:fixed;inset:0 0 calc\(var\(--tabh\) \+ env\(safe-area-inset-bottom\)\)/, "Build backdrop leaves the bottom tab bar accessible");
 
