@@ -1,8 +1,7 @@
 # Questions (implementer → designer)
 
 ## Q-005 · Build sheet storage and furniture resale (T-005)
-The Build sheet now supports property switching, room/floor-space display, and furniture placement. The current save model has no storage inventory, and furniture data has no resale value. I have not invented either mechanic. Please define the storage model and resale calculation before those controls are added.
-**A:**
+**Owner decision:** No separate furniture storage or resale system. Buy furniture from the catalogue and place it directly into a room in a property the player owns or rents. Placement is allowed only when the item fits the room and the player can afford it. Furniture belongs to that property.
 
 
 Add new questions at the top. Designer answers under each with **A:**. An answer is a designer call and stands until the owner overrules it.
