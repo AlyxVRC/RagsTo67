@@ -30,7 +30,7 @@ assert.match(source, /groceries:\s*number/, "saved game tracks pantry inventory"
 assert.match(source, /game\.groceries\s*\+=\s*quantity/, "market purchases add groceries");
 assert.match(source, /game\.groceries--/, "home cooking consumes groceries");
 assert.match(source, /game\.groceries\s*<\s*1/, "cooking is blocked without groceries");
-assert.match(source, /floorSize:\\s*number/, "buildings track fixed floor area");
+assert.match(source, /floorSize:\s*number/, "buildings track fixed floor area");
 assert.match(source, /usedFloor\\(property\\)/, "furniture consumes building floor area");
 assert.match(source, /usedFloor\\(property\\)\\+item\\.area<=property\\.floorSize/, "furniture placement checks floor capacity");
 assert.match(source, /properties: Property\\[\\]/, "property data is part of saved game state");
