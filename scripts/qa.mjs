@@ -69,3 +69,10 @@ assert.match(source, /function activityTargetLocation\(/, "automatic activities 
 assert.match(source, /city\.travel=\{target,remaining:minutes,total:minutes\}/, "walking progress is persisted in game state");
 assert.match(source, /if \(!game\.active && game\.city\.travel\)/, "simulation completes travel before starting an activity");
 assert.match(source, /Currently unavailable/, "priority screen explains unavailable actions");
+
+assert.match(source, /function dailyScheduleScore\(a:Action\)/, "autonomous scheduler scores activities using daily routine");
+assert.match(source, /const urgency=Object\.entries\(v\.effects\)/, "autonomous scheduler responds to unmet needs and activity side effects");
+assert.match(source, /hour>=20\|\|hour<6/, "sleep receives a night-time schedule preference");
+assert.match(source, /hour>=8&&hour<12/, "work receives a daytime schedule preference");
+assert.match(source, /hour>=18&&hour<23/, "entertainment receives an evening schedule preference");
+assert.match(source, /sort\(\(a,b\)=>dailyScheduleScore\(b\)-dailyScheduleScore\(a\)/, "automatic action selection uses daily schedule scores");
