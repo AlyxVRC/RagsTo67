@@ -87,7 +87,7 @@ assert.match(source, /Today: \$\{weekdayName\(\)\}/, "employment page displays t
 assert.match(source, /header-current-task/, "current task is rendered in the header");
 assert.match(source, /function moveHomeToNeighbourhood\(/, "moving home updates its city position");
 assert.match(source, /game\.city\.map\.positions\.home=/, "moving home relocates the home map node");
-assert.match(source, /game\.city\.map\.roads=game\.city\.map\.roads\.filter/, "moving home rebuilds its road connections");
+assert.match(source, /game\.city\.map\.roads=network\.roads;game\.city\.map\.bends=network\.bends/, "moving home rebuilds its road connections");
 assert.match(source, /game\.city\.travel=\{target:destination\.id,remaining:minutes,total:minutes\}/, "manual travel persists a trip instead of teleporting");
 assert.match(source, /Travelling to \$\{cityLocations\.find/, "header identifies active travel destination");
 
