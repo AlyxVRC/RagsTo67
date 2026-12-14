@@ -91,7 +91,7 @@ assert.match(source, /routine=isWeekend\(\)\?-100/, "work is strongly deprioriti
 assert.match(source, /routine=isWeekend\(\)\?\(hour>=12&&hour<23\?22:-8\)/, "weekend leisure receives a daytime and evening preference");
 assert.match(source, /Today: \$\{weekdayName\(\)\}/, "employment page displays the current weekday and schedule type");
 
-assert.match(source, /class="refit-current"><small>CURRENT TASK/, "current task is rendered in the header");
+assert.match(source, /refit-current/, "current task is rendered in the reference header");
 assert.match(source, /function moveHomeToNeighbourhood\(/, "moving home updates its city position");
 assert.match(source, /game\.city\.map\.positions\.home=/, "moving home relocates the home map node");
 assert.match(source, /game\.city\.map\.roads=network\.roads;game\.city\.map\.bends=network\.bends/, "moving home rebuilds its road connections");

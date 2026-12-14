@@ -53,3 +53,14 @@ body{background:var(--bg);color:var(--text);overflow-x:hidden}
 .action-sprite svg{display:block}
 #panel button,#tabs button{touch-action:manipulation}
 @media(max-width:390px){.refit-top{padding-left:8px;padding-right:8px}.refit-brand{font-size:16px}.refit-meta{font-size:10px}.refit-controls{gap:3px}.refit-controls button{min-height:32px;padding:0 7px}.refit-controls select{min-height:32px}.refit-current{padding:4px 7px}#panel.page-area{padding-left:8px;padding-right:8px}#status.status-strip{padding-left:8px;padding-right:8px}#panel .priority{width:38px;min-width:38px;height:40px}}
+
+.city-mode .city-map-panel{position:relative;inset:auto;width:100%;height:auto;margin:0;padding:0;border:0;border-radius:0;background:transparent}
+.city-mode .city-map{position:relative;inset:auto;width:100%;height:min(48dvh,390px);min-height:270px;margin:0;border:1px solid var(--line);border-radius:12px;touch-action:none;overflow:hidden}
+.city-mode .city-map-hint{top:8px;right:8px}
+.city-mode .city-location-popup{position:relative;left:auto;right:auto;bottom:auto;width:100%;max-height:48dvh;margin:8px 0;overflow-y:auto;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:none}
+.city-mode .city-directory{position:relative;margin:8px 0}
+.city-mode .city-map-node span{font-size:10px}
+.city-filter-chips{display:flex;gap:6px;overflow-x:auto;max-width:100%;padding:2px 0 7px;scrollbar-width:thin}
+.city-filter-chips button{flex:0 0 auto;min-height:38px;padding:0 11px;border-radius:18px;font-size:10px;text-transform:capitalize}
+.city-filter-chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#16181f;font-weight:750}
+@media(max-width:390px){.city-mode .city-map{height:42dvh;min-height:250px}.city-mode .city-location-popup{max-height:45dvh}}
