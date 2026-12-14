@@ -142,7 +142,7 @@ function needBar(key: NeedKey, label: string) {
   return `<div class="need" data-need="${key}"><div><span>${label}</span><b>${value}%</b></div><div class="bar"><i class="${tone}" style="width:${value}%"></i></div></div>`;
 }
 function priorityControl(a: Action) {
-  return `<div class="priorities" role="group" aria-label="Priority for ${a.name}">${[0,1,2,3,4].map(p => `<button class="priority ${a.priority === p ? "chosen" : ""}" data-priority="${p}" data-action="${a.id}" aria-pressed="${a.priority === p}">${p}</button>`).join("")}</div>`;
+  return `<div class="priorities" role="group" aria-label="Priority for ${a.name}">${[0,1,2,3,4].map(p => `<button class="priority ${a.priority === p ? "chosen" : ""}" data-priority="${p}" data-action="${a.id}" aria-pressed="${a.priority === p}">${p === 0 ? "–" : p}</button>`).join("")}</div>`;
 }
 function actionCard(a: Action) {
   const v = selected(a);
@@ -179,12 +179,9 @@ function dashboardView() {
 }
 function prioritiesView() {
   const groups = [...new Set(game.actions.map(a => a.category))];
-  return `<section class="panel priority-guide"><div class="panel-heading"><div><h1>Automatic activity priorities</h1><p>Lower numbers are chosen first when you're free.</p></div></div>
-    <div class="priority-legend"><span><b>1</b> Highest</span><span><b>2</b> High</span><span><b>3</b> Normal</span><span><b>4</b> Low</span><span><b>0</b> None</span></div>
-    ${prioritySummary()}
-  </section>
-  ${groups.map(group => `<section class="group priority-group"><h2>${group}</h2>${game.actions.filter(a => a.category === group).map(actionCard).join("")}</section>`).join("")}
-  <p class="page-note">The simulator chooses the highest-priority eligible activity. You can change these settings at any time.</p>`;
+  return `<section class="panel priority-guide"><div class="panel-heading"><div><h1>Daily priorities</h1><p>Choose – or 1–4 for each action. 1 is highest.</p></div></div></section>
+  ${groups.map(group => `<section class="priority-list-group"><h2>${group}</h2>${game.actions.filter(a => a.category === group).map(a => `<div class="priority-row"><strong>${a.name}</strong>${priorityControl(a)}</div>`).join("")}</section>`).join("")}
+  <p class="page-note">The simulator selects the highest-priority eligible activity when you're free.</p>`;
 }
 function characterView() {
   const traits = game.traits.map(id => `<article class="trait-card"><div class="trait-card-heading"><strong>${traitInfo[id].name}</strong><span>${traitInfo[id].description}</span></div><div class="drive-grid"><div><small>PERSONAL NEEDS</small><p>${traitInfo[id].needs}</p></div><div><small>WANTS</small><p>${traitInfo[id].wants}</p></div></div></article>`).join("");
