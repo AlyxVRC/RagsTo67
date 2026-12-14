@@ -131,6 +131,7 @@ assert.match(refitStyles, /\.build-backdrop\{position:fixed;inset:0 0 calc\(var\
 assert.match(refitStyles, /\.build-property-tab small\{display:block/, "Build property selector shows a compact ownership label");
 assert.match(refitStyles, /\.city-filter-chips\{display:flex;flex-wrap:wrap;overflow:visible/, "City filters wrap without horizontal scrolling");
 assert.match(refitStyles, /\.city-filter-chips button\{[^}]*min-height:44px/, "City filter chips meet the 44px tap target minimum");
+assert.match(refitStyles, /#panel button,\.dash button,\.build-sheet button\{min-width:44px;min-height:44px\}/, "UI content buttons meet the 44px tap target minimum");
 
 assert.match(source, /function pauseForSheet\(/, "opening a sheet soft-pauses simulation");
 assert.match(source, /function resumeAfterSheet\(/, "closing a sheet restores its prior running state");
