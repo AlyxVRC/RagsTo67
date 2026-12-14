@@ -68,3 +68,64 @@
 .priority-guide{padding:8px 10px;margin-bottom:5px}
 .priority-guide .panel-heading{margin:0}
 @media(max-width:390px){.priority-row{min-height:33px;padding:3px 5px}.priority-row .priority{width:23px;height:23px}}
+
+
+/* Refined modular overview */
+.home-welcome{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;margin-bottom:9px;border:1px solid #34314f;border-radius:13px;background:radial-gradient(ellipse at 85% 0%,#39305d 0%,#1b2031 45%,#151c28 100%)}
+.eyebrow{font-size:8px;font-weight:800;letter-spacing:.13em;color:#b9aaff}
+.home-welcome h1{margin:4px 0 2px;font-size:21px;letter-spacing:-.7px}
+.home-welcome p{margin:0;color:#9da9bc;font-size:10px}
+.home-play{display:flex;align-items:center;gap:7px;flex-shrink:0;padding:9px 12px;border:1px solid #7864c0;border-radius:9px;background:#7659d8;color:white;font-size:11px;font-weight:750}
+.home-play span{white-space:nowrap}
+.home-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:13px}
+.metric-card{min-width:0;padding:9px 10px;border:1px solid #293448;border-radius:10px;background:linear-gradient(145deg,#1b2433,#141b27)}
+.metric-card>span,.metric-card>small{display:block;color:#8f9db2;font-size:8px;letter-spacing:.07em}
+.metric-card strong{display:block;margin:5px 0 3px;color:#f0f2f8;font-size:17px;letter-spacing:-.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.metric-card>small{font-size:8px;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-modules{margin:0 0 12px}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.section-title h2{margin:0;font-size:12px;letter-spacing:-.15px}
+.section-title p{margin:2px 0 0;color:#8997ab;font-size:8px}
+.section-title>span{font-size:7px;letter-spacing:.1em;color:#8491a5;font-weight:800}
+.module-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.module-card{display:flex;align-items:center;gap:8px;min-width:0;padding:9px;border:1px solid #2b3548;border-radius:10px;background:linear-gradient(145deg,#1a2331,#141b27);color:#e9edf5;text-align:left;transition:border-color .15s,transform .15s}
+.module-card:active{transform:scale(.98)}
+.module-card:hover{border-color:#66569f}
+.module-icon{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:9px;background:#292443;color:#c7b9ff;font-size:16px}
+.module-copy{display:block;min-width:0;flex:1}
+.module-copy strong,.module-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.module-copy strong{font-size:9px;font-weight:750}
+.module-copy small{margin-top:3px;color:#8f9db0;font-size:7px}
+.module-arrow{color:#7f8ba0;font-size:11px}
+.home-lower{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(210px,.8fr);gap:8px}
+.home-activity,.home-progress{display:flex;flex-direction:column;gap:8px}
+.home-activity .feed-item{padding:7px 0}
+.home-activity .feed-item:first-child{border-top:0}
+.live-pill{color:#70d5a4;font-size:7px;font-weight:800;letter-spacing:.08em}
+.home-course .section-title>b{color:#c5b5ff;font-size:13px}
+.home-course>small{color:#929db0;font-size:8px}
+.module-link{display:flex;justify-content:space-between;width:100%;margin-top:7px;padding:7px 0 0;border:0;border-top:1px solid #2a3547;background:none;color:#c3b5ff;font-size:8px;text-align:left}
+.priority-mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.priority-mini span{padding:7px 3px;border-radius:7px;background:#20283a;color:#aab5c7;text-align:center;font-size:7px}
+.priority-mini b{display:block;color:#d4caff;font-size:12px}
+.home-progress .panel{padding:9px}
+@media(max-width:620px){
+ .home-welcome{padding:11px 12px;margin-bottom:7px}
+ .home-welcome h1{font-size:19px}
+ .home-metrics{gap:5px;margin-bottom:10px}
+ .metric-card{padding:7px 6px;border-radius:8px}
+ .metric-card strong{font-size:14px}
+ .metric-card>span,.metric-card>small{font-size:7px}
+ .module-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .module-card{padding:8px;gap:7px}
+ .module-icon{width:27px;height:27px;flex-basis:27px}
+ .module-copy strong{font-size:9px}
+ .module-copy small{font-size:7px}
+ .home-lower{grid-template-columns:1fr}
+ .home-progress{display:grid;grid-template-columns:1fr 1fr}
+}
+@media(max-width:370px){
+ .home-progress{grid-template-columns:1fr}
+ .metric-card strong{font-size:12px}
+ .module-card{padding:7px}
+}
