@@ -128,3 +128,7 @@ assert.match(refitStyles, /\.build-sheet\{position:fixed/, "Build sheet is full-
 assert.match(source, /function pauseForSheet\(/, "opening a sheet soft-pauses simulation");
 assert.match(source, /function resumeAfterSheet\(/, "closing a sheet restores its prior running state");
 assert.match(source, /sheetAutoPaused=false;\s*game\.running = true/, "manual Play overrides the automatic sheet pause");
+
+assert.match(source, /id="status-mood"/, "Do status shows a mood chip");
+assert.match(source, /id="fulfilment-progress"/, "Do status includes a fulfilment bar");
+assert.match(refitStyles, /\.status-fulfilment/, "fulfilment bar has compact styling");
