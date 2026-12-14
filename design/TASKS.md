@@ -39,7 +39,7 @@ Replace hard-coded arrays in `src/` with imports from `design/data/*.json`, filt
 ## T-005 · Refit the UI to the Open Late reference layout — done (codex; owner reviewed Home, City map and Build popup on Android; full QA and Pages deploy passed. Exact 360px/390px CSS viewport measurements were not independently captured, so retain as a future device-check note.)
 Implement `specs/ui.md`. Keep all current gameplay and the city node map; change layout, navigation and styling only. Reuse `design/ui/reference-style.css` tokens and `design/ui/reference-sprites.ts` icons (copy into `src/`). Compare against `design/ui/screens/*.png` at 390px and 360px width: no horizontal scrolling, all taps ≥44px. Update `scripts/qa.mjs` page-name checks to the new tabs (Do, Life, City, Biz, Money, Build).
 
-## T-002 · Promote the planned skills — open
+## T-002 · Promote the planned skills — doing (codex)
 Set every skill in `skills.json` to live in code (the designer will flip `status` once you confirm): character tracks all skills 0–100, Character page groups them by `category`, `polarity: "negative"` shown red. No new effects yet beyond XP gain from T-001.
 
 ## T-003 · Housing listings, rent, bills, moving — open
