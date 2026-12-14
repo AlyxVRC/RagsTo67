@@ -1,5 +1,6 @@
 import "./style.css";
 import { addSkill, decaySkills, skillNames, type SkillKey } from "./systems/skills";
+import { chooseEntry, groupByPlace, isOpenAt, migrateRoutine, setPriority, slotsAtPlace, syncRoutine, variantsAt, type PlaceSlot, type RoutineContext, type RoutineEntry, type RoutinePriority } from "./systems/routine";
 import { bindDashboard, dashboardPage, leaveDashboard, normaliseDashboard, pushHistory, updateDashboardLive, type DashboardState, type DashData, type HistoryPoint } from "./ui/dashboard";
 import { activityInterest, activeNeedKeys, learningMultiplier, needDefinitions, skillLearningMultiplier, startingNeeds, startingSkillLevels, traitInfo, type NeedKey, type TraitId, type QualificationId } from "./systems/character";
 import { liveActivities, liveCourses, liveFurniture, liveJobs, liveLocations, liveHomes, liveQualifications } from "./data";
@@ -21,7 +22,7 @@ type CityLocation = { id: string; name: string; neighbourhood: string; kind: str
 type PropertyRoom = { id: string; name: string; floorSize: number; furniture: string[] };
 type Property = { id: string; name: string; kind: "home" | "office"; floorSize: number; owned: boolean; furniture: string[]; rooms: PropertyRoom[] };
 type FurnitureItem = { id: string; name: string; area: number; price: number; description: string; buff: string };
-type Game = { dashboard?: DashboardState; history?: HistoryPoint[]; properties: Property[]; groceries: number; city: CityState; activityStats: ActivityStats; jobId: string | null; jobExperience: number; employments: Employment[]; selectedJobId: string | null; enrolments: Enrolment[]; selectedCourseId: string | null; workPerformance: number; fulfilment: number; aspirationProgress: number; aspirationRewardClaimed: boolean; traits: TraitId[]; qualifications: QualificationId[]; day: number; minute: number; cash: number; bank: number; needs: Record<string, number>; skills: number; skillLevels: Record<SkillKey, number>; running: boolean; speed: number; current: string; active: ActiveActivity | null; courseMinutes: number; diplomaEarned: boolean; log: string[]; actions: Action[] };
+type Game = { routine?: RoutineEntry[]; dashboard?: DashboardState; history?: HistoryPoint[]; properties: Property[]; groceries: number; city: CityState; activityStats: ActivityStats; jobId: string | null; jobExperience: number; employments: Employment[]; selectedJobId: string | null; enrolments: Enrolment[]; selectedCourseId: string | null; workPerformance: number; fulfilment: number; aspirationProgress: number; aspirationRewardClaimed: boolean; traits: TraitId[]; qualifications: QualificationId[]; day: number; minute: number; cash: number; bank: number; needs: Record<string, number>; skills: number; skillLevels: Record<SkillKey, number>; running: boolean; speed: number; current: string; active: ActiveActivity | null; courseMinutes: number; diplomaEarned: boolean; log: string[]; actions: Action[] };
 
 function buildCityRoadNetwork(positions:Record<string,{x:number;y:number}>,seed:number):{roads:[string,string][];bends:Record<string,number>} {
  const xs=[10,26,42,58,74,90],ys=[10,26,42,58,74,90];
@@ -108,11 +109,12 @@ function canStart(a: Action, allowTravel = false) {
   if (game.cash < v.cost) return false;
   if (a.id === "work") {
     const job = jobs.find(x => x.id === game.selectedJobId);
-    if (!job || (!allowTravel && game.city.locationId !== job.employer)) return false;
+    if (!job || (!activeEntry && !allowTravel && game.city.locationId !== job.employer)) return false;
   }
-  if (a.id === "study" && !allowTravel && !["home","college"].includes(game.city.locationId)) return false;
+  if (activeEntry && !allowTravel && game.city.locationId !== activeEntry.placeId) return false;
+  if (a.id === "study" && !activeEntry && !allowTravel && !["home","college"].includes(game.city.locationId)) return false;
   if (a.id === "eat" && v.id === "cook" && ((!allowTravel && game.city.locationId !== "home") || game.groceries < 1)) return false;
-  if (a.id === "movie" && !allowTravel && ((v.id === "cinema" && game.city.locationId !== "cinema") || (v.id === "home" && game.city.locationId !== "home"))) return false;
+  if (a.id === "movie" && !activeEntry && !allowTravel && ((v.id === "cinema" && game.city.locationId !== "cinema") || (v.id === "home" && game.city.locationId !== "home"))) return false;
   if (a.id === "sleep" && game.needs.energy > 96) return false;
   if (a.id === "eat" && game.needs.hunger > 94) return false;
   if (a.id === "shower" && game.needs.hygiene > 96) return false;
@@ -122,6 +124,7 @@ function canStart(a: Action, allowTravel = false) {
 }
 function activityTargetLocation(a: Action): string | null {
  const v=selected(a);
+ if(activeEntry) return activeEntry.placeId;
  if(a.id==="work"){const job=jobs.find(x=>x.id===game.selectedJobId);return job?.employer ?? null;}
  if(a.id==="study") return game.city.locationId==="college"?"college":"home";
  if(a.id==="eat"&&v.id==="cook") return "home";
@@ -159,9 +162,65 @@ function dailyScheduleScore(a:Action):number {
  const fatiguePenalty=(a.id==="work"||a.id==="study"||a.id==="workout")&&((game.needs.energy??70)<35)?-55:0;
  return priority+interest+urgency+routine+fatiguePenalty+weekendRecovery;
 }
-function chooseAction() {
- return game.actions.filter(a=>a.priority>0&&canStart(a,true))
-  .sort((a,b)=>dailyScheduleScore(b)-dailyScheduleScore(a)||a.name.localeCompare(b.name))[0];
+// --- Routine: priorities live on places (design/specs/routine.md, src/systems/routine.ts) ---
+// While an entry is evaluated or started, canStart/activityTargetLocation/dailyScheduleScore read it.
+let activeEntry: RoutineEntry | null = null;
+let lastFailedPlace: string | undefined;
+function routineCtx(): RoutineContext {
+ const officeOwned=game.properties.some(p=>p.id==="office");
+ return {
+  homeId:"home",
+  employments:game.employments.map(e=>({jobId:e.jobId,employerId:jobs.find(j=>j.id===e.jobId)?.employer??""})).filter(e=>e.employerId),
+  enrolments:game.enrolments.map(e=>({courseId:e.courseId,providerId:courses.find(c=>c.id===e.courseId)?.provider??"college"})),
+  premises:[],
+  placeIds:cityLocations.filter(x=>x.id!=="office"||officeOwned).map(x=>x.id)
+ };
+}
+function travelMinutesTo(placeId:string){ return placeId===game.city.locationId?0:Math.max(3,Math.round(4+cityRouteDistance(game.city.locationId,placeId,game.city.homeNeighbourhood,game.city.map)*7)); }
+function ensureRoutine(){
+ if(!game.routine){
+  game.routine=migrateRoutine(game.actions,routineCtx(),travelMinutesTo);
+  // Eating: also cook at home (same priority) so the character only walks out when the pantry is empty.
+  const eatOut=game.routine.find(e=>e.activityId==="eat"&&e.placeId!=="home");
+  if(eatOut&&!game.routine.some(e=>e.id==="eat@home")) game.routine=setPriority(game.routine,"eat",{placeId:"home",selector:"home"},eatOut.priority,"cook");
+ }
+ const r=syncRoutine(game.routine,routineCtx()); game.routine=r.routine;
+ for(const e of r.removed) if(e.activityId!=="work"&&e.activityId!=="study") addLog(`${cityLocations.find(x=>x.id===e.placeId)?.name??e.placeId} is no longer available: removed from your routine.`);
+}
+/** Apply an entry to the legacy action/job/course selection (persists while the activity runs). */
+function applyEntry(e:RoutineEntry){
+ const a=game.actions.find(x=>x.id===e.activityId); if(!a) return undefined;
+ if(a.variants.some(v=>v.id===e.variantId)) a.selectedVariant=e.variantId;
+ if(e.activityId==="work"&&e.ref) game.selectedJobId=e.ref;
+ if(e.activityId==="study"&&e.ref) game.selectedCourseId=e.ref;
+ return a;
+}
+function withEntry<T>(e:RoutineEntry,fn:(a:Action)=>T):T|undefined {
+ const a=game.actions.find(x=>x.id===e.activityId); if(!a) return undefined;
+ const saved={p:a.priority,v:a.selectedVariant,j:game.selectedJobId,c:game.selectedCourseId,ae:activeEntry};
+ applyEntry(e); a.priority=e.priority; activeEntry=e;
+ try { return fn(a); } finally { a.priority=saved.p; a.selectedVariant=saved.v; game.selectedJobId=saved.j; game.selectedCourseId=saved.c; activeEntry=saved.ae; }
+}
+const entryCanDo=(e:RoutineEntry,allowTravel=true)=>!!withEntry(e,a=>canStart(a,allowTravel));
+const entryScore=(e:RoutineEntry)=>withEntry(e,a=>dailyScheduleScore(a))??-999;
+function chooseRoutineEntry(){
+ return chooseEntry(game.routine??[],{minuteOfDay:game.minute,travelMinutes:travelMinutesTo,canDo:e=>entryCanDo(e),score:entryScore,lastFailedPlace});
+}
+/** Entries runnable now (incl. travel), best first: for "Next up". */
+function rankedEntries(){
+ return (game.routine??[]).filter(e=>isOpenAt(e.placeId,game.minute+travelMinutesTo(e.placeId))&&entryCanDo(e))
+  .map(e=>({e,s:entryScore(e)-travelMinutesTo(e.placeId)*.6})).sort((a,b)=>b.s-a.s).map(x=>x.e);
+}
+function entryLabel(e:RoutineEntry){
+ const a=game.actions.find(x=>x.id===e.activityId);
+ const what=e.activityId==="work"?jobs.find(j=>j.id===e.ref)?.title??"Work":e.activityId==="study"?courses.find(c=>c.id===e.ref)?.title??"Study":a?.name??e.activityId;
+ return what;
+}
+/** Start an entry now (forcing allowed: priority does not matter). Requires being at the place. */
+function startEntry(e:RoutineEntry,automatic=false){
+ const a=applyEntry(e); if(!a) return false;
+ activeEntry=e; try { startActivity(a,automatic); } finally { activeEntry=null; }
+ return !!game.active;
 }
 function startActivity(a: Action, automatic = false) {
   if (game.active || !canStart(a)) return;
@@ -233,11 +292,12 @@ function simulate(minutes: number) {
       continue;
     }
     if (!game.active) {
-      const next = chooseAction();
+      ensureRoutine();
+      const next = chooseRoutineEntry();
       if (next) {
-        const target=activityTargetLocation(next);
-        if(target && target!==game.city.locationId) { autoTravelTo(target); continue; }
-        startActivity(next, true);
+        if(next.placeId!==game.city.locationId) { autoTravelTo(next.placeId); continue; }
+        if(!startEntry(next,true)) { lastFailedPlace=next.placeId; const idle=Math.min(remaining,10); tickNeeds(idle); advanceClock(idle); remaining-=idle; continue; }
+        lastFailedPlace=undefined;
       } else {
         tickNeeds(remaining); advanceClock(remaining); remaining = 0;
         continue;
@@ -274,7 +334,7 @@ function actionCard(a: Action) {
   </article>`;
 }
 let activePage = "city";
-const pageTitles: Record<string, string> = { home: "Overview", priorities: "Daily priorities", character: "Character", education: "Education", work: "Work", city: "City", finance: "Finance" };
+const pageTitles: Record<string, string> = { home: "Overview", priorities: "Your routine", character: "Character", education: "Education", work: "Work", city: "City", finance: "Finance" };
 function prioritySummary() {
   const counts = [1,2,3,4].map(p => game.actions.filter(a => a.priority === p).length);
   return `<div class="priority-summary">${counts.map((count,i) => `<div class="priority-stat"><b>${count}</b><span>Priority ${i+1}</span></div>`).join("")}<div class="priority-stat muted"><b>${game.actions.filter(a => a.priority === 0).length}</b><span>Disabled</span></div></div>`;
@@ -300,11 +360,37 @@ function activityAverageGraph() {
  const max=Math.max(1,...rows.map(x=>x.avg));
  return `<section class="panel activity-average"><div class="section-title"><div><h2>Average activity time</h2><p>Average minutes per completed session</p></div><span>${rows.length} ACTIVITIES</span></div><div class="activity-bars">${rows.map((x,i)=>`<div class="activity-bar-row"><span class="activity-bar-label">${x.a.name}</span><div class="activity-bar-track"><i style="width:${Math.max(2,x.avg/max*100)}%;background:${colors[i%colors.length]}"></i></div><b>${Math.round(x.avg)} min</b></div>`).join("")}</div></section>`;
 }
+function routinePriorityControl(activityId:string,slot:PlaceSlot,current:number,label:string){
+ return `<div class="priorities" role="group" aria-label="Priority for ${label}">${[0,1,2,3,4].map(p=>`<button class="priority ${current===p?"chosen":""}" data-routine-set="${p}" data-activity="${activityId}" data-place="${slot.placeId}" data-ref="${slot.ref??""}" data-selector="${slot.selector}" aria-pressed="${current===p}">${p===0?"–":p}</button>`).join("")}</div>`;
+}
+/** Rows for one place: every activity it offers, with its priority (or – if not in the routine). */
+function placeRoutineRows(placeId:string, onlySet=false){
+ const ctx=routineCtx(); const here=game.city.locationId===placeId;
+ return slotsAtPlace(placeId,ctx).map(slot=>{
+  const a=slot.activity; const e=(game.routine??[]).find(x=>x.activityId===a.id&&x.placeId===placeId&&(x.ref??"")===(slot.ref??""));
+  if(onlySet&&!e) return "";
+  const probe:RoutineEntry=e??{id:"probe",activityId:a.id,placeId,ref:slot.ref,priority:4,variantId:variantsAt(a,slot)[0]?.id??a.selectedVariant};
+  const label=entryLabel(probe);
+  const variants=variantsAt(a,slot);
+  const job=a.id==="work"?game.employments.find(x=>x.jobId===slot.ref):undefined; const jobData=job?jobs.find(j=>j.id===job.jobId):undefined;
+  const enr=a.id==="study"&&slot.ref?game.enrolments.find(x=>x.courseId===slot.ref):undefined; const course=enr?courses.find(c=>c.id===enr.courseId):undefined;
+  const quota=job&&jobData?` · ${(job.period===currentWeek()?job.hours:0).toFixed(0)}/${jobData.weeklyHours} h this week`:enr&&course?` · ${(enr.period===currentMonth()?enr.monthHours:0).toFixed(0)}/${course.monthlyHours} h this month`:"";
+  const ready=entryCanDo(probe);
+  const status=!isOpenAt(placeId,game.minute)?"Closed now":ready?(here?"Ready here":`Ready · ${travelMinutesTo(placeId)} min away`):"Currently unavailable";
+  const canNow=here&&!game.active&&!game.city.travel&&entryCanDo(probe,false);
+  return `<div class="priority-row routine-row"><div class="priority-row-copy"><strong>${a.id==="work"?"Work shift · ":a.id==="study"&&slot.ref?"Study · ":""}${label}</strong><small>${status}${quota}</small>${variants.length>1?`<select class="routine-variant" data-routine-variant data-activity="${a.id}" data-place="${placeId}" data-ref="${slot.ref??""}" data-selector="${slot.selector}" ${e?"":"disabled"}>${variants.map(v=>`<option value="${v.id}" ${v.id===(e?.variantId??probe.variantId)?"selected":""}>${game.actions.find(x=>x.id===a.id)?.variants.find(x=>x.id===v.id)?.label??v.id}</option>`).join("")}</select>`:""}</div><div class="routine-actions">${canNow?`<button class="routine-do" data-routine-do data-activity="${a.id}" data-place="${placeId}" data-ref="${slot.ref??""}" data-selector="${slot.selector}" data-variant-id="${e?.variantId??probe.variantId}">Do now</button>`:""}${routinePriorityControl(a.id,slot,e?.priority??0,label)}</div></div>`;
+ }).join("");
+}
 function prioritiesView() {
- const groups=[...new Set(game.actions.map(a=>a.category))];
- return `<section class="panel priority-guide"><div class="panel-heading"><div><h1>Daily priorities</h1><p>All activities stay available here. 1 is highest; – disables automatic selection.</p></div></div><p class="page-note">The character will travel to work, study, home and cinema when required. Actions that cannot currently be completed are skipped until eligible.</p></section>
- ${groups.map(group=>`<section class="priority-list-group"><h2>${group}</h2>${game.actions.filter(a=>a.category===group).map(a=>{const eligible=canStart(a,true);const target=activityTargetLocation(a);const locationNote=target&&target!==game.city.locationId?` · travels to ${cityLocations.find(x=>x.id===target)?.name??target}`:"";return `<div class="priority-row"><div class="priority-row-copy"><strong>${a.name}</strong><small>${eligible?`Ready${locationNote}`:"Currently unavailable"}</small></div>${priorityControl(a)}</div>`;}).join("")}</section>`).join("")}
- <p class="page-note">Priorities are saved and apply as soon as the activity becomes eligible.</p>`;
+ ensureRoutine();
+ const groups=groupByPlace(game.routine??[],"home");
+ const used=new Set(groups.map(g=>g.placeId));
+ const ctx=routineCtx();
+ const suggestions=ctx.placeIds.filter(id=>!used.has(id)&&slotsAtPlace(id,ctx).length).sort((a,b)=>travelMinutesTo(a)-travelMinutesTo(b)).slice(0,5);
+ const placeName=(id:string)=>cityLocations.find(x=>x.id===id)?.name??id;
+ return `<section class="panel priority-guide"><div class="panel-heading"><div><h1>Your routine</h1><p>Priorities live on places: 1 is highest, – removes it. Set them here or on any building in the City.</p></div></div><p class="page-note">Your character picks the highest priority it can do, travelling there first. At equal priority the nearer place wins.</p></section>
+ ${groups.length?groups.map(g=>`<section class="priority-list-group routine-group"><h2><button class="routine-place" data-open-place="${g.placeId}">${placeName(g.placeId)} <small>${g.placeId===game.city.locationId?"you are here":`${travelMinutesTo(g.placeId)} min`}</small></button></h2>${placeRoutineRows(g.placeId,true)}</section>`).join(""):`<p class="page-note">Set priorities on places in the City.</p>`}
+ ${suggestions.length?`<section class="priority-list-group routine-suggest"><h2>Suggestions nearby</h2>${suggestions.map(id=>`<div class="priority-row"><div class="priority-row-copy"><strong>${placeName(id)}</strong><small>${slotsAtPlace(id,ctx).map(x=>x.activity.name).join(" · ")} · ${travelMinutesTo(id)} min</small></div><button class="routine-do" data-open-place="${id}">Open</button></div>`).join("")}</section>`:""}`;
 }
 function characterView() {
   const traits = game.traits.map(id => `<article class="trait-card"><div class="trait-card-heading"><strong>${traitInfo[id].name}</strong><span>${traitInfo[id].description}</span></div><div class="drive-grid"><div><small>PERSONAL NEEDS</small><p>${traitInfo[id].needs}</p></div><div><small>WANTS</small><p>${traitInfo[id].wants}</p></div></div></article>`).join("");
@@ -412,7 +498,7 @@ function cityView() {
  const mapDistance=(a:string,b:string)=>cityRouteDistance(a,b,game.city.homeNeighbourhood,game.city.map);
 
  const roads=game.city.map.roads.filter(([a,b])=>(a.startsWith("street-")||visible.some(p=>p.id===a))&&(b.startsWith("street-")||visible.some(p=>p.id===b))).map(([a,b])=>{const p=mapPoint(a),q=mapPoint(b);return `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}"/>`;}).join("");
- const nodes=visible.map(p=>`<button class="city-map-node ${p.id===game.city.locationId?"is-here":""} ${cityPopupOpen&&p.id===selected.id?"is-selected":""} ${p.id==="home"?"is-home":""}" aria-label="${p.name}" style="left:${mapPoint(p.id).x}%;top:${mapPoint(p.id).y}%" data-map-node="${p.id}"><i></i><span>${p.name}</span></button>`).join("");
+ const nodes=visible.map(p=>`<button class="city-map-node ${p.id===game.city.locationId?"is-here":""} ${cityPopupOpen&&p.id===selected.id?"is-selected":""} ${p.id==="home"?"is-home":""}" aria-label="${p.name}" style="left:${mapPoint(p.id).x}%;top:${mapPoint(p.id).y}%" data-map-node="${p.id}"><i></i>${(()=>{const best=Math.min(...(game.routine??[]).filter(e=>e.placeId===p.id).map(e=>e.priority));return Number.isFinite(best)?`<b class="node-prio">${best}</b>`:"";})()}<span>${p.name}</span></button>`).join("");
  const distance=mapDistance(current.id,selected.id); const walk=Math.max(3,Math.round(4+distance*7)); const bus=Math.max(2,Math.round(2+distance*3)); const fare=Number((1.5+distance*.55).toFixed(2));
  const service=cityService(selected.id); const property=propertyForLocation(selected.id);
  const interior=property?propertyInteriorView(property):"";
@@ -420,7 +506,7 @@ function cityView() {
  const furniture=selected.id==="furniture"?`<div class="furniture-shop-list">${furnitureCatalog.map(item=>`<article><div><strong>${item.name}</strong><small>${item.area} m² · €${item.price}</small><p>${item.description}</p></div><div class="furniture-buy-options">${game.properties.map(p=>p.rooms.map(room=>{const fits=usedRoomFloor(room)+item.area<=room.floorSize;return `<button data-buy-furniture="${item.id}" data-property="${p.id}" data-room="${room.id}" ${game.running||game.active||game.cash<item.price||!fits?"disabled":""}>${p.name} · ${room.name} · ${fits?"Place":"Full"}</button>`}).join("")).join("")}</div></article>`).join("")}</div>`:"";
  const office=selected.id==="civic"?`<div class="city-popup-actions"><strong>Small office suite · 60 m² · €6,500</strong><button data-buy-office ${officeOwned||game.cash+game.bank<6500||game.running||game.active?"disabled":""}>${officeOwned?"Already owned":"Purchase office"}</button></div>`:"";
  const areas=selected.id==="home"?`<div class="city-neighbourhoods">${neighbourhoods.map(n=>`<button class="city-neighbourhood ${n.id===home.id?"selected":""}" data-home-neighbourhood="${n.id}"><strong>${n.name}</strong><small>${n.character}</small><span>Rent €${n.rent}/month</span></button>`).join("")}</div>`:"";
- return `<section class="city-map-panel"><div class="city-map"><div class="city-map-world"><svg class="city-map-roads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${roads}</svg>${nodes}</div><div class="city-map-hint">Drag to move · Pinch or scroll to zoom</div></div></section>${cityPopupOpen?`<section class="panel city-location-popup" role="dialog" aria-label="${selected.name}"><div class="sheet-handle" aria-hidden="true"></div><div class="city-popup-heading"><div><small>${selected.kind.toUpperCase()} ${selected.id===current.id?"· CURRENT LOCATION":""}</small><h2>${selected.name}</h2><p>${selected.description}</p></div><button class="sheet-close" data-close-sheet aria-label="Close">✕</button></div><div class="city-popup-travel"><span>${selected.id===current.id?"You are here":`${walk} min walk · ${bus} min bus`}</span>${selected.id===current.id?"":`<button data-travel="${selected.id}" data-mode="walk" ${game.running||game.active?"disabled":""}>Walk · Free</button><button data-travel="${selected.id}" data-mode="bus" ${game.running||game.active||game.cash<fare?"disabled":""}>Bus · €${fare.toFixed(2)}</button>`}</div>${service?`<div class="city-popup-actions"><p>${service.description}</p><button data-city-service="${selected.id}" ${game.running||game.active||game.cash<service.cost?"disabled":""}>${service.label}${service.cost?` · €${service.cost}`:" · Free"}</button></div>`:""}${market}${office}${interior}${furniture}${areas}</section>`:""}`;
+ return `<section class="city-map-panel"><div class="city-map"><div class="city-map-world"><svg class="city-map-roads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${roads}</svg>${nodes}</div><div class="city-map-hint">Drag to move · Pinch or scroll to zoom</div></div></section>${cityPopupOpen?`<section class="panel city-location-popup" role="dialog" aria-label="${selected.name}"><div class="sheet-handle" aria-hidden="true"></div><div class="city-popup-heading"><div><small>${selected.kind.toUpperCase()} ${selected.id===current.id?"· CURRENT LOCATION":""}</small><h2>${selected.name}</h2><p>${selected.description}</p></div><button class="sheet-close" data-close-sheet aria-label="Close">✕</button></div><div class="city-popup-travel"><span>${selected.id===current.id?"You are here":`${walk} min walk · ${bus} min bus`}</span>${selected.id===current.id?"":`<button data-travel="${selected.id}" data-mode="walk" ${game.running||game.active?"disabled":""}>Walk · Free</button><button data-travel="${selected.id}" data-mode="bus" ${game.running||game.active||game.cash<fare?"disabled":""}>Bus · €${fare.toFixed(2)}</button>`}</div>${slotsAtPlace(selected.id,routineCtx()).length?`<div class="city-routine"><h3>Your routine here</h3>${placeRoutineRows(selected.id)}</div>`:""}${service?`<div class="city-popup-actions"><p>${service.description}</p><button data-city-service="${selected.id}" ${game.running||game.active||game.cash<service.cost?"disabled":""}>${service.label}${service.cost?` · €${service.cost}`:" · Free"}</button></div>`:""}${market}${office}${interior}${furniture}${areas}</section>`:""}`;
 }
 function financeView() {
  const total=game.cash+game.bank;
@@ -498,7 +584,7 @@ function snapshotDay(){ pushHistory(game.history ??= [], { day: game.day, cash: 
 function dashData(): DashData {
  const current=cityLocations.find(x=>x.id===game.city.locationId) ?? cityLocations[0];
  const officeOwned=game.properties.some(p=>p.id==="office");
- const next=game.actions.filter(a=>a.priority>0&&actionRelevant(a)).sort((a,b)=>a.priority-b.priority).map(a=>a.name);
+ const next=rankedEntries().slice(0,5).map(e=>`${entryLabel(e)} · ${e.placeId===game.city.locationId?"here":`${cityLocations.find(x=>x.id===e.placeId)?.name??e.placeId} (${travelMinutesTo(e.placeId)} min)`}`);
  const travel=game.city.travel;
  return {
   day: game.day, clock: clock(game.minute),
@@ -533,6 +619,7 @@ const dashHost = {
  }
 };
 function render() {
+  ensureRoutine();
   const progress = game.active ? Math.round((1 - game.active.remaining / game.active.total) * 100) : 0;
   let pageContent = activePage === "home" ? dashboardPage(dashHost) : activePage === "priorities" ? prioritiesView() : activePage === "character" ? characterView() : activePage === "education" ? educationView() : activePage === "work" ? workView() : activePage === "finance" ? financeView() + activityAverageGraph() : activePage === "city" ? cityView() : placeholderView(activePage);
   app.innerHTML = `<main class="shell ${activePage==="city"?"city-mode":""}">
@@ -548,6 +635,11 @@ function render() {
   </main>`;
   setupCityMapGestures();
   if (activePage === "home") bindDashboard(app);
+  const slotOf=(el:HTMLElement):PlaceSlot=>({placeId:el.dataset.place!,ref:el.dataset.ref||undefined,selector:el.dataset.selector!});
+  app.querySelectorAll<HTMLButtonElement>("[data-routine-set]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();game.routine=setPriority(game.routine??[],b.dataset.activity!,slotOf(b),Number(b.dataset.routineSet) as 0|RoutinePriority);save();render();}));
+  app.querySelectorAll<HTMLSelectElement>("[data-routine-variant]").forEach(s=>s.addEventListener("change",()=>{const cur=(game.routine??[]).find(x=>x.activityId===s.dataset.activity&&x.placeId===s.dataset.place&&(x.ref??"")===(s.dataset.ref??""));if(!cur)return;game.routine=setPriority(game.routine??[],cur.activityId,slotOf(s),cur.priority,s.value);save();render();}));
+  app.querySelectorAll<HTMLButtonElement>("[data-routine-do]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();if(game.active)return;const slot=slotOf(b);const entry:RoutineEntry={id:"now",activityId:b.dataset.activity!,placeId:slot.placeId,ref:slot.ref,priority:1,variantId:b.dataset.variantId!};if(!startEntry(entry))addLog(`Can't do that here right now.`);save();render();}));
+  app.querySelectorAll<HTMLButtonElement>("[data-open-place]").forEach(b=>b.addEventListener("click",()=>{activePage="city";game.city.selectedLocationId=b.dataset.openPlace!;openCityPopup();save();render();}));
   app.querySelectorAll<HTMLButtonElement>("[data-apply]").forEach(b => b.addEventListener("click", () => { const job = jobs.find(x => x.id === b.dataset.apply); if (!job || game.employments.some(e => e.jobId === job.id) || !requirementMet(job.requires)) return; game.employments.push({ jobId: job.id, hours: 0, period: currentWeek(), totalHours: 0, level: 0 }); game.jobId = game.jobId ?? job.id; game.selectedJobId = job.id; game.workPerformance = 100; addLog(`Hired as ${job.title} at ${cityLocations.find(p=>p.id===job.employer)?.name ?? job.employer ?? "the employer"} (${job.weeklyHours} h/week).`); save(); render(); }));
   app.querySelectorAll<HTMLButtonElement>("[data-quit-job]").forEach(b => b.addEventListener("click", () => { const id=b.dataset.quitJob; const job=jobs.find(x=>x.id===id); if(id&&confirm(`Resign from ${job?.employer ?? "this job"}?`)){game.employments=game.employments.filter(e=>e.jobId!==id);if(game.selectedJobId===id)game.selectedJobId=game.employments[0]?.jobId??null;game.jobId=game.employments[0]?.jobId??null;addLog(`You resigned from ${job?.employer??"your job"}.`);save();render();} }));
   app.querySelectorAll<HTMLButtonElement>("[data-select-job]").forEach(b=>b.addEventListener("click",()=>{game.selectedJobId=b.dataset.selectJob??null;save();render();}));
@@ -698,4 +790,5 @@ function toggleRun() {
   }, 250);
 }
 function stopRun() { game.running = false; if (timer !== undefined) window.clearInterval(timer); timer = undefined; }
+ensureRoutine();
 render();

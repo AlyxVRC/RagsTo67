@@ -544,3 +544,15 @@
 .dash-item em{flex:none;font-style:normal;color:#b9a8ff;font-size:11px}
 .dash-item.dim{opacity:.45}
 .dash-sheet-row{display:flex;flex-direction:column;gap:0;border-top:1px solid #222c3b;padding-top:8px;margin-top:4px;color:#a6b0c1;font-size:12px}
+
+/* Routine: priorities on places (T-012) */
+.city-routine{margin:8px 0 4px;padding-top:8px;border-top:1px solid #2b3648}
+.city-routine h3{margin:0 0 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#b9a8ff}
+.routine-row{flex-wrap:wrap;gap:6px 10px}
+.routine-row .priority-row-copy{flex:1 1 150px}
+.routine-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.routine-do{min-height:36px;padding:6px 10px;border:1px solid #5a4ca8;border-radius:8px;background:#292443;color:#e8e4ff;font-size:11px;font-weight:700}
+.routine-variant{margin-top:4px;max-width:180px;min-height:30px;font-size:11px;background:#1d2636;color:#e8edf5;border:1px solid #394355;border-radius:7px}
+.routine-place{display:flex;align-items:baseline;gap:8px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.routine-place small{color:#8f9bb0;font-size:10px;font-weight:600;text-transform:none;letter-spacing:0}
+.city-map-node .node-prio{position:absolute;top:-6px;left:calc(50% + 4px);min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:#7c5cff;color:#fff;font-size:9px;line-height:14px;font-weight:800;text-align:center;pointer-events:none}

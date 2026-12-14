@@ -1,5 +1,9 @@
 # Design changelog
 
+## 2026-12-14 — T-012 wired (designer)
+- Priorities now live on places in the game. The old per-action priority list is gone from the Do tab (now "Your routine").
+- `scripts/qa.mjs`: the chooser and priority-screen checks now target the routine functions.
+
 ## 2026-12-14 — UI drafts from the UI concept agent (PC session)
 - `design/ui/drafts/2026-12-14-biz-economy-housing.html`: 7 phone mocks.
   - A: start a business

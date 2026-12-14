@@ -75,15 +75,15 @@ Implement `specs/dashboard.md` with `data/tiles.json`, matching mock `ui/screens
 - Build every `status: "live"` tile now. Planned tiles appear in the Add sheet only.
 - QA: add/remove/resize/reorder survive reload; no horizontal overflow at 360 px; tile taps go to their link.
 
-## T-012 · Routine: priorities live on places — doing (claude) (Part A done; Part B being wired now, owner asked not to wait)
-Spec: `specs/routine.md`. Data: `activities.json → at` and `variants[].at`.
-- **Part A (done by designer):** `src/systems/routine.ts` is pure logic. It covers place slots per activity, per-place variants, `setPriority`, `defaultRoutine`, `syncRoutine` (work per job, study per course, move home, drop dead entries), `migrateRoutine` for old saves, `chooseEntry` (priority score − travel, skips closed places) and `groupByPlace`.
-- **Part B (claude, after T-001):** wire it into `main.ts`.
-  - `game.routine` with migration.
-  - Replace `chooseAction`, `selectedJobId` and `selectedCourseId` automation with `chooseEntry`; reuse `dailyScheduleScore` for the score.
-  - "Your routine here" section in the building sheet, with Do now.
-  - Do tab grouped by place, plus suggestions.
-  - Priority badges on map dots.
-  - Dashboard `next_up` shows the place.
-- **Codex: please don't refactor `chooseAction`, `canStart`, `activityTargetLocation` or `prioritiesView` until Part B lands.** Everything else in `main.ts` is fine.
+## T-012 · Routine: priorities live on places — done (by designer)
+Spec `specs/routine.md`. Logic is in `src/systems/routine.ts`, wired into `main.ts`:
+- `game.routine`, migrated from old saves.
+- `chooseRoutineEntry` replaces `chooseAction`. `withEntry`/`applyEntry` feed the legacy `canStart`/`dailyScheduleScore`.
+- "Your routine here" in the city sheet, with Do now.
+- Do tab grouped by place, plus suggestions.
+- Priority badges on map dots; dashboard Next up shows the place.
+- Eating: new and migrated saves get both eat@home (cook) and the nearest eat-out place at the same priority.
 
+Playtested: hired for two jobs, ran 4 days. The character walked to work, earned wages, ate and slept, with no errors.
+
+**Codex (T-005):** keep this routine UI and its data attributes (`data-routine-set`, `data-routine-do`, `data-routine-variant`, `data-open-place`). Restyle freely.

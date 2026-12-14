@@ -68,8 +68,9 @@ assert.ok(cityIds.includes("nightlife"), "city includes nightlife");
 assert.ok(cityIds.includes("arcade"), "city includes an arcade");
 assert.match(source, /home:\{label:"Sleep for the night"/, "home location offers sleep");
 
-assert.match(source, /function prioritiesView\(\)[\s\S]*game\.actions\.map|function prioritiesView\(\)[\s\S]*game\.actions\.filter/, "priority screen renders action controls");
-assert.match(source, /function chooseAction\(\)[\s\S]*filter\(a=>a.priority>0&&canStart\(a,true\)\)/, "automatic selector considers actions requiring travel");
+assert.match(source, /function prioritiesView\(\)[\s\S]*groupByPlace\(game\.routine/, "routine screen groups priorities by place");
+assert.match(source, /function chooseRoutineEntry\(\)[\s\S]*chooseEntry\(game\.routine[\s\S]*canDo:e=>entryCanDo\(e\)/, "automatic selector considers routine entries that require travel");
+assert.match(source, /if\(next\.placeId!==game\.city\.locationId\) \{ autoTravelTo\(next\.placeId\)/, "the character travels to the chosen place first");
 assert.match(source, /function activityTargetLocation\(/, "automatic activities resolve destination locations");
 assert.match(source, /city\.travel=\{target,remaining:minutes,total:minutes\}/, "walking progress is persisted in game state");
 assert.match(source, /if \(!game\.active && game\.city\.travel\)/, "simulation completes travel before starting an activity");
@@ -80,7 +81,7 @@ assert.match(source, /const urgency=Object\.entries\(v\.effects\)/, "autonomous 
 assert.match(source, /hour>=20\|\|hour<6/, "sleep receives a night-time schedule preference");
 assert.match(source, /hour>=8&&hour<12/, "work receives a daytime schedule preference");
 assert.match(source, /hour>=18&&hour<23/, "entertainment receives an evening schedule preference");
-assert.match(source, /sort\(\(a,b\)=>dailyScheduleScore\(b\)-dailyScheduleScore\(a\)/, "automatic action selection uses daily schedule scores");
+assert.match(source, /const entryScore=\(e:RoutineEntry\)=>withEntry\(e,a=>dailyScheduleScore\(a\)\)/, "automatic selection uses daily schedule scores");
 
 assert.match(source, /function dayOfWeek\(\)/, "weekly schedule identifies day of week");
 assert.match(source, /function isWeekend\(\)/, "weekly schedule identifies weekends");
