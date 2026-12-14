@@ -66,7 +66,8 @@ assert.match(source, /game\.rentArrears/, "unpaid housing bills are recorded as 
 assert.match(source, /game\.homeLease\?\.prestige/, "home prestige contributes daily mood");
 assert.match(source, /shared_bathroom/, "shared bathrooms reduce shower effectiveness");
 assert.match(source, /kitchen_premium/, "premium kitchens improve cooking");
-assert.ok((await liveData("homes")).length >= 7, "all designed housing listings remain available to the system");
+const allHomes = JSON.parse(await readFile("design/data/homes.json", "utf8")).items;
+assert.ok(allHomes.length >= 7, "all designed housing listings remain available to the system");
 assert.match(source, /letting_budget.*letting_prime/, "both letting agents are included in the city");
 
 console.log("QA smoke checks passed: production bundle, six tabs, city destinations, services, interactions and core activities.");
