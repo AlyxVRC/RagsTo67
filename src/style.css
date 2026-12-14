@@ -338,3 +338,5 @@
 .city-current-service button{flex-shrink:0;padding:7px 9px;border:1px solid #7563bb;border-radius:6px;background:#292443;color:#ddd5ff;font-size:8px;font-weight:750}
 .city-current-service button:disabled{opacity:.4}
 @media(max-width:370px){.city-current-service{align-items:stretch;flex-direction:column}.city-current-service button{width:100%}}
+
+.city-market-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.city-market-actions button{width:100%;padding:7px 5px;font-size:9px}
