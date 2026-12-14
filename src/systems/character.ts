@@ -30,7 +30,7 @@ export function activeNeedKeys(traits: TraitId[]): NeedKey[] {
     const changes = traitInfo[trait]?.needChanges;
     if (!changes) continue;
     for (const key of changes.remove ?? []) keys.delete(key);
-    for (const [from, to] of Object.entries(changes.replace ?? {})) { keys.delete(from); keys.add(to); }
+    for (const [from, to] of Object.entries(changes.replace ?? {})) { keys.delete(from); if (to) keys.add(to); }
     for (const key of changes.add ?? []) keys.add(key);
   }
   return [...keys].filter(key => Boolean(needDefinitions[key]));
@@ -45,7 +45,7 @@ export function startingSkillLevels(traits: TraitId[]): SkillLevels {
   for (const trait of traits) {
     for (const [key, adjustment] of Object.entries(traitInfo[trait]?.startingSkills ?? {})) {
       if (!(key in levels)) continue;
-      levels[key] = Math.max(0, Math.min(100, levels[key] + adjustment));
+      levels[key] = Math.max(0, Math.min(100, levels[key] + (adjustment ?? 0)));
     }
   }
   return levels;
@@ -62,7 +62,7 @@ export function learningMultiplier(courseId: string, traits: TraitId[], qualific
   const skillBonus = Object.keys(course?.skillXp ?? {}).reduce((total, key) => total + Math.min(40, skills[key] ?? 0) / 400, 0);
   const qualificationBonus = qualifications.reduce((total, qualification) => {
     const data = liveQualifications.find(item => item.id === qualification);
-    return total + (qualification === "computer-science" && courseId === "business-management" ? 0.1 : 0) + (data?.learningBonus?.[courseId] ?? 0);
+    return total + (qualification === "computer-science" && courseId === "business-management" ? 0.1 : 0) + ((data as { learningBonus?: Record<string, number> } | undefined)?.learningBonus?.[courseId] ?? 0);
   }, 0);
   const traitBonus = traits.reduce((total, trait) => total + (trait === "bookworm" ? 0.08 : trait === "disciplined" ? 0.04 : 0), 0);
   return 1 + Math.min(0.25, skillBonus + qualificationBonus + traitBonus);
