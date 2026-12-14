@@ -7,7 +7,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "qa": "npm run build && node scripts/qa.mjs"
+    "qa": "npm run build && node design/validate.mjs && node scripts/qa.mjs"
   },
   "devDependencies": {
     "typescript": "^5.8.3",
