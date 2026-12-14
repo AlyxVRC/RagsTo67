@@ -49,6 +49,11 @@ for (const id of ["eat", "sleep", "shower", "work", "study", "workout", "movie"]
 
 assert.match(source, /\["home","Home"\].*\["do","Do"\].*\["life","Life"\].*\["city","City"\].*\["biz","Biz"\].*\["money","Money"\]/s, "six reference tabs render in order");
 
+
+const routineSystem = await readFile("src/systems/routine.ts", "utf8");
+assert.match(routineSystem, /homeMoveAvailable\?: boolean/, "move routine is gated on a signed lease");
+assert.match(routineSystem, /activity\.id==="move_house"&&!ctx\.homeMoveAvailable/, "move routine is hidden until a lease is signed");
+
 const housing = await readFile("src/systems/housing.ts", "utf8");
 assert.match(housing, /monthlyIncome\(/, "housing income uses all active employments");
 assert.match(housing, /weeklyHours \* 4\.3/, "housing income is converted to monthly income");
@@ -58,7 +63,9 @@ assert.match(housing, /Math\.min\(Math\.max\(0, bank\)/, "housing bills are paid
 assert.match(housing, /placeFurnitureForMove/, "moving preserves furniture and allocates overflow");
 assert.match(source, /function housingOfferView\(/, "letting agents list available homes");
 assert.match(source, /data-sign-lease/, "eligible listings can be leased");
-assert.match(source, /data-move-house/, "signed leases expose both moving approaches");
+assert.match(source, /id:"move_house",name:"Move house"/, "moving is a first-class routine activity");
+assert.match(source, /data-routine-do/, "move house can be run from the Do routine");
+assert.match(source, /completePendingHomeMove\(\)/, "finishing the move activity completes the lease move");
 assert.match(source, /function chargeHousingBills\(/, "rent and utilities are charged every 30 days");
 assert.match(source, /rent\*\.08/, "utilities equal eight percent of rent");
 assert.match(source, /nextBillDay\+=30/, "housing bills recur on a 30-day cycle");
