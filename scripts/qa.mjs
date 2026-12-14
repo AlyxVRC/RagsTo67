@@ -158,3 +158,17 @@ assert.match(source, /sheetAutoPaused=false;\s*game\.running = true/, "manual Pl
 assert.match(source, /id="status-mood"/, "Do status shows a mood chip");
 assert.match(source, /id="fulfilment-progress"/, "Do status includes a fulfilment bar");
 assert.match(refitStyles, /\.status-fulfilment/, "fulfilment bar has compact styling");
+
+// T-002: every catalogued skill is tracked and shown by category.
+const skillCatalog = JSON.parse(await readFile("design/data/skills.json", "utf8")).items;
+assert.ok(skillCatalog.length > 0, "skill catalog is populated");
+assert.match(source, /trackedSkillKeys\.map\(key => \[key, Math\.max\(0, Math\.min\(100, Number\(parsed\.skillLevels/, "existing saves migrate all skill levels into the 0–100 range");
+assert.match(source, /new Set\(Object\.values\(skillCategories\)\)/, "Character groups skills by catalog category");
+assert.match(source, /negativeSkillKeys\.has\(key\) \? " skill-negative"/, "negative-polarity skills receive a distinct class");
+assert.match(refitStyles, /\.skill-negative span,\.skill-negative b\{color:var\(--bad\)\}/, "negative skills use the adverse color token");
+assert.match(refitStyles, /\.skill-negative \.skill-track i\{background:var\(--bad\)\}/, "negative skill bars use the adverse color token");
+const skillSystem = await readFile("src/systems/skills.ts", "utf8");
+assert.match(skillSystem, /allSkills\.map\(skill => \[skill\.id, skill\.label\]\)/, "all catalogued skills, including planned skills, are tracked");
+assert.match(skillSystem, /Math\.min\(100, \(levels\[key\] \?\? 0\) \+ amount\)/, "skill gains are capped at 100");
+assert.match(skillSystem, /Math\.min\(100, levels\[key\] - minutes \/ 60 \* 0\.015\)/, "skill decay preserves the 0–100 range");
+assert.equal(new Set(skillCatalog.map(skill => skill.id)).size, skillCatalog.length, "skill catalog IDs are unique");
