@@ -127,6 +127,10 @@ assert.match(refitStyles, /\.build-sheet\{position:fixed/, "Build sheet is full-
 
 assert.match(source, /function pauseForSheet\(/, "opening a sheet soft-pauses simulation");
 assert.match(source, /function resumeAfterSheet\(/, "closing a sheet restores its prior running state");
+const dashboard = await readFile("src/ui/dashboard.ts", "utf8");
+assert.match(dashboard, /sheetChange: \(open: boolean\) => void/, "dashboard exposes sheet lifecycle to the simulation");
+assert.match(dashboard, /host!\.sheetChange\(true\)/, "dashboard sheets soft-pause on open");
+assert.match(dashboard, /host\?\.sheetChange\(false\)/, "dashboard sheets restore simulation on close or browser back");
 assert.match(source, /sheetAutoPaused=false;\s*game\.running = true/, "manual Play overrides the automatic sheet pause");
 
 assert.match(source, /id="status-mood"/, "Do status shows a mood chip");
