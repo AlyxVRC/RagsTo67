@@ -29,6 +29,7 @@ export type DashHost = {
   save: () => void;
   rerender: () => void;
   go: (link: string, tileType: string) => void;
+  sheetChange: (open: boolean) => void;
 };
 
 type TileDef = { id: string; label: string; category: string; sizes: TileSize[]; defaultSize: TileSize; status: string; source: string; link: string; requires?: string; config?: Record<string, unknown>; shows?: Record<string, string> };
@@ -219,18 +220,21 @@ export function updateDashboardLive(root: HTMLElement) {
 }
 
 function openSheet(next: typeof sheet) {
-  if (!sheet && !history.state?.dashSheet) history.pushState({ dashSheet: true }, "");
+  if (!sheet) {
+    if (!history.state?.dashSheet) history.pushState({ dashSheet: true }, "");
+    host!.sheetChange(true);
+  }
   sheet = next; host!.rerender();
 }
 function closeSheet() {
   if (!sheet) return;
-  if (history.state?.dashSheet) history.back(); else { sheet = null; host!.rerender(); }
+  if (history.state?.dashSheet) history.back(); else { sheet = null; host!.sheetChange(false); host!.rerender(); }
 }
-window.addEventListener("popstate", () => { if (sheet) { sheet = null; host?.rerender(); } });
+window.addEventListener("popstate", () => { if (sheet) { sheet = null; host?.sheetChange(false); host?.rerender(); } });
 window.addEventListener("keydown", e => { if (e.key === "Escape" && sheet) closeSheet(); });
 /** Leaving the page: drop transient UI state. */
 export function leaveDashboard() {
-  if (sheet && history.state?.dashSheet) history.replaceState(null, "");
+  if (sheet) { if (history.state?.dashSheet) history.replaceState(null, ""); host?.sheetChange(false); }
   sheet = null; editing = false;
 }
 
