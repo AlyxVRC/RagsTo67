@@ -23,13 +23,20 @@ for (const id of ["home", "market", "civic", "cinema", "deli", "park", "logistic
 for (const id of ["deli", "cinema", "park", "college"]) {
   assert.match(source, new RegExp(`\\b${id}:\\s*\\{`), `location service exists: ${id}`);
 }
-for (const selector of ["data-travel", "data-city-service", "data-buy-groceries", "data-transfer", "data-home-neighbourhood"]) {
+for (const selector of ["data-travel", "data-city-service", "data-buy-groceries", "data-buy-furniture", "data-buy-office", "data-property-action", "data-transfer", "data-home-neighbourhood"]) {
   assert.ok(source.includes(selector), `interaction handler exists: ${selector}`);
 }
 assert.match(source, /groceries:\s*number/, "saved game tracks pantry inventory");
 assert.match(source, /game\.groceries\s*\+=\s*quantity/, "market purchases add groceries");
 assert.match(source, /game\.groceries--/, "home cooking consumes groceries");
 assert.match(source, /game\.groceries\s*<\s*1/, "cooking is blocked without groceries");
+assert.match(source, /floorSize:\\s*number/, "buildings track fixed floor area");
+assert.match(source, /usedFloor\\(property\\)/, "furniture consumes building floor area");
+assert.match(source, /usedFloor\\(property\\)\\+item\\.area<=property\\.floorSize/, "furniture placement checks floor capacity");
+assert.match(source, /properties: Property\\[\\]/, "property data is part of saved game state");
+for (const item of ["bed", "desk", "sofa", "bookcase", "kitchen", "fitness"]) {
+  assert.ok(source.includes(`id: "${item}"`), `furniture catalogue includes ${item}`);
+}
 for (const id of ["eat", "sleep", "shower", "work", "study", "workout", "movie"]) {
   assert.ok(source.includes(`id: "${id}"`), `core activity exists: ${id}`);
 }
