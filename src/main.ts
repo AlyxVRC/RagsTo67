@@ -46,6 +46,11 @@ function tickNeeds(minutes: number) {
   game.needs.energy = clamp(game.needs.energy - minutes * .018);
   game.needs.hygiene = clamp(game.needs.hygiene - minutes * .009);
   game.needs.mood = clamp(game.needs.mood - minutes * .006);
+  for (const key of Object.keys(game.skillLevels) as SkillKey[]) game.skillLevels[key] = Math.max(0, game.skillLevels[key] - minutes / 60 * .015);
+}
+function gainSkill(key: SkillKey, amount: number) {
+  game.skillLevels[key] = Math.min(100, (game.skillLevels[key] ?? 0) + amount);
+  game.skills += amount;
 }
 function advanceClock(minutes: number) {
   game.minute += minutes;
@@ -79,8 +84,11 @@ function finishActivity() {
   const v = a?.variants.find(x => x.id === game.active!.variantId);
   if (!a || !v) { game.active = null; return; }
   for (const [key, amount] of Object.entries(v.effects)) game.needs[key as NeedKey] = clamp(game.needs[key as NeedKey] + amount!);
-  game.skills += v.skill ?? 0;
-  if (a.id === "work") game.cash += 24 + (v.skill ?? 0) * 2;
+  const gain = v.skill ?? 0;
+  if (a.id === "work") { gainSkill("discipline", gain * .35); gainSkill("accounting", gain * .25); gainSkill("business", gain * .4); game.cash += 24 + gain * 2; }
+  if (a.id === "study") { gainSkill("discipline", gain * .25); gainSkill("accounting", gain * .45); gainSkill("business", gain * .3); }
+  if (a.id === "workout") gainSkill("fitness", gain);
+  if (a.id === "eat" && v.id === "cook") gainSkill("cooking", 1.5);
   if (a.id === "study") {
     game.courseMinutes += v.minutes;
     if (game.courseMinutes >= 120 * 60 && !game.diplomaEarned) {
