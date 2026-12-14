@@ -3,11 +3,48 @@ import type { SkillKey, SkillLevels } from "./skills";
 export type TraitId = "disciplined" | "bookworm" | "workaholic" | "lazy";
 export type QualificationId = "computer-science";
 
-export const traitInfo: Record<TraitId, { name: string; description: string; studyInterest: number }> = {
-  disciplined: { name: "Disciplined", description: "More inclined to follow through with studying and self-improvement.", studyInterest: 12 },
-  bookworm: { name: "Bookworm", description: "Naturally interested in learning and studying.", studyInterest: 28 },
-  workaholic: { name: "Workaholic", description: "More interested in work; studying is not especially affected.", studyInterest: 0 },
-  lazy: { name: "Lazy", description: "Less inclined to choose studying when other options are available.", studyInterest: -22 }
+type TraitProfile = {
+  name: string;
+  description: string;
+  needs: string;
+  wants: string;
+  studyInterest: number;
+  activityPreferences: Partial<Record<string, number>>;
+};
+
+export const traitInfo: Record<TraitId, TraitProfile> = {
+  disciplined: {
+    name: "Disciplined",
+    description: "Likes structure, consistency and following through.",
+    needs: "Routine, clear goals and a sense of progress.",
+    wants: "Keep a schedule, improve skills and finish planned tasks.",
+    studyInterest: 12,
+    activityPreferences: { study: 14, workout: 12, work: 5 }
+  },
+  bookworm: {
+    name: "Bookworm",
+    description: "Naturally curious and happiest when learning something.",
+    needs: "Mental stimulation, discovery and time to learn.",
+    wants: "Study, build knowledge and explore interesting ideas.",
+    studyInterest: 28,
+    activityPreferences: { study: 28, movie: 4 }
+  },
+  workaholic: {
+    name: "Workaholic",
+    description: "Gets satisfaction from achievement and professional progress.",
+    needs: "Purpose, responsibility and recognition for effort.",
+    wants: "Work hard, earn more and advance a career.",
+    studyInterest: 0,
+    activityPreferences: { work: 28, study: 5 }
+  },
+  lazy: {
+    name: "Lazy",
+    description: "Prefers an easy pace and avoids unnecessary effort.",
+    needs: "Comfort, downtime and low-pressure routines.",
+    wants: "Relax, enjoy entertainment and conserve energy.",
+    studyInterest: -22,
+    activityPreferences: { movie: 24, sleep: 12, study: -18, workout: -12, work: -8 }
+  }
 };
 
 const qualificationLinks: Partial<Record<QualificationId, Partial<Record<string, number>>>> = {
@@ -19,10 +56,7 @@ const courseSkillLinks: Record<string, SkillKey[]> = {
 };
 
 export function activityInterest(actionId: string, traits: TraitId[]): number {
-  if (actionId === "study") return traits.reduce((total, trait) => total + traitInfo[trait].studyInterest, 0);
-  if (actionId === "work") return traits.includes("workaholic") ? 24 : 0;
-  if (actionId === "workout") return traits.includes("disciplined") ? 8 : 0;
-  return 0;
+  return traits.reduce((total, trait) => total + (traitInfo[trait].activityPreferences[actionId] ?? 0), 0);
 }
 
 export function learningMultiplier(courseId: string, traits: TraitId[], qualifications: QualificationId[], skills: SkillLevels): number {
