@@ -818,7 +818,7 @@ function renderLive() {
   setText("#day", String(game.day));
   setText("#weekday", weekdayName());
   setText("#home-name", game.properties.find(p=>p.kind==="home")?.name??"No home");
-  setText("#home-rent", `€${neighbourhoods.find(n=>n.id===game.city.homeNeighbourhood)?.rent??0}/month`);
+  setText("#home-rent", `€${game.homeLease?.rentPerMonth??(allHomes.find((h:any)=>h.id===game.properties.find(p=>p.kind==="home")?.id) as any)?.rentPerMonth??0}/month`);
   setText("#clock", clock(game.minute));
   setText("#wallet", `€${game.cash.toFixed(0)}`);
   setText("#bank", game.bank.toFixed(0));
