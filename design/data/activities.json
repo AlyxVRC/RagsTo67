@@ -523,7 +523,8 @@
         }
       ],
       "at": [
-        "premises"
+        "premises",
+        "service:wholesale"
       ]
     },
     {

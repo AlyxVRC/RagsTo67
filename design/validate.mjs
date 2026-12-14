@@ -130,6 +130,7 @@ if (db.tiles) {
 const serviceIds = new Set([...ids("building_types").values()].flatMap(b => b.services ?? []));
 const atOk = (x, where) => {
   if (["home", "employer", "enrolled", "premises"].includes(x)) return;
+  if (x === "remote") return;
   if (x.startsWith("service:")) { if (!serviceIds.has(x.slice(8))) errors.push(`${where}: no building offers service ${x.slice(8)}`); return; }
   errors.push(`${where}: bad place selector ${x}`);
 };
@@ -137,6 +138,32 @@ for (const a of ids("activities").values()) {
   if (!a.at?.length) errors.push(`activities.${a.id}: missing at`);
   for (const x of a.at ?? []) atOk(x, `activities.${a.id}.at`);
   for (const v of a.variants) for (const x of v.at ?? []) { atOk(x, `activities.${a.id}.${v.id}.at`); if (!a.at?.includes(x)) errors.push(`activities.${a.id}.${v.id}.at: ${x} not in activity at`); }
+}
+// Errands: one-off and repeating routine entries (specs/errands.md)
+{
+  const acts = ids("activities"), E = ids("errands"), chains = {};
+  const triggerIds = new Set(Object.keys(db.errands?.triggers ?? {}));
+  for (const e of E.values()) {
+    if (!["once", "repeat"].includes(e.mode)) errors.push(`errands.${e.id}: bad mode ${e.mode}`);
+    if (!e.at?.length) errors.push(`errands.${e.id}: missing at`);
+    for (const x of e.at ?? []) atOk(x, `errands.${e.id}.at`);
+    if (e.activityId) { ref(acts, e.activityId, `errands.${e.id}.activityId`, e); const a = acts.get(e.activityId); if (a) for (const x of e.at ?? []) if (x !== "remote" && !a.at.includes(x)) errors.push(`errands.${e.id}.at: ${x} not in activity ${a.id} at`); }
+    else if (!(e.minutes > 0)) errors.push(`errands.${e.id}: needs activityId or minutes`);
+    if (!(e.defaultPriority >= 1 && e.defaultPriority <= 4)) errors.push(`errands.${e.id}: defaultPriority must be 1-4`);
+    if (e.deadlineDays !== undefined && !(e.deadlineDays > 0)) errors.push(`errands.${e.id}: bad deadlineDays`);
+    if (e.mode === "repeat") {
+      const keys = Object.keys(e.trigger ?? {});
+      if (keys.length !== 1) errors.push(`errands.${e.id}: a repeat needs exactly one trigger`);
+      for (const k of keys) if (!triggerIds.has(k)) errors.push(`errands.${e.id}.trigger: unknown trigger ${k}`);
+      if (e.trigger?.need_below) ref(needs, e.trigger.need_below.need, `errands.${e.id}.trigger.need_below`, e);
+    } else if (e.trigger) errors.push(`errands.${e.id}: a one-off cannot have a trigger`);
+    for (const a of e.after ?? []) { if (!E.has(a)) errors.push(`errands.${e.id}.after: unknown errand ${a}`); else if (!e.chain || E.get(a).chain !== e.chain) errors.push(`errands.${e.id}.after: ${a} is in another chain`); }
+    if (e.chain) { if (!(e.step > 0)) errors.push(`errands.${e.id}: chain step must be > 0`); (chains[e.chain] ??= []).push(e); }
+  }
+  for (const [c, steps] of Object.entries(chains)) {
+    if (!steps.some(e => e.step === 1)) errors.push(`errands: chain ${c} has no step 1`);
+    for (const e of steps) for (const a of e.after ?? []) if (!(E.get(a).step < e.step)) errors.push(`errands.${e.id}.after: ${a} is not an earlier step`);
+  }
 }
 for (const w of warnings) console.warn("warn:", w);
 for (const e of errors) console.error("ERROR:", e);

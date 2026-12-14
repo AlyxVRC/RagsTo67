@@ -40,6 +40,9 @@ game.routine: RoutineEntry[]          // replaces game.actions[].priority / sele
   - Everything else: an entry at home if `at` allows it, otherwise at the nearest place that offers it.
   - Keep the old priority and variant if the variant is allowed there.
 
+
+> One-off and repeating errands are routine entries with an `errand` block: see `errands.md` (T-014).
+
 ## Choosing what to do next
 Candidates are entries whose place exists and is visible, and where `canDoAt(entry)` holds:
 - The place is open on arrival: `open` hours, with now + travel minutes.

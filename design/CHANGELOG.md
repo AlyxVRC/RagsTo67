@@ -1,5 +1,14 @@
 # Design changelog
 
+## 2026-12-14 — Errands (T-014 spec)
+- `specs/errands.md`: everything you can trigger from a sheet becomes a routine row with the `1 2 3 4 –` control, not a forced "do now" (owner decision).
+- Once vs repeats: repeats carry a trigger ("when pantry < 3", "every 14 days", "28th of the month") whose number the player can edit.
+- Chains (business setup) are visible from the start. A locked step keeps its pre-set priority and starts itself when it unlocks.
+- **Answer to the open question:** a one-off errand waits forever unless its template sets `deadlineDays`. Lease offers (7), viewings (14), medicine (7) and tax (3) have one, shown as a countdown chip; expiry logs a line and the flow can be restarted.
+- New `data/errands.json`: 12 templates and the trigger grammar. New planned `errands` dashboard tile.
+- `activities.json`: `biz_restock` can also happen at a wholesaler, which is what `specs/business.md` §3 always said.
+- `validate.mjs`: checks modes, triggers, chains, deadlines and place selectors (plus the new `remote` selector).
+
 ## 2026-12-14 — Amber accent (owner decision, via UI concept agent)
 - Purple is gone. `src/style.css` is recoloured to the `specs/ui.md` tokens: purple shades → amber; blue-grey neutrals → the nearest neutral token; greens, reds and blues → good, bad and info.
 - Text on amber backgrounds is now dark.

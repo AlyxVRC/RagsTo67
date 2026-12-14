@@ -76,6 +76,17 @@ Implement `specs/positions.md` with `data/positions.json`:
 - UI: building sheet "Jobs here" rows, job centre grouping and filters, place name on employment cards.
 - QA: a 90-day seeded sim. Management slot counts match the size rules; a player promoted at the market keeps their hours and routine priority; an old save migrates.
 
+## T-014 · Errands: one-off and repeating routine rows — open (needs T-006 for the business chain; groceries part can start now)
+Implement `specs/errands.md` with `data/errands.json`:
+- `RoutineEntry.errand` (mode, state, trigger, chain/step/after, deadlineDay, payload) and `game.errandsDone`.
+- Sheet actions create an errand at a priority instead of running at once. "Do now" stays as the shortcut when you're there.
+- Locked chain steps are visible and can be pre-set; they start themselves when they unlock.
+- Repeats: triggers checked at the day rollover and when the watched value changes; the player can edit the number.
+- One-offs wait forever unless the template sets `deadlineDays`; a countdown chip, then expiry with a log line.
+- Scoring: `deadlinePressure` and `chainBoost` on top of the routine score; priority still dominates.
+- Errands group in the Do tab; `errands` dashboard tile.
+- QA as in §8 of the spec.
+
 ## T-011 · Home dashboard with modular tiles — done (by designer, `src/ui/dashboard.ts`; all 19 live tiles, edit mode, add sheet, long-press reorder, daily history. Not done: money-change reasons for cash flow (needed when that tile goes live), Build as a sheet (left to T-005). Home is the first tab, but the game still opens on City.)
 Implement `specs/dashboard.md` with `data/tiles.json`, matching mock `ui/screens/7-dashboard.png`:
 - Home tab first in the tab bar.

@@ -6,7 +6,7 @@ Design goal: running a business is **one more thing competing for the character'
 
 ## 1. Starting a business
 
-Steps, each a normal errand or activity (the character travels):
+Steps, each a normal errand or activity (the character travels). Every step is a routine row with a priority from the moment the plan is made, and locked steps can be pre-set: see `errands.md`.
 
 1. **Choose a type** from `businesses.json`. Show the startup estimate: deposit + first month rent + required equipment + licence course + €500 opening stock.
 2. **Lease premises** at `commercial_agent`. The premises `kind` must be in the type's `premisesKinds`. Pay `depositMonths × rent` + first month. Requirement: cash + bank ≥ 3 × rent, or a startup loan once banks exist.

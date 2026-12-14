@@ -30,7 +30,8 @@
     "vehicles": "Vehicles (later)",
     "economy": "T-010",
     "generated_city": "T-009",
-    "business": "T-006"
+    "business": "T-006",
+    "errands": "T-014"
   },
   "defaultLayout": [
     [
@@ -186,6 +187,24 @@
       "shows": {
         "m": "next 2",
         "l": "next 5 with travel time"
+      }
+    },
+    {
+      "id": "errands",
+      "label": "Errands",
+      "category": "Life",
+      "sizes": [
+        "m",
+        "l"
+      ],
+      "defaultSize": "m",
+      "status": "planned",
+      "requires": "errands",
+      "source": "ready errands in priority order, with deadlines",
+      "link": "tab:do",
+      "shows": {
+        "m": "next 3",
+        "l": "next 6 with trigger or countdown"
       }
     },
     {
