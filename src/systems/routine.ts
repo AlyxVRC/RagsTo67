@@ -83,7 +83,7 @@ export function setPriority(routine: RoutineEntry[], activityId: string, slot: P
 export function defaultRoutine(ctx: RoutineContext): RoutineEntry[] {
   let r: RoutineEntry[] = [];
   for (const a of routineActivities()) {
-    if (a.priority < 1 || !a.at.includes("home")) continue;
+    if (a.priority < 1 || !a.at.includes("home") || (a.id==="move_house"&&!ctx.homeMoveAvailable)) continue;
     r = setPriority(r, a.id, { placeId: ctx.homeId, selector: "home" }, a.priority as RoutinePriority);
   }
   return r;
