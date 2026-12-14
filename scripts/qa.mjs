@@ -66,6 +66,8 @@ assert.match(source, /data-sign-lease/, "eligible listings can be leased");
 assert.match(source, /id:"move_house",name:"Move house"/, "moving is a first-class routine activity");
 assert.match(source, /data-routine-do/, "move house can be run from the Do routine");
 assert.match(source, /completePendingHomeMove\(\)/, "finishing the move activity completes the lease move");
+assert.match(source, /homeLease:\{homeId:"apartment",rentPerMonth:650/, "the starter apartment has its existing monthly rent");
+assert.match(source, /game\.city\.locationId===agentId/, "lease signing requires the character to be at the letting agent");
 assert.match(source, /function chargeHousingBills\(/, "rent and utilities are charged every 30 days");
 assert.match(source, /rent\*\.08/, "utilities equal eight percent of rent");
 assert.match(source, /nextBillDay\+=30/, "housing bills recur on a 30-day cycle");
