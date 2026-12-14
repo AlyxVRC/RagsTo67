@@ -28,7 +28,7 @@ type Property = { id: string; name: string; kind: "home" | "office"; floorSize: 
 type HomeLease = { homeId:string; rentPerMonth:number; deposit:number; quality:number; prestige:number; fixtures:string[]; nextBillDay:number };
 type PendingLease = Omit<HomeLease,"nextBillDay">;
 type FurnitureItem = { id: string; name: string; area: number; price: number; description: string; buff: string; rooms?:string[] };
-type Game = { routine?: RoutineEntry[]; dashboard?: DashboardState; history?: HistoryPoint[]; properties: Property[]; homeLease?:HomeLease|null; pendingLease?:PendingLease|null; storage?:string[]; rentArrears?:number; groceries: number; city: CityState; activityStats: ActivityStats; jobId: string | null; jobExperience: number; employments: Employment[]; selectedJobId: string | null; enrolments: Enrolment[]; selectedCourseId: string | null; workPerformance: number; fulfilment: number; aspirationProgress: number; aspirationRewardClaimed: boolean; traits: TraitId[]; qualifications: QualificationId[]; day: number; minute: number; cash: number; bank: number; needs: Record<string, number>; skills: number; skillLevels: Record<SkillKey, number>; running: boolean; speed: number; current: string; active: ActiveActivity | null; courseMinutes: number; diplomaEarned: boolean; log: string[]; actions: Action[] };
+type Game = { routine?: RoutineEntry[]; queue?: RoutineEntry[]; dashboard?: DashboardState; history?: HistoryPoint[]; properties: Property[]; homeLease?:HomeLease|null; pendingLease?:PendingLease|null; storage?:string[]; rentArrears?:number; groceries: number; city: CityState; activityStats: ActivityStats; jobId: string | null; jobExperience: number; employments: Employment[]; selectedJobId: string | null; enrolments: Enrolment[]; selectedCourseId: string | null; workPerformance: number; fulfilment: number; aspirationProgress: number; aspirationRewardClaimed: boolean; traits: TraitId[]; qualifications: QualificationId[]; day: number; minute: number; cash: number; bank: number; needs: Record<string, number>; skills: number; skillLevels: Record<SkillKey, number>; running: boolean; speed: number; current: string; active: ActiveActivity | null; courseMinutes: number; diplomaEarned: boolean; log: string[]; actions: Action[] };
 
 function buildCityRoadNetwork(positions:Record<string,{x:number;y:number}>,seed:number):{roads:[string,string][];bends:Record<string,number>} {
  const xs=[10,26,42,58,74,90],ys=[10,26,42,58,74,90];
@@ -67,7 +67,7 @@ const makeActions = (): Action[] => [...liveActivities.map((item:any) => ({
 })),{id:"move_house",name:"Move house",category:"Housing",priority:1,selectedVariant:"movers",variants:[{id:"movers",label:"Hire movers",minutes:120,cost:180,effects:{}},{id:"diy",label:"DIY",minutes:360,cost:0,effects:{energy:-30,mood:-8}}]}];
 
 const starterHome:any = liveHomes.find((home:any)=>home.id==="apartment");
-const initial: Game = { properties: [{ id: starterHome.id, name: starterHome.name, kind: "home", floorSize: starterHome.floorSize, owned: false, furniture: [], rooms: starterHome.rooms.map((room:any)=>({...room,furniture:[]})) }], homeLease:{homeId:"apartment",rentPerMonth:650,deposit:0,quality:1,prestige:2,fixtures:["bathroom"],nextBillDay:31}, groceries: 0, city: { homeNeighbourhood: "residential", locationId: "home", map: generateCityMap() }, activityStats: {}, jobId: null, jobExperience: 0, employments: [], selectedJobId: null, enrolments: [{ courseId: "business-management", progressMinutes: 0, monthHours: 0, period: 0 }], selectedCourseId: "business-management", workPerformance: 100, fulfilment: 55, aspirationProgress: 0, aspirationRewardClaimed: false, traits: ["bookworm", "disciplined"], qualifications: ["computer-science"], day: 1, minute: 8 * 60, cash: 180, bank: 820, needs: startingNeeds(["bookworm", "disciplined"]), skills: 0, skillLevels: startingSkillLevels(["bookworm", "disciplined"]), running: false, speed: 1, current: "Free time", active: null, courseMinutes: 0, diplomaEarned: false, log: ["You moved into a small apartment. A new day begins."], actions: makeActions() };
+const initial: Game = { queue: [], properties: [{ id: starterHome.id, name: starterHome.name, kind: "home", floorSize: starterHome.floorSize, owned: false, furniture: [], rooms: starterHome.rooms.map((room:any)=>({...room,furniture:[]})) }], homeLease:{homeId:"apartment",rentPerMonth:650,deposit:0,quality:1,prestige:2,fixtures:["bathroom"],nextBillDay:31}, groceries: 0, city: { homeNeighbourhood: "residential", locationId: "home", map: generateCityMap() }, activityStats: {}, jobId: null, jobExperience: 0, employments: [], selectedJobId: null, enrolments: [{ courseId: "business-management", progressMinutes: 0, monthHours: 0, period: 0 }], selectedCourseId: "business-management", workPerformance: 100, fulfilment: 55, aspirationProgress: 0, aspirationRewardClaimed: false, traits: ["bookworm", "disciplined"], qualifications: ["computer-science"], day: 1, minute: 8 * 60, cash: 180, bank: 820, needs: startingNeeds(["bookworm", "disciplined"]), skills: 0, skillLevels: startingSkillLevels(["bookworm", "disciplined"]), running: false, speed: 1, current: "Free time", active: null, courseMinutes: 0, diplomaEarned: false, log: ["You moved into a small apartment. A new day begins."], actions: makeActions() };
 
 let game: Game = load();
 if(!game.actions.some(a=>a.id==="move_house"))game.actions.push(makeActions().find(a=>a.id==="move_house")!);
@@ -81,7 +81,7 @@ function load(): Game {
     const saved = localStorage.getItem("openlate-save");
     if (saved) {
       const parsed = JSON.parse(saved) as Partial<Game>;
-      return { ...structuredClone(initial), ...parsed, properties: (parsed.properties ?? structuredClone(initial.properties)).map((p:any)=>({...p,rooms:p.rooms?.length?p.rooms:(p.kind==="office"?[{id:"workspace",name:"Open workspace",floorSize:40,furniture:p.furniture?.filter((id:string)=>id==="desk"||id==="fitness")??[]},{id:"meeting",name:"Meeting room",floorSize:20,furniture:p.furniture?.filter((id:string)=>id==="sofa"||id==="bookcase")??[]}]:[{id:"living",name:"Living area",floorSize:16,furniture:p.furniture?.filter((id:string)=>id==="sofa"||id==="bookcase"||id==="fitness")??[]},{id:"bedroom",name:"Bedroom",floorSize:12,furniture:p.furniture?.filter((id:string)=>id==="bed"||id==="desk")??[]},{id:"kitchen",name:"Kitchen",floorSize:8,furniture:p.furniture?.filter((id:string)=>id==="kitchen")??[]}])})), groceries: Math.max(0, Math.floor(parsed.groceries ?? 0)), city: { ...structuredClone(initial.city), ...(parsed.city ?? {}), map: parsed.city?.map?.positions && Object.keys(parsed.city.map.positions).some(id=>id.startsWith("street-")) ? parsed.city.map : generateCityMap(parsed.city?.map?.seed), selectedLocationId: parsed.city?.selectedLocationId ?? parsed.city?.locationId ?? "home" }, activityStats: parsed.activityStats ?? {}, fulfilment: parsed.fulfilment ?? 55, aspirationProgress: parsed.aspirationProgress ?? 0, aspirationRewardClaimed: parsed.aspirationRewardClaimed ?? false, jobId: parsed.jobId ?? null, jobExperience: parsed.jobExperience ?? 0, employments: (parsed.employments ?? (parsed.jobId ? [{ jobId: parsed.jobId, hours: 0, period: Math.floor(((parsed.day ?? 1) - 1) / 7) }] : [])).map((e:any)=>({...e,totalHours:e.totalHours??e.hours??0,level:e.level??0})), selectedJobId: parsed.selectedJobId ?? parsed.jobId ?? null, enrolments: parsed.enrolments ?? [{ courseId: "business-management", progressMinutes: parsed.courseMinutes ?? 0, monthHours: 0, period: Math.floor(((parsed.day ?? 1) - 1) / 30) }], selectedCourseId: parsed.selectedCourseId ?? "business-management", workPerformance: parsed.workPerformance ?? 100, traits: parsed.traits ?? initial.traits, needs: { ...startingNeeds(parsed.traits ?? initial.traits), ...(parsed.needs ?? {}) }, qualifications: parsed.qualifications ?? initial.qualifications, actions: parsed.actions?.length ? parsed.actions.map(a => ({ ...a, priority: (a.priority ?? 0) as Priority })) : makeActions(), speed: parsed.speed ?? 1, active: parsed.active ?? null, courseMinutes: parsed.courseMinutes ?? 0, diplomaEarned: parsed.diplomaEarned ?? false, skillLevels: Object.fromEntries(trackedSkillKeys.map(key => [key, Math.max(0, Math.min(100, Number(parsed.skillLevels?.[key] ?? initial.skillLevels[key] ?? 0)))])) };
+      return { ...structuredClone(initial), ...parsed, properties: (parsed.properties ?? structuredClone(initial.properties)).map((p:any)=>({...p,rooms:p.rooms?.length?p.rooms:(p.kind==="office"?[{id:"workspace",name:"Open workspace",floorSize:40,furniture:p.furniture?.filter((id:string)=>id==="desk"||id==="fitness")??[]},{id:"meeting",name:"Meeting room",floorSize:20,furniture:p.furniture?.filter((id:string)=>id==="sofa"||id==="bookcase")??[]}]:[{id:"living",name:"Living area",floorSize:16,furniture:p.furniture?.filter((id:string)=>id==="sofa"||id==="bookcase"||id==="fitness")??[]},{id:"bedroom",name:"Bedroom",floorSize:12,furniture:p.furniture?.filter((id:string)=>id==="bed"||id==="desk")??[]},{id:"kitchen",name:"Kitchen",floorSize:8,furniture:p.furniture?.filter((id:string)=>id==="kitchen")??[]}])})), groceries: Math.max(0, Math.floor(parsed.groceries ?? 0)), city: { ...structuredClone(initial.city), ...(parsed.city ?? {}), map: parsed.city?.map?.positions && Object.keys(parsed.city.map.positions).some(id=>id.startsWith("street-")) ? parsed.city.map : generateCityMap(parsed.city?.map?.seed), selectedLocationId: parsed.city?.selectedLocationId ?? parsed.city?.locationId ?? "home" }, activityStats: parsed.activityStats ?? {}, fulfilment: parsed.fulfilment ?? 55, aspirationProgress: parsed.aspirationProgress ?? 0, aspirationRewardClaimed: parsed.aspirationRewardClaimed ?? false, jobId: parsed.jobId ?? null, jobExperience: parsed.jobExperience ?? 0, employments: (parsed.employments ?? (parsed.jobId ? [{ jobId: parsed.jobId, hours: 0, period: Math.floor(((parsed.day ?? 1) - 1) / 7) }] : [])).map((e:any)=>({...e,totalHours:e.totalHours??e.hours??0,level:e.level??0})), selectedJobId: parsed.selectedJobId ?? parsed.jobId ?? null, enrolments: parsed.enrolments ?? [{ courseId: "business-management", progressMinutes: parsed.courseMinutes ?? 0, monthHours: 0, period: Math.floor(((parsed.day ?? 1) - 1) / 30) }], selectedCourseId: parsed.selectedCourseId ?? "business-management", workPerformance: parsed.workPerformance ?? 100, traits: parsed.traits ?? initial.traits, needs: { ...startingNeeds(parsed.traits ?? initial.traits), ...(parsed.needs ?? {}) }, qualifications: parsed.qualifications ?? initial.qualifications, actions: parsed.actions?.length ? parsed.actions.map(a => ({ ...a, priority: (a.priority ?? 0) as Priority })) : makeActions(), speed: parsed.speed ?? 1, queue: Array.isArray(parsed.queue) ? parsed.queue : [], active: parsed.active ?? null, courseMinutes: parsed.courseMinutes ?? 0, diplomaEarned: parsed.diplomaEarned ?? false, skillLevels: Object.fromEntries(trackedSkillKeys.map(key => [key, Math.max(0, Math.min(100, Number(parsed.skillLevels?.[key] ?? initial.skillLevels[key] ?? 0)))])) };
     }
   } catch {}
   return structuredClone(initial);
@@ -238,6 +238,24 @@ function startEntry(e:RoutineEntry,automatic=false){
  activeEntry=e; try { startActivity(a,automatic); } finally { activeEntry=null; }
  return !!game.active;
 }
+/** Add an action to the end of the Sims-style queue, then start it at once if the character is free. */
+function enqueueEntry(e:RoutineEntry){
+ const q=game.queue??(game.queue=[]);
+ q.push({...e,id:`q${Date.now().toString(36)}${Math.floor(Math.random()*1e4).toString(36)}`});
+ addLog(`Queued ${entryLabel(e).toLowerCase()}.`);
+ pumpQueue();
+}
+/** Begin the next queued action immediately when idle: travel first if needed. Safe to call when paused. */
+function pumpQueue(){
+ if(game.active||game.city.travel) return;
+ const q=game.queue??[];
+ while(q.length){
+  const next=q[0];
+  if(next.placeId!==game.city.locationId){ if(autoTravelTo(next.placeId)>0) return; q.shift(); continue; }
+  if(startEntry(next)){ q.shift(); return; }
+  addLog(`Skipped "${entryLabel(next)}" from your queue — not possible right now.`); q.shift();
+ }
+}
 function startActivity(a: Action, automatic = false) {
   if (game.active || !canStart(a)) return;
   const v = selected(a);
@@ -309,11 +327,16 @@ function simulate(minutes: number) {
       continue;
     }
     if (!game.active) {
-      ensureRoutine();
-      const next = chooseRoutineEntry();
+      const q = game.queue ?? (game.queue = []);
+      let next:RoutineEntry|undefined = q[0]; const fromQueue = !!next;
+      if (!next) { ensureRoutine(); next = chooseRoutineEntry(); }
       if (next) {
-        if(next.placeId!==game.city.locationId) { autoTravelTo(next.placeId); continue; }
-        if(!startEntry(next,true)) { lastFailedPlace=next.placeId; const idle=Math.min(remaining,10); tickNeeds(idle); advanceClock(idle); remaining-=idle; continue; }
+        if(next.placeId!==game.city.locationId) { if(autoTravelTo(next.placeId)<=0 && fromQueue){ q.shift(); } continue; }
+        if(!startEntry(next,!fromQueue)) {
+          if(fromQueue){ q.shift(); addLog(`Skipped "${entryLabel(next)}" from your queue — not possible right now.`); continue; }
+          lastFailedPlace=next.placeId; const idle=Math.min(remaining,10); tickNeeds(idle); advanceClock(idle); remaining-=idle; continue;
+        }
+        if(fromQueue) q.shift();
         lastFailedPlace=undefined;
       } else {
         tickNeeds(remaining); advanceClock(remaining); remaining = 0;
@@ -398,8 +421,14 @@ function placeRoutineRows(placeId:string, onlySet=false, opts:{only?:"commitment
   const status=!isOpenAt(placeId,game.minute)?"Closed now":ready?(here?"Ready here":`Ready · ${travelMinutesTo(placeId)} min away`):"Currently unavailable";
   const where=opts.showPlace?`${cityLocations.find(x=>x.id===placeId)?.name??placeId} · `:"";
   const canNow=here&&!game.active&&!game.city.travel&&entryCanDo(probe,false);
-  return `<div class="priority-row routine-row"><div class="priority-row-copy"><strong>${a.id==="work"?"Work shift · ":a.id==="study"&&slot.ref?"Study · ":""}${label}</strong><small>${where}${status}${quota}</small>${variants.length>1?`<button class="routine-variant" data-open-variant data-activity="${a.id}" data-place="${placeId}" data-ref="${slot.ref??""}" data-selector="${slot.selector}" ${e?"":"disabled"}>Approach · ${game.actions.find(x=>x.id===a.id)?.variants.find(v=>v.id===(e?.variantId??probe.variantId))?.label??"Choose"}</button>`:""}</div><div class="routine-actions">${canNow?`<button class="routine-do" data-routine-do data-activity="${a.id}" data-place="${placeId}" data-ref="${slot.ref??""}" data-selector="${slot.selector}" data-variant-id="${e?.variantId??probe.variantId}">Do now</button>`:""}${routinePriorityControl(a.id,slot,e?.priority??0,label)}</div></div>`;
+  return `<div class="priority-row routine-row"><div class="priority-row-copy"><strong>${a.id==="work"?"Work shift · ":a.id==="study"&&slot.ref?"Study · ":""}${label}</strong><small>${where}${status}${quota}</small>${variants.length>1?`<button class="routine-variant" data-open-variant data-activity="${a.id}" data-place="${placeId}" data-ref="${slot.ref??""}" data-selector="${slot.selector}" ${e?"":"disabled"}>Approach · ${game.actions.find(x=>x.id===a.id)?.variants.find(v=>v.id===(e?.variantId??probe.variantId))?.label??"Choose"}</button>`:""}</div><div class="routine-actions">${ready&&isOpenAt(placeId,game.minute)?`<button class="routine-do" data-routine-do data-activity="${a.id}" data-place="${placeId}" data-ref="${slot.ref??""}" data-selector="${slot.selector}" data-variant-id="${e?.variantId??probe.variantId}">${canNow?"Do":"Queue"}</button>`:""}${routinePriorityControl(a.id,slot,e?.priority??0,label)}</div></div>`;
  }).join("");
+}
+/** Sims-style action queue strip: what the character will do next, in order, before falling back to routine. */
+function queueStripView(){
+ const q=game.queue??[];
+ const chips=q.map((e,i)=>`<button class="queue-chip" data-dequeue="${i}" aria-label="Remove ${entryLabel(e)} from queue"><span class="queue-pos">${i+1}</span><span class="queue-copy"><strong>${entryLabel(e)}</strong><em>${cityLocations.find(x=>x.id===e.placeId)?.name??e.placeId}</em></span><b class="queue-x" aria-hidden="true">✕</b></button>`).join("");
+ return `<div class="queue-strip ${q.length?"":"is-empty"}"><div class="queue-head"><small>UP NEXT${q.length?` · ${q.length}`:""}</small>${q.length?`<button class="queue-clear" data-clear-queue>Clear</button>`:""}</div>${q.length?`<div class="queue-list">${chips}</div>`:`<p class="queue-hint">Tap <b>Do</b> or <b>Queue</b> on any activity to line it up — the character works through the queue, then your routine priorities.</p>`}</div>`;
 }
 function prioritiesView() {
  ensureRoutine();
@@ -410,7 +439,7 @@ function prioritiesView() {
  const placeName=(id:string)=>cityLocations.find(x=>x.id===id)?.name??id;
  const commitments=["work","study"].map(act=>groups.map(g=>placeRoutineRows(g.placeId,true,{only:"commitments",activity:act,showPlace:true})).join("")).join("");
  const placeGroups=groups.map(g=>({placeId:g.placeId,rows:placeRoutineRows(g.placeId,true,{only:"rest"})})).filter(g=>g.rows);
- return `<section class="panel priority-guide"><div class="panel-heading"><div><h1>Your routine</h1><p>Priorities live on places: 1 is highest, – removes it. Set them here or on any building in the City.</p></div></div><p class="page-note">Your character picks the highest priority it can do, travelling there first. At equal priority the nearer place wins.</p></section>
+ return `<p class="routine-intro">Priorities: <b>1</b> highest, <b>–</b> off. When the queue is empty your character picks the highest-priority thing it can do, nearest first.</p>
  ${commitments?`<section class="priority-list-group routine-group routine-commitments"><h2>Work &amp; study</h2>${commitments}</section>`:""}
  ${placeGroups.length?placeGroups.map(g=>`<section class="priority-list-group routine-group"><h2><button class="routine-place" data-open-place="${g.placeId}">${placeName(g.placeId)} <small>${g.placeId===game.city.locationId?"you are here":`${travelMinutesTo(g.placeId)} min`}</small></button></h2>${g.rows}</section>`).join(""):commitments?"":`<p class="page-note">Set priorities on places in the City.</p>`}
  ${suggestions.length?`<section class="priority-list-group routine-suggest"><h2>Suggestions nearby</h2>${suggestions.map(id=>`<div class="priority-row"><div class="priority-row-copy"><strong>${placeName(id)}</strong><small>${slotsAtPlace(id,ctx).map(x=>x.activity.name).join(" · ")} · ${travelMinutesTo(id)} min</small></div><button class="routine-do" data-open-place="${id}">Open</button></div>`).join("")}</section>`:""}`;
@@ -677,7 +706,7 @@ function render() {
       <div class="refit-top-row refit-identity-row"><div class="refit-identity">${avatar("OpenLate player",30)}<strong class="refit-brand">OPEN<span>LATE</span></strong><div class="refit-home-line"><span>HOME</span><strong id="home-name">${game.properties.find(p=>p.kind==="home")?.name??"No home"}</strong><small id="home-rent">€${game.homeLease?.rentPerMonth??(allHomes.find((h:any)=>h.id===game.properties.find(p=>p.kind==="home")?.id) as any)?.rentPerMonth??0}/month</small></div></div><div class="refit-wallet"><small>WALLET</small><strong id="wallet">€${game.cash.toFixed(0)}</strong></div></div>
       <div class="refit-time-row"><span>DAY <b id="day">${game.day}</b> · <b id="weekday">${weekdayName()}</b> <b id="clock">${clock(game.minute)}</b></span><div class="refit-controls"><button id="run" class="primary" aria-label="Play or pause">${game.running?"Pause":"Play"}</button><label><span class="sr-only">Simulation speed</span><select id="speed" aria-label="Simulation speed">${[1,4,16,64].map(v=>`<option value="${v}" ${game.speed===v?"selected":""}>${v}×</option>`).join("")}</select></label></div></div>
     </header>
-    ${activePage==="do"?`<section id="status" class="status-strip"><div class="status-activity refit-current"><small>CURRENT TASK</small><strong id="current-activity">${game.city.travel?`Travelling to ${cityLocations.find(x=>x.id===game.city.travel!.target)?.name??"destination"}`:game.current}</strong><span class="status-mood" id="status-mood">Content ${Math.round(game.fulfilment)}</span><span class="status-detail" id="activity-remaining">${game.city.travel?`${Math.ceil(game.city.travel.remaining)} min travel remaining`:game.active?`${Math.ceil(game.active.remaining)} min remaining`:"Ready for the next activity"}</span><div class="activity-progress" id="activity-progress" style="${game.active||game.city.travel?"":"display:none"}"><i style="width:${game.active?Math.round((1-game.active.remaining/game.active.total)*100):game.city.travel?Math.round((1-game.city.travel.remaining/game.city.travel.total)*100):0}%"></i></div></div><div class="needs">${activeNeedKeys(game.traits).map(key=>needBar(key)).join("")}</div><div class="status-fulfilment"><span>FULFILMENT</span><b id="fulfilment-value">${Math.round(game.fulfilment)}%</b><div><i id="fulfilment-progress" style="width:${game.fulfilment}%"></i></div></div></section>`:""}
+    ${activePage==="do"?`<section id="status" class="status-strip"><div class="status-activity refit-current"><small>CURRENT TASK</small><strong id="current-activity">${game.city.travel?`Travelling to ${cityLocations.find(x=>x.id===game.city.travel!.target)?.name??"destination"}`:game.current}</strong><span class="status-mood" id="status-mood">Content ${Math.round(game.fulfilment)}</span><span class="status-detail" id="activity-remaining">${game.city.travel?`${Math.ceil(game.city.travel.remaining)} min travel remaining`:game.active?`${Math.ceil(game.active.remaining)} min remaining`:"Ready for the next activity"}</span><div class="activity-progress" id="activity-progress" style="${game.active||game.city.travel?"":"display:none"}"><i style="width:${game.active?Math.round((1-game.active.remaining/game.active.total)*100):game.city.travel?Math.round((1-game.city.travel.remaining/game.city.travel.total)*100):0}%"></i></div></div>${queueStripView()}<div class="needs">${activeNeedKeys(game.traits).map(key=>needBar(key)).join("")}</div><div class="status-fulfilment"><span>FULFILMENT</span><b id="fulfilment-value">${Math.round(game.fulfilment)}%</b><div><i id="fulfilment-progress" style="width:${game.fulfilment}%"></i></div></div></section>`:""}
     <section id="panel" class="page-area">${pageContent}</section>
     ${variantSheet?variantSheetView():""}
     <nav id="tabs" class="refit-tabs"><div class="inner">${[["home","Home"],["do","Do"],["life","Life"],["city","City"],["biz","Biz"],["money","Money"]].map(([id,label])=>`<button data-page="${id}" aria-selected="${activePage===id}">${label}</button>`).join("")}</div></nav>
@@ -690,7 +719,9 @@ function render() {
   app.querySelectorAll<HTMLButtonElement>("[data-open-variant]").forEach(b=>b.addEventListener("click",()=>openVariantSheet({activityId:b.dataset.activity!,placeId:b.dataset.place!,ref:b.dataset.ref||undefined,selector:b.dataset.selector!})));
   app.querySelectorAll<HTMLButtonElement>("[data-routine-variant]").forEach(b=>b.addEventListener("click",()=>{const cur=(game.routine??[]).find(x=>x.activityId===b.dataset.activity&&x.placeId===b.dataset.place&&(x.ref??"")===(b.dataset.ref??""));if(!cur)return;game.routine=setPriority(game.routine??[],cur.activityId,slotOf(b),cur.priority,b.dataset.variantId);save();closeVariantSheet();}));
   app.querySelectorAll<HTMLButtonElement>("[data-variant-close]").forEach(b=>b.addEventListener("click",closeVariantSheet));
-  app.querySelectorAll<HTMLButtonElement>("[data-routine-do]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();if(game.active)return;const slot=slotOf(b);const entry:RoutineEntry={id:"now",activityId:b.dataset.activity!,placeId:slot.placeId,ref:slot.ref,priority:1,variantId:b.dataset.variantId!};if(!startEntry(entry))addLog(`Can't do that here right now.`);save();render();}));
+  app.querySelectorAll<HTMLButtonElement>("[data-routine-do]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const slot=slotOf(b);enqueueEntry({id:"now",activityId:b.dataset.activity!,placeId:slot.placeId,ref:slot.ref,priority:1,variantId:b.dataset.variantId!});save();render();}));
+  app.querySelectorAll<HTMLButtonElement>("[data-dequeue]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const i=Number(b.dataset.dequeue);if(game.queue&&i>=0&&i<game.queue.length){game.queue.splice(i,1);save();render();}}));
+  const clearQ=app.querySelector<HTMLButtonElement>("[data-clear-queue]");if(clearQ)clearQ.addEventListener("click",()=>{game.queue=[];save();render();});
   app.querySelectorAll<HTMLButtonElement>("[data-open-place]").forEach(b=>b.addEventListener("click",()=>{activePage="city";game.city.selectedLocationId=b.dataset.openPlace!;openCityPopup();save();render();}));
   app.querySelectorAll<HTMLButtonElement>("[data-city-list]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.cityList;if(id){selectMapNode(id);}}));
   app.querySelectorAll<HTMLButtonElement>("[data-city-filter]").forEach(b=>b.addEventListener("click",()=>{cityDirectoryFilter=b.dataset.cityFilter??"all";render();}));
@@ -799,6 +830,7 @@ function render() {
   app.querySelector<HTMLButtonElement>("#home-run")?.addEventListener("click", toggleRun);
   app.querySelector<HTMLSelectElement>("#speed")!.addEventListener("change", e => { game.speed = Number((e.target as HTMLSelectElement).value); save(); });
   app.querySelector<HTMLButtonElement>("#reset")?.addEventListener("click", () => { if (confirm("Reset your OpenLate save?")) { stopRun(); game = structuredClone(initial); save(); render(); } });
+  lastSimSig=simSig();
 }
 function renderLive() {
   if (activePage === "home") updateDashboardLive(app);
@@ -839,6 +871,8 @@ function renderLive() {
     });
   }
 }
+let lastSimSig="";
+function simSig(){return `${(game.queue??[]).map(e=>e.id).join(",")}|${game.active?game.active.actionId+game.active.variantId:""}|${game.city.travel?game.city.travel.target:""}`;}
 function toggleRun() {
   if (game.running) { stopRun(); if(cityPopupOpen) sheetAutoPaused=false; render(); return; }
   sheetAutoPaused=false;
@@ -849,7 +883,8 @@ function toggleRun() {
     lastFrame = now;
     simulate(elapsedSeconds * game.speed);
     save();
-    renderLive();
+    const sig=simSig();
+    if(sig!==lastSimSig){ lastSimSig=sig; render(); } else renderLive();
   }, 250);
 }
 function stopRun() { game.running = false; if (timer !== undefined) window.clearInterval(timer); timer = undefined; }

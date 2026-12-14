@@ -107,7 +107,17 @@ assert.match(source, /data-open-variant/, "routine approach opens a dedicated pi
 assert.match(source, /function variantSheetView\(/, "approach picker lists variant details in a sheet");
 assert.match(source, /data-routine-variant[^>]*data-variant-id/, "variant choices preserve routine variant data attributes");
 assert.match(source, /function chooseRoutineEntry\(\)[\s\S]*chooseEntry\(game\.routine[\s\S]*canDo:e=>entryCanDo\(e\)/, "automatic selector considers routine entries that require travel");
-assert.match(source, /if\(next\.placeId!==game\.city\.locationId\) \{ autoTravelTo\(next\.placeId\)/, "the character travels to the chosen place first");
+assert.match(source, /if\(next\.placeId!==game\.city\.locationId\)[\s\S]{0,90}autoTravelTo\(next\.placeId\)/, "the character travels to the chosen place first");
+
+// Sims-style action queue: explicit player commands run before the autonomous routine.
+assert.match(source, /queue\?: RoutineEntry\[\]/, "game state holds a Sims-style action queue");
+assert.match(source, /function enqueueEntry\(/, "actions can be queued");
+assert.match(source, /function pumpQueue\(/, "the queue starts the next action as soon as the character is free");
+assert.match(source, /let next:RoutineEntry\|undefined = q\[0\]; const fromQueue = !!next;[\s\S]{0,120}chooseRoutineEntry\(\)/, "the scheduler drains the queue before falling back to routine priorities");
+assert.match(source, /data-routine-do[\s\S]{0,160}enqueueEntry\(/, "the Do/Queue button adds the action to the queue");
+assert.match(source, /function queueStripView\(\)/, "the Do tab shows the queue");
+assert.match(source, /data-dequeue/, "queued actions can be removed individually");
+assert.match(source, /data-clear-queue/, "the whole queue can be cleared");
 assert.match(source, /function activityTargetLocation\(/, "automatic activities resolve destination locations");
 assert.match(source, /city\.travel=\{target,remaining:minutes,total:minutes\}/, "walking progress is persisted in game state");
 assert.match(source, /if \(!game\.active && game\.city\.travel\)/, "simulation completes travel before starting an activity");
