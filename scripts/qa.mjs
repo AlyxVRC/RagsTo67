@@ -3,6 +3,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 
 const source = await readFile("src/main.ts", "utf8");
+const styles = await readFile("src/style.css", "utf8");
 const html = await readFile("dist/index.html", "utf8");
 const assets = await readdir("dist/assets");
 const jsFiles = assets.filter((name) => name.endsWith(".js"));
@@ -98,7 +99,7 @@ assert.match(source, /new Set\(Object\.keys\(map\.positions\)\)/, "route finding
 assert.match(source, /game\.city\.map\.roads=network\.roads;game\.city\.map\.bends=network\.bends/, "moving home reconnects it to the street network");
 
 assert.match(source, /let activePage = "city"/, "city map is the main screen on launch");
-assert.match(source, /city-mode\.city-map\{position:absolute;inset:0;width:100%;height:100%/, "city map fills the viewport");
+assert.match(styles, /\.city-mode \.city-map\{position:absolute;inset:0;width:100%;height:100%/, "city map fills the viewport");
 assert.match(source, /function setupCityMapGestures\(/, "map supports touch gestures");
 assert.match(source, /pointermove/, "map supports drag and pinch");
 assert.match(source, /addEventListener\("wheel"/, "map supports wheel zoom");
