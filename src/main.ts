@@ -11,7 +11,8 @@ type Job = { id: string; title: string; employer: string; wage: number; requirem
 type Employment = { jobId: string; hours: number; period: number };
 type Course = { id: string; title: string; totalHours: number; monthlyHours: number; skill: SkillKey };
 type Enrolment = { courseId: string; progressMinutes: number; monthHours: number; period: number };
-type Game = { jobId: string | null; jobExperience: number; employments: Employment[]; selectedJobId: string | null; enrolments: Enrolment[]; selectedCourseId: string | null; workPerformance: number; fulfilment: number; aspirationProgress: number; aspirationRewardClaimed: boolean; traits: TraitId[]; qualifications: QualificationId[]; day: number; minute: number; cash: number; bank: number; needs: Record<string, number>; skills: number; skillLevels: Record<SkillKey, number>; running: boolean; speed: number; current: string; active: ActiveActivity | null; courseMinutes: number; diplomaEarned: boolean; log: string[]; actions: Action[] };
+type ActivityStats = Record<string, { totalMinutes: number; sessions: number }>;
+type Game = { activityStats: ActivityStats; jobId: string | null; jobExperience: number; employments: Employment[]; selectedJobId: string | null; enrolments: Enrolment[]; selectedCourseId: string | null; workPerformance: number; fulfilment: number; aspirationProgress: number; aspirationRewardClaimed: boolean; traits: TraitId[]; qualifications: QualificationId[]; day: number; minute: number; cash: number; bank: number; needs: Record<string, number>; skills: number; skillLevels: Record<SkillKey, number>; running: boolean; speed: number; current: string; active: ActiveActivity | null; courseMinutes: number; diplomaEarned: boolean; log: string[]; actions: Action[] };
 
 const variant = (id: string, label: string, minutes: number, cost: number, effects: Partial<Record<NeedKey, number>>, skill = 0): Variant => ({ id, label, minutes, cost, effects, skill });
 const makeActions = (): Action[] => [
@@ -23,7 +24,7 @@ const makeActions = (): Action[] => [
   { id: "workout", name: "Workout", category: "Personal development", priority: 3, selectedVariant: "normal", variants: [variant("hard", "Intense", 60, 5, { energy: -26, hunger: -15, mood: 8 }, 5), variant("normal", "Normal", 40, 3, { energy: -15, hunger: -9, mood: 5 }, 3), variant("light", "Light", 20, 0, { energy: -6, hunger: -4, mood: 2 }, 1)] },
   { id: "movie", name: "Watch a movie", category: "Entertainment", priority: 4, selectedVariant: "cinema", variants: [variant("cinema", "Cinema", 120, 18, { mood: 25, energy: -5 }), variant("home", "Watch at home", 100, 0, { mood: 12, energy: -3 })] }
 ];
-const initial: Game = { jobId: null, jobExperience: 0, employments: [], selectedJobId: null, enrolments: [{ courseId: "business-management", progressMinutes: 0, monthHours: 0, period: 0 }], selectedCourseId: "business-management", workPerformance: 100, fulfilment: 55, aspirationProgress: 0, aspirationRewardClaimed: false, traits: ["bookworm", "disciplined"], qualifications: ["computer-science"], day: 1, minute: 8 * 60, cash: 180, bank: 820, needs: startingNeeds(["bookworm", "disciplined"]), skills: 0, skillLevels: startingSkillLevels(["bookworm", "disciplined"]), running: false, speed: 1, current: "Free time", active: null, courseMinutes: 0, diplomaEarned: false, log: ["You moved into a small apartment. A new day begins."], actions: makeActions() };
+const initial: Game = { activityStats: {}, jobId: null, jobExperience: 0, employments: [], selectedJobId: null, enrolments: [{ courseId: "business-management", progressMinutes: 0, monthHours: 0, period: 0 }], selectedCourseId: "business-management", workPerformance: 100, fulfilment: 55, aspirationProgress: 0, aspirationRewardClaimed: false, traits: ["bookworm", "disciplined"], qualifications: ["computer-science"], day: 1, minute: 8 * 60, cash: 180, bank: 820, needs: startingNeeds(["bookworm", "disciplined"]), skills: 0, skillLevels: startingSkillLevels(["bookworm", "disciplined"]), running: false, speed: 1, current: "Free time", active: null, courseMinutes: 0, diplomaEarned: false, log: ["You moved into a small apartment. A new day begins."], actions: makeActions() };
 
 let game: Game = load();
 let timer: number | undefined;
@@ -35,7 +36,7 @@ function load(): Game {
     const saved = localStorage.getItem("openlate-save");
     if (saved) {
       const parsed = JSON.parse(saved) as Partial<Game>;
-      return { ...structuredClone(initial), ...parsed, fulfilment: parsed.fulfilment ?? 55, aspirationProgress: parsed.aspirationProgress ?? 0, aspirationRewardClaimed: parsed.aspirationRewardClaimed ?? false, jobId: parsed.jobId ?? null, jobExperience: parsed.jobExperience ?? 0, employments: parsed.employments ?? (parsed.jobId ? [{ jobId: parsed.jobId, hours: 0, period: Math.floor(((parsed.day ?? 1) - 1) / 7) }] : []), selectedJobId: parsed.selectedJobId ?? parsed.jobId ?? null, enrolments: parsed.enrolments ?? [{ courseId: "business-management", progressMinutes: parsed.courseMinutes ?? 0, monthHours: 0, period: Math.floor(((parsed.day ?? 1) - 1) / 30) }], selectedCourseId: parsed.selectedCourseId ?? "business-management", workPerformance: parsed.workPerformance ?? 100, traits: parsed.traits ?? initial.traits, needs: { ...startingNeeds(parsed.traits ?? initial.traits), ...(parsed.needs ?? {}) }, qualifications: parsed.qualifications ?? initial.qualifications, actions: parsed.actions?.length ? parsed.actions.map(a => ({ ...a, priority: (a.priority ?? 0) as Priority })) : makeActions(), speed: parsed.speed ?? 1, active: parsed.active ?? null, courseMinutes: parsed.courseMinutes ?? 0, diplomaEarned: parsed.diplomaEarned ?? false, skillLevels: parsed.skillLevels ?? structuredClone(initial.skillLevels) };
+      return { ...structuredClone(initial), ...parsed, activityStats: parsed.activityStats ?? {}, fulfilment: parsed.fulfilment ?? 55, aspirationProgress: parsed.aspirationProgress ?? 0, aspirationRewardClaimed: parsed.aspirationRewardClaimed ?? false, jobId: parsed.jobId ?? null, jobExperience: parsed.jobExperience ?? 0, employments: parsed.employments ?? (parsed.jobId ? [{ jobId: parsed.jobId, hours: 0, period: Math.floor(((parsed.day ?? 1) - 1) / 7) }] : []), selectedJobId: parsed.selectedJobId ?? parsed.jobId ?? null, enrolments: parsed.enrolments ?? [{ courseId: "business-management", progressMinutes: parsed.courseMinutes ?? 0, monthHours: 0, period: Math.floor(((parsed.day ?? 1) - 1) / 30) }], selectedCourseId: parsed.selectedCourseId ?? "business-management", workPerformance: parsed.workPerformance ?? 100, traits: parsed.traits ?? initial.traits, needs: { ...startingNeeds(parsed.traits ?? initial.traits), ...(parsed.needs ?? {}) }, qualifications: parsed.qualifications ?? initial.qualifications, actions: parsed.actions?.length ? parsed.actions.map(a => ({ ...a, priority: (a.priority ?? 0) as Priority })) : makeActions(), speed: parsed.speed ?? 1, active: parsed.active ?? null, courseMinutes: parsed.courseMinutes ?? 0, diplomaEarned: parsed.diplomaEarned ?? false, skillLevels: parsed.skillLevels ?? structuredClone(initial.skillLevels) };
     }
   } catch {}
   return structuredClone(initial);
@@ -99,6 +100,7 @@ function finishActivity() {
   if (a.id === "workout") gainSkill("fitness", gain);
   if (a.id === "eat" && v.id === "cook") gainSkill("cooking", 1.5);
   if (a.id === "study") { const course = courses.find(x => x.id === game.selectedCourseId); const enrolment = game.enrolments.find(x => x.courseId === game.selectedCourseId); if (course && enrolment) { if (enrolment.period !== currentMonth()) { enrolment.period = currentMonth(); enrolment.monthHours = 0; } const minutes = v.minutes * learningMultiplier("business-management", game.traits, game.qualifications, game.skillLevels); enrolment.progressMinutes = Math.min(course.totalHours * 60, enrolment.progressMinutes + minutes); enrolment.monthHours += v.minutes / 60; if (enrolment.progressMinutes >= course.totalHours * 60) addLog(`Qualification completed: ${course.title}.`); if (enrolment.monthHours >= course.monthlyHours) addLog(`Monthly study target met: ${course.title}.`); if (course.id === "business-management") { game.courseMinutes = enrolment.progressMinutes; game.aspirationProgress = Math.min(100, game.courseMinutes / (120 * 60) * 100); if (game.courseMinutes >= 120 * 60 && !game.aspirationRewardClaimed) { game.aspirationRewardClaimed = true; game.cash += 250; game.fulfilment = Math.min(100, game.fulfilment + 20); addLog("Aspiration achieved: qualified business graduate. Reward: €250 and fulfilment boost."); } game.diplomaEarned = game.courseMinutes >= 120 * 60; } } }
+  const stats = game.activityStats[a.id] ?? { totalMinutes: 0, sessions: 0 }; stats.totalMinutes += v.minutes; stats.sessions += 1; game.activityStats[a.id] = stats;
   addLog(`Completed ${a.name.toLowerCase()} — ${v.label} (${v.minutes} min).`);
   game.active = null;
   game.current = "Free time";
@@ -177,21 +179,39 @@ function dashboardView() {
     <div class="section-title"><div><h2>Quick access</h2><p>Your main systems</p></div><span>6 MODULES</span></div>
     <div class="module-grid">${shortcuts.map(([id,icon,label,detail]) => `<button class="module-card" data-page="${id}"><span class="module-icon">${icon}</span><span class="module-copy"><strong>${label}</strong><small>${detail}</small></span><span class="module-arrow">↗</span></button>`).join("")}</div>
   </section>
+  ${activityAverageGraph()}
   <section class="home-lower">
-    <div class="panel home-activity"><div class="section-title"><div><h2>Life feed</h2><p>Recent events and activity</p></div><span class="live-pill">● LIVE</span></div>
-      <div class="feed-list">${feedItem("◷", game.active ? game.current : "Free time", game.active ? `${Math.ceil(game.active.remaining)} min remaining` : "No activity in progress", game.active ? "ACTIVE" : "IDLE")}${recent || feedItem("•","A new day begins","Your story starts here.")}</div>
+    <div class="panel home-activity"><div class="section-title"><div><h2>Life feed</h2><p>Recent events and activity</p></div><span class="live-pill">● LIVE</span></div><div class="feed-list">${feedItem("◷", game.active ? game.current : "Free time", game.active ? `${Math.ceil(game.active.remaining)} min remaining` : "No activity in progress", game.active ? "ACTIVE" : "IDLE")}${recent || feedItem("•","A new day begins","Your story starts here.")}</div></div>
+    <div class="home-progress"><section class="panel home-course"><div class="section-title"><div><h2>Current goal</h2><p>Business Management Diploma</p></div><b>${Math.round(learningPct)}%</b></div><div class="course-progress"><i style="width:${learningPct}%"></i></div><small>${game.diplomaEarned ? "Qualification earned" : `${Math.floor(game.courseMinutes / 60)} of 120 study hours`}</small><button class="module-link" data-page="education">View education <span>→</span></button></section>
     </div>
-    <div class="home-progress">
-      <section class="panel home-course"><div class="section-title"><div><h2>Current goal</h2><p>Business Management Diploma</p></div><b>${Math.round(learningPct)}%</b></div><div class="course-progress"><i style="width:${learningPct}%"></i></div><small>${game.diplomaEarned ? "Qualification earned" : `${Math.floor(game.courseMinutes / 60)} of 120 study hours`}</small><button class="module-link" data-page="education">View education <span>→</span></button></section>
-      <section class="panel home-priorities"><div class="section-title"><div><h2>Daily routine</h2><p>Automatic activity settings</p></div></div><div class="priority-mini">${[1,2,3,4].map(p => `<span><b>${game.actions.filter(x => x.priority === p).length}</b> P${p}</span>`).join("")}</div><button class="module-link" data-page="priorities">Edit priorities <span>→</span></button></section>
-    </div>
-  </section>`;
+  </section>``;
+}
+function actionRelevant(a: Action) {
+ const needs=game.needs;
+ if(a.id==="eat") return (needs.hunger??100)<78;
+ if(a.id==="sleep") return (needs.energy??100)<76;
+ if(a.id==="shower") return (needs.hygiene??100)<72;
+ if(a.id==="work") { const e=game.employments.find(x=>x.jobId===game.selectedJobId); const j=jobs.find(x=>x.id===game.selectedJobId); return !!e&&!!j&&(e.period!==currentWeek()||e.hours<j.weeklyHours); }
+ if(a.id==="study") { const e=game.enrolments.find(x=>x.courseId===game.selectedCourseId); const c=courses.find(x=>x.id===game.selectedCourseId); return !!e&&!!c&&e.progressMinutes<c.totalHours*60&&(e.period!==currentMonth()||e.monthHours<c.monthlyHours); }
+ if(a.id==="workout") return (needs.energy??0)>40 && game.skillLevels.fitness<75;
+ if(a.id==="movie") return (needs.mood??100)<65 || (needs.comfort??100)<65;
+ return false;
+}
+function activityAverageGraph() {
+ const rows=game.actions.map(a=>({a,avg:game.activityStats[a.id]?.sessions?game.activityStats[a.id].totalMinutes/game.activityStats[a.id].sessions:0})).filter(x=>x.avg>0);
+ if(!rows.length) return `<section class="panel activity-average"><div class="section-title"><div><h2>Activity time averages</h2><p>Average minutes per completed session</p></div></div><p class="page-note">Complete activities to build your history graph.</p></section>`;
+ const width=560,height=220,left=38,right=16,top=18,bottom=52,plotW=width-left-right,plotH=height-top-bottom,max=Math.max(30,...rows.map(x=>x.avg));
+ const points=rows.map((x,i)=>({x:left+(rows.length===1?plotW/2:i*plotW/(rows.length-1)),y:top+plotH-(x.avg/max)*plotH,...x}));
+ const line=points.map(p=>`${p.x},${p.y}`).join(" ");
+ const dots=points.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="4"><title>${p.a.name}: ${Math.round(p.avg)} min average</title></circle><text x="${p.x}" y="${height-30}" text-anchor="middle">${p.a.name.length>9?p.a.name.slice(0,8)+"…":p.a.name}</text>`).join("");
+ return `<section class="panel activity-average"><div class="section-title"><div><h2>Activity time averages</h2><p>Average minutes per completed session</p></div><span>${rows.length} ACTIVITIES</span></div><svg class="activity-graph" viewBox="0 0 ${width} ${height}" role="img" aria-label="Average activity duration in minutes"><line x1="${left}" y1="${top+plotH}" x2="${width-right}" y2="${top+plotH}" class="graph-axis"/><line x1="${left}" y1="${top}" x2="${left}" y2="${top+plotH}" class="graph-axis"/><polyline points="${line}" class="graph-line" fill="none"/>${dots}</svg><div class="activity-average-values">${rows.map(x=>`<span><b>${x.a.name}</b> ${Math.round(x.avg)} min</span>`).join("")}</div></section>`;
 }
 function prioritiesView() {
-  const groups = [...new Set(game.actions.map(a => a.category))];
-  return `<section class="panel priority-guide"><div class="panel-heading"><div><h1>Daily priorities</h1><p>Choose – or 1–4 for each action. 1 is highest.</p></div></div></section>
-  ${groups.map(group => `<section class="priority-list-group"><h2>${group}</h2>${game.actions.filter(a => a.category === group).map(a => `<div class="priority-row"><strong>${a.name}</strong>${priorityControl(a)}</div>`).join("")}</section>`).join("")}
-  <p class="page-note">The simulator selects the highest-priority eligible activity when you're free.</p>`;
+ const relevant=game.actions.filter(actionRelevant);
+ const groups=[...new Set(relevant.map(a=>a.category))];
+ return `<section class="panel priority-guide"><div class="panel-heading"><div><h1>Daily priorities</h1><p>Only activities that currently matter are shown. 1 is highest.</p></div></div></section>
+ ${groups.length?groups.map(group=>`<section class="priority-list-group"><h2>${group}</h2>${relevant.filter(a=>a.category===group).map(a=>`<div class="priority-row"><strong>${a.name}</strong>${priorityControl(a)}</div>`).join("")}</section>`).join(""):`<section class="panel"><p>No activities need attention right now. Your needs and commitments are on track.</p></section>`}
+ <p class="page-note">The simulator chooses the highest-priority eligible activity when you're free.</p>`;
 }
 function characterView() {
   const traits = game.traits.map(id => `<article class="trait-card"><div class="trait-card-heading"><strong>${traitInfo[id].name}</strong><span>${traitInfo[id].description}</span></div><div class="drive-grid"><div><small>PERSONAL NEEDS</small><p>${traitInfo[id].needs}</p></div><div><small>WANTS</small><p>${traitInfo[id].wants}</p></div></div></article>`).join("");
