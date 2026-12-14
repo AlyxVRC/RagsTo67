@@ -166,19 +166,37 @@ function feedItem(icon: string, title: string, detail: string, tag = "") {
   return `<article class="feed-item"><span class="feed-icon">${icon}</span><div class="feed-copy"><strong>${title}</strong><small>${detail}</small></div>${tag ? `<span class="feed-tag">${tag}</span>` : ""}</article>`;
 }
 function dashboardView() {
-  const recent = game.log.slice(0,5).map(line => feedItem("•", line, "Recent event")).join("");
-  return `<section class="dashboard-grid">
-    <div class="main-feed panel"><div class="panel-heading"><div><h1>Life feed</h1><p>What's happening in your life</p></div><span class="live-dot">LIVE</span></div>
-      <div class="feed-list">${feedItem("◷", game.active ? game.current : "Free time", game.active ? `${Math.ceil(game.active.remaining)} in-game minutes remaining` : "No activity in progress", game.active ? "ACTIVE" : "IDLE")}${recent || feedItem("•","A new day begins","Your story starts here.")}</div>
-    </div>
-    <div class="side-stack">
-      <section class="panel quick-panel"><div class="panel-heading"><div><h2>Quick access</h2><p>Jump straight into a system</p></div></div><div class="quick-grid">
-        <button data-page="priorities"><b>◎</b><span>Priorities</span></button><button data-page="work"><b>▣</b><span>Work</span></button><button data-page="character"><b>♙</b><span>Character</span></button><button data-page="education"><b>▤</b><span>Education</span></button><button data-page="city"><b>⌖</b><span>City</span></button><button data-page="finance"><b>€</b><span>Finance</span></button>
-      </div></section>
-      <section class="panel priority-peek"><div class="panel-heading"><div><h2>Daily priorities</h2><p>Automatic activity order</p></div><button class="text-button" data-page="priorities">Edit</button></div>${prioritySummary()}<button class="wide-link" data-page="priorities">Manage priorities <span>→</span></button></section>
-    </div>
+  const job = jobs.find(x => x.id === game.jobId);
+  const recent = game.log.slice(0,3).map(line => feedItem("•", line, "Recent")).join("");
+  const learningPct = Math.min(100, game.courseMinutes / (120 * 60) * 100);
+  const shortcuts = [
+    ["work","▣","Work",job ? job.title : "Find a job"],
+    ["priorities","◎","Priorities","Manage routine"],
+    ["character","♙","Character","Traits & skills"],
+    ["education","▤","Education",game.diplomaEarned ? "Diploma earned" : Math.round(learningPct) + "% complete"],
+    ["city","⌖","City","Explore places"],
+    ["finance","€","Finance","Money & budget"]
+  ];
+  return `<section class="home-welcome"><div><span class="eyebrow">DAY ${game.day} · ${clock(game.minute)}</span><h1>Good day.</h1><p>${game.active ? `Currently ${game.current.toLowerCase()}.` : "Your life, at a glance. Choose what to do next."}</p></div><button class="home-play" id="home-run">${game.running ? "Ⅱ" : "▶"} <span>${game.running ? "Pause" : "Run life"}</span></button></section>
+  <section class="home-metrics">
+    <article class="metric-card"><span>WALLET</span><strong>€${game.cash.toFixed(0)}</strong><small>Available cash</small></article>
+    <article class="metric-card"><span>BANK</span><strong>€${game.bank.toFixed(0)}</strong><small>Savings</small></article>
+    <article class="metric-card"><span>FULFILMENT</span><strong>${Math.round(game.fulfilment)}%</strong><small>${fulfilmentTier(Math.round(game.fulfilment))} tier</small></article>
+    <article class="metric-card"><span>CAREER</span><strong>${job ? "Employed" : "Unemployed"}</strong><small>${job ? job.title : "Start earning wages"}</small></article>
   </section>
-  ${fulfilmentPanel()}<section class="panel course-peek"><div><small>ASPIRATION · TEST</small><strong>Become a qualified business graduate</strong><span>${game.aspirationRewardClaimed ? "Completed · €250 reward claimed" : `${Math.round(game.aspirationProgress)}% complete`}</span></div><b>${Math.round(game.aspirationProgress)}%</b></section>`;
+  <section class="home-modules">
+    <div class="section-title"><div><h2>Quick access</h2><p>Your main systems</p></div><span>6 MODULES</span></div>
+    <div class="module-grid">${shortcuts.map(([id,icon,label,detail]) => `<button class="module-card" data-page="${id}"><span class="module-icon">${icon}</span><span class="module-copy"><strong>${label}</strong><small>${detail}</small></span><span class="module-arrow">↗</span></button>`).join("")}</div>
+  </section>
+  <section class="home-lower">
+    <div class="panel home-activity"><div class="section-title"><div><h2>Life feed</h2><p>Recent events and activity</p></div><span class="live-pill">● LIVE</span></div>
+      <div class="feed-list">${feedItem("◷", game.active ? game.current : "Free time", game.active ? `${Math.ceil(game.active.remaining)} min remaining` : "No activity in progress", game.active ? "ACTIVE" : "IDLE")}${recent || feedItem("•","A new day begins","Your story starts here.")}</div>
+    </div>
+    <div class="home-progress">
+      <section class="panel home-course"><div class="section-title"><div><h2>Current goal</h2><p>Business Management Diploma</p></div><b>${Math.round(learningPct)}%</b></div><div class="course-progress"><i style="width:${learningPct}%"></i></div><small>${game.diplomaEarned ? "Qualification earned" : `${Math.floor(game.courseMinutes / 60)} of 120 study hours`}</small><button class="module-link" data-page="education">View education <span>→</span></button></section>
+      <section class="panel home-priorities"><div class="section-title"><div><h2>Daily routine</h2><p>Automatic activity settings</p></div></div><div class="priority-mini">${[1,2,3,4].map(p => `<span><b>${game.actions.filter(x => x.priority === p).length}</b> P${p}</span>`).join("")}</div><button class="module-link" data-page="priorities">Edit priorities <span>→</span></button></section>
+    </div>
+  </section>`;
 }
 function prioritiesView() {
   const groups = [...new Set(game.actions.map(a => a.category))];
