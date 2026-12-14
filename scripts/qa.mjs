@@ -83,3 +83,10 @@ assert.match(source, /!e \|\| !j \|\| isWeekend\(\)/, "automatic work is unavail
 assert.match(source, /routine=isWeekend\(\)\?-100/, "work is strongly deprioritised on weekends");
 assert.match(source, /routine=isWeekend\(\)\?\(hour>=12&&hour<23\?22:-8\)/, "weekend leisure receives a daytime and evening preference");
 assert.match(source, /Today: \$\{weekdayName\(\)\}/, "employment page displays the current weekday and schedule type");
+
+assert.match(source, /header-current-task/, "current task is rendered in the header");
+assert.match(source, /function moveHomeToNeighbourhood\(/, "moving home updates its city position");
+assert.match(source, /game\.city\.map\.positions\.home=/, "moving home relocates the home map node");
+assert.match(source, /game\.city\.map\.roads=game\.city\.map\.roads\.filter/, "moving home rebuilds its road connections");
+assert.match(source, /game\.city\.travel=\{target:destination\.id,remaining:minutes,total:minutes\}/, "manual travel persists a trip instead of teleporting");
+assert.match(source, /Travelling to \$\{cityLocations\.find/, "header identifies active travel destination");
