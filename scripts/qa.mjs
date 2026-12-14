@@ -52,3 +52,13 @@ assert.match(source, /type PropertyRoom/, "property rooms are modelled");
 assert.match(source, /usedRoomFloor\(room\)/, "furniture capacity is checked per room");
 assert.match(source, /data-room="\$\{room.id\}"/, "furniture placement selects a room");
 assert.match(source, /name:"Bedroom",floorSize:12/, "starter apartment has room layouts");
+
+assert.match(source, /function generateCityMap\(/, "new saves generate a city map");
+assert.match(source, /seed,positions,roads,bends/, "generated city stores a seed, buildings and roads");
+assert.match(source, /parsed\.city\?\.map \?\? generateCityMap\(\)/, "older saves receive a generated city layout");
+assert.match(source, /id: "cafe"/, "city includes a cafe");
+assert.match(source, /id: "restaurant"/, "city includes a restaurant");
+assert.match(source, /id: "gym"/, "city includes a gym");
+assert.match(source, /id: "nightlife"/, "city includes nightlife");
+assert.match(source, /id: "arcade"/, "city includes an arcade");
+assert.match(source, /home:\{label:"Sleep for the night"/, "home location offers sleep");
