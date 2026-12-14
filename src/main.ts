@@ -52,7 +52,7 @@ function tickNeeds(minutes: number) {
   decaySkills(game.skillLevels, minutes);
 }
 function gainSkill(key: SkillKey, amount: number) {
-  addSkill(game.skillLevels, key, amount);
+  addSkill(game.skillLevels, key, amount * skillLearningMultiplier(key, game.traits));
   game.skills += amount;
 }
 function advanceClock(minutes: number) {
