@@ -1,14 +1,13 @@
 import "./style.css";
 import { addSkill, decaySkills, skillNames, type SkillKey } from "./systems/skills";
-import { activityInterest, learningMultiplier, skillLearningMultiplier, startingSkillLevels, traitInfo, type TraitId, type QualificationId } from "./systems/character";
+import { activityInterest, activeNeedKeys, learningMultiplier, needDefinitions, skillLearningMultiplier, startingNeeds, startingSkillLevels, traitInfo, type NeedKey, type TraitId, type QualificationId } from "./systems/character";
 
 type Priority = 0 | 1 | 2 | 3 | 4;
-type NeedKey = "hunger" | "energy" | "hygiene" | "mood";
 
 type Variant = { id: string; label: string; minutes: number; cost: number; effects: Partial<Record<NeedKey, number>>; skill?: number };
 type Action = { id: string; name: string; category: string; priority: Priority; variants: Variant[]; selectedVariant: string };
 type ActiveActivity = { actionId: string; variantId: string; remaining: number; total: number };
-type Game = { fulfilment: number; aspirationProgress: number; aspirationRewardClaimed: boolean; traits: TraitId[]; qualifications: QualificationId[]; day: number; minute: number; cash: number; bank: number; needs: Record<NeedKey, number>; skills: number; skillLevels: Record<SkillKey, number>; running: boolean; speed: number; current: string; active: ActiveActivity | null; courseMinutes: number; diplomaEarned: boolean; log: string[]; actions: Action[] };
+type Game = { fulfilment: number; aspirationProgress: number; aspirationRewardClaimed: boolean; traits: TraitId[]; qualifications: QualificationId[]; day: number; minute: number; cash: number; bank: number; needs: Record<string, number>; skills: number; skillLevels: Record<SkillKey, number>; running: boolean; speed: number; current: string; active: ActiveActivity | null; courseMinutes: number; diplomaEarned: boolean; log: string[]; actions: Action[] };
 
 const variant = (id: string, label: string, minutes: number, cost: number, effects: Partial<Record<NeedKey, number>>, skill = 0): Variant => ({ id, label, minutes, cost, effects, skill });
 const makeActions = (): Action[] => [
@@ -20,7 +19,7 @@ const makeActions = (): Action[] => [
   { id: "workout", name: "Workout", category: "Personal development", priority: 3, selectedVariant: "normal", variants: [variant("hard", "Intense", 60, 5, { energy: -26, hunger: -15, mood: 8 }, 5), variant("normal", "Normal", 40, 3, { energy: -15, hunger: -9, mood: 5 }, 3), variant("light", "Light", 20, 0, { energy: -6, hunger: -4, mood: 2 }, 1)] },
   { id: "movie", name: "Watch a movie", category: "Entertainment", priority: 4, selectedVariant: "cinema", variants: [variant("cinema", "Cinema", 120, 18, { mood: 25, energy: -5 }), variant("home", "Watch at home", 100, 0, { mood: 12, energy: -3 })] }
 ];
-const initial: Game = { fulfilment: 55, aspirationProgress: 0, aspirationRewardClaimed: false, traits: ["bookworm", "disciplined"], qualifications: ["computer-science"], day: 1, minute: 8 * 60, cash: 180, bank: 820, needs: { hunger: 72, energy: 82, hygiene: 88, mood: 70 }, skills: 0, skillLevels: startingSkillLevels(["bookworm", "disciplined"]), running: false, speed: 1, current: "Free time", active: null, courseMinutes: 0, diplomaEarned: false, log: ["You moved into a small apartment. A new day begins."], actions: makeActions() };
+const initial: Game = { fulfilment: 55, aspirationProgress: 0, aspirationRewardClaimed: false, traits: ["bookworm", "disciplined"], qualifications: ["computer-science"], day: 1, minute: 8 * 60, cash: 180, bank: 820, needs: startingNeeds(["bookworm", "disciplined"]), skills: 0, skillLevels: startingSkillLevels(["bookworm", "disciplined"]), running: false, speed: 1, current: "Free time", active: null, courseMinutes: 0, diplomaEarned: false, log: ["You moved into a small apartment. A new day begins."], actions: makeActions() };
 
 let game: Game = load();
 let timer: number | undefined;
@@ -32,7 +31,7 @@ function load(): Game {
     const saved = localStorage.getItem("openlate-save");
     if (saved) {
       const parsed = JSON.parse(saved) as Partial<Game>;
-      return { ...structuredClone(initial), ...parsed, fulfilment: parsed.fulfilment ?? 55, aspirationProgress: parsed.aspirationProgress ?? 0, aspirationRewardClaimed: parsed.aspirationRewardClaimed ?? false, traits: parsed.traits ?? initial.traits, qualifications: parsed.qualifications ?? initial.qualifications, actions: parsed.actions?.length ? parsed.actions.map(a => ({ ...a, priority: (a.priority ?? 0) as Priority })) : makeActions(), speed: parsed.speed ?? 1, active: parsed.active ?? null, courseMinutes: parsed.courseMinutes ?? 0, diplomaEarned: parsed.diplomaEarned ?? false, skillLevels: parsed.skillLevels ?? structuredClone(initial.skillLevels) };
+      return { ...structuredClone(initial), ...parsed, fulfilment: parsed.fulfilment ?? 55, aspirationProgress: parsed.aspirationProgress ?? 0, aspirationRewardClaimed: parsed.aspirationRewardClaimed ?? false, traits: parsed.traits ?? initial.traits, needs: { ...startingNeeds(parsed.traits ?? initial.traits), ...(parsed.needs ?? {}) }, qualifications: parsed.qualifications ?? initial.qualifications, actions: parsed.actions?.length ? parsed.actions.map(a => ({ ...a, priority: (a.priority ?? 0) as Priority })) : makeActions(), speed: parsed.speed ?? 1, active: parsed.active ?? null, courseMinutes: parsed.courseMinutes ?? 0, diplomaEarned: parsed.diplomaEarned ?? false, skillLevels: parsed.skillLevels ?? structuredClone(initial.skillLevels) };
     }
   } catch {}
   return structuredClone(initial);
@@ -43,11 +42,8 @@ function clamp(n: number) { return Math.max(0, Math.min(100, n)); }
 function selected(a: Action) { return a.variants.find(v => v.id === a.selectedVariant) ?? a.variants[0]; }
 function addLog(message: string) { game.log.unshift(message); game.log = game.log.slice(0, 5); }
 function tickNeeds(minutes: number) {
-  game.needs.hunger = clamp(game.needs.hunger - minutes * .035);
-  game.needs.energy = clamp(game.needs.energy - minutes * .018);
-  game.needs.hygiene = clamp(game.needs.hygiene - minutes * .009);
-  game.needs.mood = clamp(game.needs.mood - minutes * .006);
-  const averageNeeds = Object.values(game.needs).reduce((sum, value) => sum + value, 0) / 4;
+  for (const key of activeNeedKeys(game.traits)) game.needs[key] = clamp((game.needs[key] ?? 70) - minutes * needDefinitions[key].decay);
+  const averageNeeds = activeNeedKeys(game.traits).reduce((sum, key) => sum + (game.needs[key] ?? 70), 0) / Math.max(1, activeNeedKeys(game.traits).length);
   game.fulfilment = clamp(game.fulfilment + (averageNeeds - game.fulfilment) * Math.min(1, minutes / 600));
   decaySkills(game.skillLevels, minutes);
 }
@@ -86,7 +82,13 @@ function finishActivity() {
   const a = game.actions.find(x => x.id === game.active!.actionId);
   const v = a?.variants.find(x => x.id === game.active!.variantId);
   if (!a || !v) { game.active = null; return; }
-  for (const [key, amount] of Object.entries(v.effects)) game.needs[key as NeedKey] = clamp(game.needs[key as NeedKey] + amount!);
+  for (const [key, amount] of Object.entries(v.effects)) if (key in game.needs) game.needs[key] = clamp(game.needs[key] + amount!);
+  if (a.id === "study" && "stimulation" in game.needs) game.needs.stimulation = clamp(game.needs.stimulation + 12);
+  if (a.id === "work" && "purpose" in game.needs) game.needs.purpose = clamp(game.needs.purpose + 14);
+  if (a.id === "sleep" && "comfort" in game.needs) game.needs.comfort = clamp(game.needs.comfort + 10);
+  if (a.id === "movie" && "comfort" in game.needs) game.needs.comfort = clamp(game.needs.comfort + 16);
+  if (a.id === "study" && "routine" in game.needs) game.needs.routine = clamp(game.needs.routine + 4);
+  if (a.id === "work" && "routine" in game.needs) game.needs.routine = clamp(game.needs.routine + 5);
   const gain = v.skill ?? 0;
   if (a.id === "work") { gainSkill("discipline", gain * .35); gainSkill("accounting", gain * .25); gainSkill("business", gain * .4); game.cash += 24 + gain * 2; }
   if (a.id === "study") { gainSkill("discipline", gain * .25); gainSkill("accounting", gain * .45); gainSkill("business", gain * .3); }
@@ -185,9 +187,9 @@ function prioritiesView() {
 }
 function characterView() {
   const traits = game.traits.map(id => `<article class="trait-card"><div class="trait-card-heading"><strong>${traitInfo[id].name}</strong><span>${traitInfo[id].description}</span></div><div class="drive-grid"><div><small>PERSONAL NEEDS</small><p>${traitInfo[id].needs}</p></div><div><small>WANTS</small><p>${traitInfo[id].wants}</p></div></div></article>`).join("");
-  return `${fulfilmentPanel()}<section class="panel"><div class="panel-heading"><div><h2>Personality & personal drives</h2><p>Traits shape what your character needs and wants.</p></div><small>TEST PROFILE</small></div><div class="trait-list">${traits}</div></section>
+  return `${fulfilmentPanel()}<section class="panel"><div class="panel-heading"><div><h2>Personality & personal drives</h2><p>Traits change the needs that drive your character.</p></div><small>TEST PROFILE</small></div><div class="trait-list">${traits}</div></section>
   <section class="panel skills-card"><div class="panel-heading"><div><h1>Character skills</h1><p>Skills grow through practice and slowly decay without it.</p></div></div><div class="skills-grid">${(Object.keys(skillNames) as SkillKey[]).map(key => `<div class="skill"><div><span>${skillNames[key]}</span><b>${Math.floor(game.skillLevels[key])}</b></div><div class="skill-track"><i style="width:${Math.min(100, game.skillLevels[key])}%"></i></div></div>`).join("")}</div></section>
-  <section class="panel"><div class="panel-heading"><div><h2>Character needs</h2><p>Current condition</p></div></div><div class="needs character-needs">${needBar("energy","Energy")}${needBar("hunger","Hunger")}${needBar("hygiene","Hygiene")}${needBar("mood","Mood")}</div></section>`;
+  <section class="panel"><div class="panel-heading"><div><h2>Character needs</h2><p>Current condition</p></div></div><div class="needs character-needs">${activeNeedKeys(game.traits).map(key => needBar(key)).join("")}</div></section>`;
 }
 function educationView() {
   const learningRate = learningMultiplier("business-management", game.traits, game.qualifications, game.skillLevels);
@@ -241,9 +243,9 @@ function renderLive() {
   }
   const run = app.querySelector<HTMLButtonElement>("#run");
   if (run) run.textContent = game.running ? "Pause" : "Play";
-  for (const key of ["energy", "hunger", "hygiene", "mood"] as NeedKey[]) {
+  for (const key of activeNeedKeys(game.traits)) {
     app.querySelectorAll<HTMLElement>(`[data-need="${key}"]`).forEach(element => {
-      const value = Math.round(game.needs[key]);
+      const value = Math.round(game.needs[key] ?? 70);
       const label = element.querySelector("b");
       const fill = element.querySelector<HTMLElement>(".bar i");
       if (label) label.textContent = `${value}%`;
