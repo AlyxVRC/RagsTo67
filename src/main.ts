@@ -70,6 +70,7 @@ const starterHome:any = liveHomes.find((home:any)=>home.id==="apartment");
 const initial: Game = { properties: [{ id: starterHome.id, name: starterHome.name, kind: "home", floorSize: starterHome.floorSize, owned: false, furniture: [], rooms: starterHome.rooms.map((room:any)=>({...room,furniture:[]})) }], homeLease:{homeId:"apartment",rentPerMonth:650,deposit:0,quality:1,prestige:2,fixtures:["bathroom"],nextBillDay:31}, groceries: 0, city: { homeNeighbourhood: "residential", locationId: "home", map: generateCityMap() }, activityStats: {}, jobId: null, jobExperience: 0, employments: [], selectedJobId: null, enrolments: [{ courseId: "business-management", progressMinutes: 0, monthHours: 0, period: 0 }], selectedCourseId: "business-management", workPerformance: 100, fulfilment: 55, aspirationProgress: 0, aspirationRewardClaimed: false, traits: ["bookworm", "disciplined"], qualifications: ["computer-science"], day: 1, minute: 8 * 60, cash: 180, bank: 820, needs: startingNeeds(["bookworm", "disciplined"]), skills: 0, skillLevels: startingSkillLevels(["bookworm", "disciplined"]), running: false, speed: 1, current: "Free time", active: null, courseMinutes: 0, diplomaEarned: false, log: ["You moved into a small apartment. A new day begins."], actions: makeActions() };
 
 let game: Game = load();
+if(!game.actions.some(a=>a.id==="move_house"))game.actions.push(makeActions().find(a=>a.id==="move_house")!);
 game.dashboard = normaliseDashboard(game.dashboard); game.history ??= [];
 let timer: number | undefined;
 let lastFrame = 0;
@@ -200,6 +201,7 @@ function ensureRoutine(){
   const eatOut=game.routine.find(e=>e.activityId==="eat"&&e.placeId!=="home");
   if(eatOut&&!game.routine.some(e=>e.id==="eat@home")) game.routine=setPriority(game.routine,"eat",{placeId:"home",selector:"home"},eatOut.priority,"cook");
  }
+ if(game.pendingLease&&!(game.routine??[]).some(e=>e.activityId==="move_house"))game.routine=setPriority(game.routine??[],"move_house",{placeId:"home",selector:"home"},1,"movers");
  const r=syncRoutine(game.routine,routineCtx()); game.routine=r.routine;
  for(const e of r.removed) if(e.activityId!=="work"&&e.activityId!=="study") addLog(`${cityLocations.find(x=>x.id===e.placeId)?.name??e.placeId} is no longer available: removed from your routine.`);
 }
