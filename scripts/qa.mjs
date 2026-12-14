@@ -54,7 +54,7 @@ assert.match(source, /data-room="\$\{room.id\}"/, "furniture placement selects a
 assert.match(source, /name:"Bedroom",floorSize:12/, "starter apartment has room layouts");
 
 assert.match(source, /function generateCityMap\(/, "new saves generate a city map");
-assert.match(source, /seed,positions,roads,bends/, "generated city stores a seed, buildings and roads");
+assert.match(source, /return \{seed,positions,roads:network\.roads,bends:network\.bends\}/, "generated city stores a seed, buildings and street network");
 assert.match(source, /parsed\.city\?\.map\?\.positions && Object\.keys\(parsed\.city\.map\.positions\)\.some\(id=>id\.startsWith\("street-"\)\) \? parsed\.city\.map : generateCityMap/, "older saves migrate to the connected street layout");
 assert.match(source, /id: "cafe"/, "city includes a cafe");
 assert.match(source, /id: "restaurant"/, "city includes a restaurant");
@@ -96,3 +96,11 @@ assert.match(source, /const xs=\[10,26,42,58,74,90\],ys=\[10,26,42,58,74,90\]/, 
 assert.match(source, /Two street connections per destination create loops and alternative routes/, "destinations connect to multiple streets");
 assert.match(source, /new Set\(Object\.keys\(map\.positions\)\)/, "route finding includes street intersections");
 assert.match(source, /game\.city\.map\.roads=network\.roads;game\.city\.map\.bends=network\.bends/, "moving home reconnects it to the street network");
+
+assert.match(source, /let activePage = "city"/, "city map is the main screen on launch");
+assert.match(source, /city-mode\.city-map\{position:absolute;inset:0;width:100%;height:100%/, "city map fills the viewport");
+assert.match(source, /function setupCityMapGestures\(/, "map supports touch gestures");
+assert.match(source, /pointermove/, "map supports drag and pinch");
+assert.match(source, /addEventListener\("wheel"/, "map supports wheel zoom");
+assert.match(source, /Object\.values\(pos\)/, "map bounds include street intersections");
+assert.match(source, /city-map-world/, "map content is a pannable and zoomable layer");
