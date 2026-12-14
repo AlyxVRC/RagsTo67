@@ -12,7 +12,9 @@ type Employment = { jobId: string; hours: number; period: number };
 type Course = { id: string; title: string; totalHours: number; monthlyHours: number; skill: SkillKey };
 type Enrolment = { courseId: string; progressMinutes: number; monthHours: number; period: number };
 type ActivityStats = Record<string, { totalMinutes: number; sessions: number }>;
-type Game = { activityStats: ActivityStats; jobId: string | null; jobExperience: number; employments: Employment[]; selectedJobId: string | null; enrolments: Enrolment[]; selectedCourseId: string | null; workPerformance: number; fulfilment: number; aspirationProgress: number; aspirationRewardClaimed: boolean; traits: TraitId[]; qualifications: QualificationId[]; day: number; minute: number; cash: number; bank: number; needs: Record<string, number>; skills: number; skillLevels: Record<SkillKey, number>; running: boolean; speed: number; current: string; active: ActiveActivity | null; courseMinutes: number; diplomaEarned: boolean; log: string[]; actions: Action[] };
+type CityState = { homeNeighbourhood: string; locationId: string };
+type CityLocation = { id: string; name: string; neighbourhood: string; kind: string; description: string };
+type Game = { city: CityState; activityStats: ActivityStats; jobId: string | null; jobExperience: number; employments: Employment[]; selectedJobId: string | null; enrolments: Enrolment[]; selectedCourseId: string | null; workPerformance: number; fulfilment: number; aspirationProgress: number; aspirationRewardClaimed: boolean; traits: TraitId[]; qualifications: QualificationId[]; day: number; minute: number; cash: number; bank: number; needs: Record<string, number>; skills: number; skillLevels: Record<SkillKey, number>; running: boolean; speed: number; current: string; active: ActiveActivity | null; courseMinutes: number; diplomaEarned: boolean; log: string[]; actions: Action[] };
 
 const variant = (id: string, label: string, minutes: number, cost: number, effects: Partial<Record<NeedKey, number>>, skill = 0): Variant => ({ id, label, minutes, cost, effects, skill });
 const makeActions = (): Action[] => [
@@ -24,7 +26,7 @@ const makeActions = (): Action[] => [
   { id: "workout", name: "Workout", category: "Personal development", priority: 3, selectedVariant: "normal", variants: [variant("hard", "Intense", 60, 5, { energy: -26, hunger: -15, mood: 8 }, 5), variant("normal", "Normal", 40, 3, { energy: -15, hunger: -9, mood: 5 }, 3), variant("light", "Light", 20, 0, { energy: -6, hunger: -4, mood: 2 }, 1)] },
   { id: "movie", name: "Watch a movie", category: "Entertainment", priority: 4, selectedVariant: "cinema", variants: [variant("cinema", "Cinema", 120, 18, { mood: 25, energy: -5 }), variant("home", "Watch at home", 100, 0, { mood: 12, energy: -3 })] }
 ];
-const initial: Game = { activityStats: {}, jobId: null, jobExperience: 0, employments: [], selectedJobId: null, enrolments: [{ courseId: "business-management", progressMinutes: 0, monthHours: 0, period: 0 }], selectedCourseId: "business-management", workPerformance: 100, fulfilment: 55, aspirationProgress: 0, aspirationRewardClaimed: false, traits: ["bookworm", "disciplined"], qualifications: ["computer-science"], day: 1, minute: 8 * 60, cash: 180, bank: 820, needs: startingNeeds(["bookworm", "disciplined"]), skills: 0, skillLevels: startingSkillLevels(["bookworm", "disciplined"]), running: false, speed: 1, current: "Free time", active: null, courseMinutes: 0, diplomaEarned: false, log: ["You moved into a small apartment. A new day begins."], actions: makeActions() };
+const initial: Game = { city: { homeNeighbourhood: "residential", locationId: "home" }, activityStats: {}, jobId: null, jobExperience: 0, employments: [], selectedJobId: null, enrolments: [{ courseId: "business-management", progressMinutes: 0, monthHours: 0, period: 0 }], selectedCourseId: "business-management", workPerformance: 100, fulfilment: 55, aspirationProgress: 0, aspirationRewardClaimed: false, traits: ["bookworm", "disciplined"], qualifications: ["computer-science"], day: 1, minute: 8 * 60, cash: 180, bank: 820, needs: startingNeeds(["bookworm", "disciplined"]), skills: 0, skillLevels: startingSkillLevels(["bookworm", "disciplined"]), running: false, speed: 1, current: "Free time", active: null, courseMinutes: 0, diplomaEarned: false, log: ["You moved into a small apartment. A new day begins."], actions: makeActions() };
 
 let game: Game = load();
 let timer: number | undefined;
@@ -36,7 +38,7 @@ function load(): Game {
     const saved = localStorage.getItem("openlate-save");
     if (saved) {
       const parsed = JSON.parse(saved) as Partial<Game>;
-      return { ...structuredClone(initial), ...parsed, activityStats: parsed.activityStats ?? {}, fulfilment: parsed.fulfilment ?? 55, aspirationProgress: parsed.aspirationProgress ?? 0, aspirationRewardClaimed: parsed.aspirationRewardClaimed ?? false, jobId: parsed.jobId ?? null, jobExperience: parsed.jobExperience ?? 0, employments: parsed.employments ?? (parsed.jobId ? [{ jobId: parsed.jobId, hours: 0, period: Math.floor(((parsed.day ?? 1) - 1) / 7) }] : []), selectedJobId: parsed.selectedJobId ?? parsed.jobId ?? null, enrolments: parsed.enrolments ?? [{ courseId: "business-management", progressMinutes: parsed.courseMinutes ?? 0, monthHours: 0, period: Math.floor(((parsed.day ?? 1) - 1) / 30) }], selectedCourseId: parsed.selectedCourseId ?? "business-management", workPerformance: parsed.workPerformance ?? 100, traits: parsed.traits ?? initial.traits, needs: { ...startingNeeds(parsed.traits ?? initial.traits), ...(parsed.needs ?? {}) }, qualifications: parsed.qualifications ?? initial.qualifications, actions: parsed.actions?.length ? parsed.actions.map(a => ({ ...a, priority: (a.priority ?? 0) as Priority })) : makeActions(), speed: parsed.speed ?? 1, active: parsed.active ?? null, courseMinutes: parsed.courseMinutes ?? 0, diplomaEarned: parsed.diplomaEarned ?? false, skillLevels: parsed.skillLevels ?? structuredClone(initial.skillLevels) };
+      return { ...structuredClone(initial), ...parsed, city: parsed.city ?? structuredClone(initial.city), activityStats: parsed.activityStats ?? {}, fulfilment: parsed.fulfilment ?? 55, aspirationProgress: parsed.aspirationProgress ?? 0, aspirationRewardClaimed: parsed.aspirationRewardClaimed ?? false, jobId: parsed.jobId ?? null, jobExperience: parsed.jobExperience ?? 0, employments: parsed.employments ?? (parsed.jobId ? [{ jobId: parsed.jobId, hours: 0, period: Math.floor(((parsed.day ?? 1) - 1) / 7) }] : []), selectedJobId: parsed.selectedJobId ?? parsed.jobId ?? null, enrolments: parsed.enrolments ?? [{ courseId: "business-management", progressMinutes: parsed.courseMinutes ?? 0, monthHours: 0, period: Math.floor(((parsed.day ?? 1) - 1) / 30) }], selectedCourseId: parsed.selectedCourseId ?? "business-management", workPerformance: parsed.workPerformance ?? 100, traits: parsed.traits ?? initial.traits, needs: { ...startingNeeds(parsed.traits ?? initial.traits), ...(parsed.needs ?? {}) }, qualifications: parsed.qualifications ?? initial.qualifications, actions: parsed.actions?.length ? parsed.actions.map(a => ({ ...a, priority: (a.priority ?? 0) as Priority })) : makeActions(), speed: parsed.speed ?? 1, active: parsed.active ?? null, courseMinutes: parsed.courseMinutes ?? 0, diplomaEarned: parsed.diplomaEarned ?? false, skillLevels: parsed.skillLevels ?? structuredClone(initial.skillLevels) };
     }
   } catch {}
   return structuredClone(initial);
@@ -239,6 +241,22 @@ function characterView() {
   <section class="panel skills-card"><div class="panel-heading"><div><h1>Character skills</h1><p>Skills grow through practice and slowly decay without it.</p></div></div><div class="skills-grid">${(Object.keys(skillNames) as SkillKey[]).map(key => `<div class="skill"><div><span>${skillNames[key]}</span><b>${Math.floor(game.skillLevels[key])}</b></div><div class="skill-track"><i style="width:${Math.min(100, game.skillLevels[key])}%"></i></div></div>`).join("")}</div></section>
   <section class="panel"><div class="panel-heading"><div><h2>Character needs</h2><p>Current condition</p></div></div><div class="needs character-needs">${activeNeedKeys(game.traits).map(key => needBar(key)).join("")}</div></section>`;
 }
+const neighbourhoods = [
+ { id: "centre", name: "City Centre", character: "Busy streets, shops and services.", zone: 0, rent: 950 },
+ { id: "residential", name: "Residential", character: "Everyday homes and local amenities.", zone: 1, rent: 650 },
+ { id: "suburbs", name: "Outer Suburbs", character: "Quieter streets with more space.", zone: 2, rent: 480 },
+ { id: "industrial", name: "Industrial Quarter", character: "Warehouses, workshops and logistics.", zone: 3, rent: 520 }
+];
+const cityLocations: CityLocation[] = [
+ { id: "home", name: "Your apartment", neighbourhood: "residential", kind: "Home", description: "Your current place to rest and recharge." },
+ { id: "market", name: "Corner Market", neighbourhood: "centre", kind: "Shopping", description: "Buy everyday essentials and groceries." },
+ { id: "civic", name: "Civic Services", neighbourhood: "centre", kind: "Workplace", description: "Offices and public services." },
+ { id: "cinema", name: "Grand Cinema", neighbourhood: "centre", kind: "Entertainment", description: "Catch a film and unwind." },
+ { id: "deli", name: "Daily Deli", neighbourhood: "residential", kind: "Food", description: "A local kitchen and takeaway." },
+ { id: "park", name: "Riverside Park", neighbourhood: "suburbs", kind: "Leisure", description: "Open space for walks and fresh air." },
+ { id: "logistics", name: "North Logistics", neighbourhood: "industrial", kind: "Workplace", description: "Warehousing and distribution." },
+ { id: "college", name: "Community College", neighbourhood: "suburbs", kind: "Education", description: "Classes, courses and study spaces." }
+];
 const jobs: Job[] = [
   { id: "retail", title: "Shop Assistant", employer: "Corner Market", wage: 11, requirement: "communication", minimum: 0, weeklyHours: 20, description: "Serve customers, restock shelves and keep the shop tidy." },
   { id: "kitchen", title: "Kitchen Assistant", employer: "Daily Deli", wage: 12, requirement: "cooking", minimum: 5, weeklyHours: 16, description: "Prepare ingredients, clean stations and support the kitchen." },
@@ -260,6 +278,19 @@ function workView() {
 function educationView() {
  const cards=courses.map(c=>{const e=game.enrolments.find(x=>x.courseId===c.id);if(e&&e.period!==currentMonth()){e.period=currentMonth();e.monthHours=0;}const hours=e?e.progressMinutes/60:0;return `<article class="job-card"><div class="job-head"><div><strong>${c.title}</strong><small>${c.totalHours} total study hours · ${c.skill}</small></div><b>${e?`${e.monthHours.toFixed(1)} / ${c.monthlyHours} h this month`:"Not enrolled"}</b></div>${e?`<div class="course-progress"><i style="width:${Math.min(100,hours/c.totalHours*100)}%"></i></div><p>${hours.toFixed(1)} / ${c.totalHours} total hours · ${Math.max(0,c.monthlyHours-e.monthHours).toFixed(1)} monthly hours remaining.</p><button class="primary" data-select-course="${c.id}">${game.selectedCourseId===c.id?"Selected for study":"Select course"}</button><button class="text-button" data-drop-course="${c.id}">Withdraw</button>`:`<p>Monthly study target: ${c.monthlyHours} hours. Study at your own pace.</p><button class="primary" data-enrol-course="${c.id}">Enrol</button>`}</article>`;}).join("");
  return `<section class="panel course-card"><div class="panel-heading"><div><h1>Education</h1><p>Enrol in multiple courses and meet each monthly study target.</p></div><span>${game.enrolments.length} ENROLLED</span></div><div class="job-list">${cards}</div></section>`;
+}
+function cityView() {
+ const current=cityLocations.find(x=>x.id===game.city.locationId) ?? cityLocations[0];
+ const home=neighbourhoods.find(x=>x.id===game.city.homeNeighbourhood) ?? neighbourhoods[1];
+ const currentZone=neighbourhoods.find(x=>x.id===current.neighbourhood)?.zone ?? 1;
+ const destinationCards=cityLocations.filter(x=>x.id!==current.id).map(place=>{
+  const zone=neighbourhoods.find(n=>n.id===place.neighbourhood)?.zone ?? 1;
+  const distance=Math.abs(zone-currentZone); const walk=5+distance*9; const bus=3+distance*4; const fare=2+distance*.75;
+  return `<article class="city-place"><div class="city-place-top"><div><strong>${place.name}</strong><small>${place.kind} · ${neighbourhoods.find(n=>n.id===place.neighbourhood)?.name}</small></div><span class="city-place-time">${walk} min walk</span></div><p>${place.description}</p><div class="city-travel-actions"><button data-travel="${place.id}" data-mode="walk" ${game.active||game.running?"disabled":""}>Walk · Free</button><button data-travel="${place.id}" data-mode="bus" ${game.active||game.running||game.cash<fare?"disabled":""}>Bus · €${fare.toFixed(2)} · ${bus} min</button></div></article>`;
+ }).join("");
+ return `<section class="panel city-current"><div class="panel-heading"><div><h1>Your location</h1><p>Travel takes game time and affects your needs.</p></div><span class="city-live">YOU ARE HERE</span></div><strong>${current.name}</strong><small>${current.kind} · ${neighbourhoods.find(n=>n.id===current.neighbourhood)?.name}</small></section>
+ <section class="panel city-home"><div class="panel-heading"><div><h2>Home neighbourhood</h2><p>Choose where your apartment is located.</p></div></div><div class="city-neighbourhoods">${neighbourhoods.map(n=>`<button class="city-neighbourhood ${n.id===home.id?"selected":""}" data-home-neighbourhood="${n.id}"><strong>${n.name}</strong><small>${n.character}</small><span>Indicative rent €${n.rent}/month</span></button>`).join("")}</div></section>
+ <section class="panel city-destinations"><div class="panel-heading"><div><h2>Places to visit</h2><p>Walk or take the bus. Travel time depends on neighbourhood distance.</p></div><span>${cityLocations.length-1} PLACES</span></div><div class="city-place-list">${destinationCards}</div>${game.running||game.active?`<p class="page-note">Pause the simulation and finish your current activity before travelling.</p>`:""}</section>`;
 }
 function financeView() {
  const total=game.cash+game.bank;
@@ -284,7 +315,7 @@ function placeholderView(page: string) {
 }
 function render() {
   const progress = game.active ? Math.round((1 - game.active.remaining / game.active.total) * 100) : 0;
-  let pageContent = activePage === "home" ? dashboardView() : activePage === "priorities" ? prioritiesView() : activePage === "character" ? characterView() : activePage === "education" ? educationView() : activePage === "work" ? workView() : activePage === "finance" ? financeView() : placeholderView(activePage);
+  let pageContent = activePage === "home" ? dashboardView() : activePage === "priorities" ? prioritiesView() : activePage === "character" ? characterView() : activePage === "education" ? educationView() : activePage === "work" ? workView() : activePage === "finance" ? financeView() : activePage === "city" ? cityView() : placeholderView(activePage);
   app.innerHTML = `<main class="shell">
     <header class="top"><div><div class="brand">OPEN<span>LATE</span></div><div class="sub">DAY <span id="day">${game.day}</span> · <span id="clock">${clock(game.minute)}</span></div></div><div class="money"><small>WALLET</small><strong id="wallet">€${game.cash.toFixed(0)}</strong><small>BANK <span id="bank">${game.bank.toFixed(0)}</span></small></div></header>
     <section class="status-strip"><div class="needs">${activeNeedKeys(game.traits).map(key=>needBar(key)).join("")}</div>
@@ -306,6 +337,24 @@ function render() {
   app.querySelectorAll<HTMLButtonElement>("[data-priority]").forEach(b => b.addEventListener("click", () => { const a = game.actions.find(x => x.id === b.dataset.action)!; a.priority = Number(b.dataset.priority) as Priority; save(); render(); }));
   app.querySelectorAll<HTMLSelectElement>("[data-variant]").forEach(s => s.addEventListener("change", () => { const a = game.actions.find(x => x.id === s.dataset.variant)!; a.selectedVariant = s.value; save(); render(); }));
   app.querySelectorAll<HTMLButtonElement>("[data-do]").forEach(b => b.addEventListener("click", () => { if (!game.active) { startActivity(game.actions.find(x => x.id === b.dataset.do)!); render(); } }));
+  app.querySelectorAll<HTMLButtonElement>("[data-home-neighbourhood]").forEach(b => b.addEventListener("click", () => {
+    if(game.active || game.running) return;
+    const id=b.dataset.homeNeighbourhood; if(!neighbourhoods.some(n=>n.id===id)) return;
+    game.city.homeNeighbourhood=id!; const home=cityLocations.find(x=>x.id==="home")!; home.neighbourhood=id!;
+    if(game.city.locationId==="home") addLog(`You moved your home base to ${neighbourhoods.find(n=>n.id===id)!.name}.`);
+    save(); render();
+  }));
+  app.querySelectorAll<HTMLButtonElement>("[data-travel]").forEach(b => b.addEventListener("click", () => {
+    if(game.active || game.running) return;
+    const destination=cityLocations.find(x=>x.id===b.dataset.travel); if(!destination || destination.id===game.city.locationId) return;
+    const from=cityLocations.find(x=>x.id===game.city.locationId) ?? cityLocations[0];
+    const fromZone=neighbourhoods.find(n=>n.id===from.neighbourhood)?.zone ?? 1;
+    const toZone=neighbourhoods.find(n=>n.id===destination.neighbourhood)?.zone ?? 1;
+    const distance=Math.abs(toZone-fromZone); const mode=b.dataset.mode==="bus"?"bus":"walk";
+    const minutes=mode==="bus"?3+distance*4:5+distance*9; const fare=mode==="bus"?2+distance*.75:0;
+    if(game.cash<fare) return; game.cash-=fare; tickNeeds(minutes); advanceClock(minutes); game.city.locationId=destination.id;
+    addLog(`Travelled to ${destination.name} by ${mode} (${minutes} min, €${fare.toFixed(2)}).`); save(); render();
+  }));
   app.querySelectorAll<HTMLButtonElement>("[data-transfer]").forEach(b => b.addEventListener("click", () => {
     const input=app.querySelector<HTMLInputElement>("#transfer-amount");
     const amount=Number(input?.value);
