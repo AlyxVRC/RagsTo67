@@ -1,3 +1,5 @@
+import "./style.css";
+
 type Priority = 1 | 2 | 3 | 4 | null;
 type NeedKey = "hunger" | "energy" | "hygiene" | "mood";
 type Variant = { id: string; label: string; minutes: number; cost: number; effects: Partial<Record<NeedKey, number>>; skill?: number; };
