@@ -270,7 +270,7 @@ function finishActivity() {
   const v = a?.variants.find(x => x.id === game.active!.variantId);
   if (!a || !v) { game.active = null; return; }
   const effectScale = Math.min(1, completedMinutes / v.minutes);
-  for (const [key, amount] of Object.entries(v.effects)) if (key in game.needs) { const adjusted=a.id==="shower"&&key==="hygiene"&&(game.homeLease?.fixtures??[]).includes("shared_bathroom")?amount!*.8:amount!; game.needs[key]=clamp(game.needs[key]+adjusted*effectScale); }
+  for (const [key, amount] of Object.entries(v.effects)) if (key in game.needs) { const adjusted=a.id==="shower"&&key==="hygiene"&&game.city.locationId==="home"&&(game.homeLease?.fixtures??[]).includes("shared_bathroom")?amount!*.8:amount!; game.needs[key]=clamp(game.needs[key]+adjusted*effectScale); }
   if (a.id === "study" && "stimulation" in game.needs) game.needs.stimulation = clamp(game.needs.stimulation + 12);
   if (a.id === "work" && "purpose" in game.needs) game.needs.purpose = clamp(game.needs.purpose + 14);
   if (a.id === "sleep" && "comfort" in game.needs) game.needs.comfort = clamp(game.needs.comfort + 10);
@@ -418,6 +418,8 @@ const neighbourhoods = [
  { id: "industrial", name: "Industrial Quarter", character: "Warehouses, workshops and logistics.", zone: 3, rent: 520 }
 ];
 const cityLocations: CityLocation[] = allLocations.filter((item:any)=>item.status==="live"||["letting_budget","letting_prime"].includes(item.id)).map((item:any)=>({id:item.id,name:item.name,neighbourhood:item.neighbourhood,kind:item.kind,companyType:item.companyType??item.kind,description:item.description,x:item.x,y:item.y}));
+for(const place of cityLocations)if(!game.city.map.positions[place.id])game.city.map.positions[place.id]={x:place.x,y:place.y};
+{const network=buildCityRoadNetwork(game.city.map.positions,game.city.map.seed);game.city.map.roads=network.roads;game.city.map.bends=network.bends;}
 function moveHomeToNeighbourhood(id:string) {
  const anchors:Record<string,{x:number;y:number}>={centre:{x:52,y:43},residential:{x:31,y:61},suburbs:{x:22,y:22},industrial:{x:79,y:73}};
  const anchor=anchors[id]; if(!anchor)return;
