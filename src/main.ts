@@ -1,4 +1,7 @@
 import "./style.css";
+import "./reference-style.css";
+import "./ui-refit.css";
+import { avatar, sprite } from "./reference-sprites";
 import { addSkill, decaySkills, skillNames, type SkillKey } from "./systems/skills";
 import { chooseEntry, groupByPlace, isOpenAt, migrateRoutine, setPriority, slotsAtPlace, syncRoutine, variantsAt, type PlaceSlot, type RoutineContext, type RoutineEntry, type RoutinePriority } from "./systems/routine";
 import { bindDashboard, dashboardPage, leaveDashboard, normaliseDashboard, pushHistory, updateDashboardLive, type DashboardState, type DashData, type HistoryPoint } from "./ui/dashboard";
@@ -328,13 +331,13 @@ function actionCard(a: Action) {
   const v = selected(a);
   const disabled = !canStart(a) || !!game.active || (a.id === "study" && game.diplomaEarned);
   return `<article class="action-card">
-    <div class="action-top"><div class="action-name"><strong>${a.name}</strong><small>${a.category} · ${v.minutes} min/session · ${v.cost ? "€" + v.cost : "Free"}</small></div>${priorityControl(a)}</div>
+    <div class="action-top"><div class="action-name"><span class="action-sprite">${sprite(a.id,26)}</span><strong>${a.name}</strong><small>${a.category} · ${v.minutes} min/session · ${v.cost ? "€" + v.cost : "Free"}</small></div>${priorityControl(a)}</div>
     ${a.variants.length > 1 ? `<label class="variant-label">Approach<select data-variant="${a.id}">${a.variants.map(x => `<option value="${x.id}" ${x.id === a.selectedVariant ? "selected" : ""}>${x.label} · ${x.minutes} min${x.cost ? " · €" + x.cost : ""}</option>`).join("")}</select></label>` : ""}
     <div class="action-bottom"><span class="effect">${Object.entries(v.effects).map(([k,n]) => `${k} ${n! > 0 ? "+" : ""}${n}`).join(" · ") || "No direct effects"}</span><button class="do-button" data-do="${a.id}" ${disabled ? "disabled" : ""}>Start</button></div>
   </article>`;
 }
-let activePage = "city";
-const pageTitles: Record<string, string> = { home: "Overview", priorities: "Your routine", character: "Character", education: "Education", work: "Work", city: "City", finance: "Finance" };
+let activePage = "home";
+const pageTitles: Record<string, string> = { home: "Home", do: "Do", life: "Life", city: "City", biz: "Business", money: "Money", build: "Build" };
 function prioritySummary() {
   const counts = [1,2,3,4].map(p => game.actions.filter(a => a.priority === p).length);
   return `<div class="priority-summary">${counts.map((count,i) => `<div class="priority-stat"><b>${count}</b><span>Priority ${i+1}</span></div>`).join("")}<div class="priority-stat muted"><b>${game.actions.filter(a => a.priority === 0).length}</b><span>Disabled</span></div></div>`;
@@ -525,6 +528,14 @@ function financeView() {
   <div class="feed-list">${game.log.filter(x=>/paid €|transfer|moved €|reward/i.test(x)).slice(0,5).map(x=>feedItem("€",x,"Money")).join("") || '<p class="page-note">Your income and transfers will appear here as you play.</p>'}</div>
  </section>`;
 }
+function lifeView() {
+ const log=game.log.slice(0,50).map(line=>feedItem("·",line,"Life")).join("");
+ return `<div class="life-stack">${characterView()}${workView()}${educationView()}<section class="panel"><div class="panel-heading"><div><h2>Activity log</h2><p>Recent events and completed activities</p></div><span>${Math.min(50,game.log.length)} / 50</span></div><div class="feed-list">${log || '<p class="page-note">No activity yet.</p>'}</div></section></div>`;
+}
+function cityDirectoryView() {
+ const places=cityLocations.filter(p=>p.id!=="office"||game.properties.some(x=>x.id==="office"));
+ return `<section class="panel city-directory"><div class="panel-heading"><div><h2>Places</h2><p>Choose a destination to view its services and travel options.</p></div></div><div class="city-directory-list">${places.map(p=>`<button class="city-directory-item" data-city-list="${p.id}"><span><strong>${p.name}</strong><small>${p.kind} · ${neighbourhoods.find(n=>n.id===p.neighbourhood)?.name??p.neighbourhood}</small></span><b>${p.id===game.city.locationId?"HERE":"OPEN"}</b></button>`).join("")}</div></section>`;
+}
 function placeholderView(page: string) {
  const descriptions: Record<string,string> = { city: "Explore neighbourhoods, destinations, shops and transport here." };
  return `<section class="panel placeholder-panel"><div class="placeholder-symbol">${page === "city" ? "⌖" : "▤"}</div><h1>${pageTitles[page]}</h1><p>${descriptions[page] ?? "This section is planned."}</p><span>Planned feature · Not implemented yet</span></section>`;
@@ -613,7 +624,7 @@ const dashHost = {
   leaveDashboard();
   if (link.startsWith("city:")) { const id=link.slice(5); activePage="city"; if(cityLocations.some(x=>x.id===id)){ game.city.selectedLocationId=id; openCityPopup(); } save(); render(); return; }
   const tab=link.replace(/^(tab|sheet):/,"");
-  const page=tileType==="work_week"||tileType==="job"?"work":tileType==="study_month"?"education":({ do:"priorities", life:"character", money:"finance", city:"city", biz:"home", job_centre:"work" } as Record<string,string>)[tab];
+  const page=tileType==="work_week"||tileType==="job"?"life":tileType==="study_month"?"life":({ do:"do", life:"life", money:"money", city:"city", biz:"biz", job_centre:"life" } as Record<string,string>)[tab];
   if(tab==="build"){ activePage="city"; game.city.selectedLocationId="home"; openCityPopup(); render(); return; }
   activePage=page??"home"; render();
  }
@@ -621,17 +632,17 @@ const dashHost = {
 function render() {
   ensureRoutine();
   const progress = game.active ? Math.round((1 - game.active.remaining / game.active.total) * 100) : 0;
-  let pageContent = activePage === "home" ? dashboardPage(dashHost) : activePage === "priorities" ? prioritiesView() : activePage === "character" ? characterView() : activePage === "education" ? educationView() : activePage === "work" ? workView() : activePage === "finance" ? financeView() + activityAverageGraph() : activePage === "city" ? cityView() : placeholderView(activePage);
-  app.innerHTML = `<main class="shell ${activePage==="city"?"city-mode":""}">
-    <header class="top"><div class="header-current-task"><small>CURRENT TASK</small><strong id="current-activity">${game.city.travel?`Travelling to ${cityLocations.find(x=>x.id===game.city.travel!.target)?.name??"destination"}`:game.current}</strong><span id="activity-remaining">${game.city.travel?`${Math.ceil(game.city.travel.remaining)} min travel remaining`:game.active?`${Math.ceil(game.active.remaining)} min remaining`:"Ready for the next activity"}</span><div class="activity-progress" id="activity-progress" style="${game.active||game.city.travel?"":"display:none"}"><i style="width:${game.active?Math.round((1-game.active.remaining/game.active.total)*100):game.city.travel?Math.round((1-game.city.travel.remaining/game.city.travel.total)*100):0}%"></i></div></div><div class="header-brand"><div class="brand">OPEN<span>LATE</span></div><div class="sub">DAY <span id="day">${game.day}</span> · <span id="clock">${clock(game.minute)}</span></div></div><button class="header-menu" data-page="home">Menu</button><div class="money"><small>WALLET</small><strong id="wallet">€${game.cash.toFixed(0)}</strong><small>BANK <span id="bank">${game.bank.toFixed(0)}</span></small></div></header>
-    <section class="status-strip"><div class="needs">${activeNeedKeys(game.traits).map(key=>needBar(key)).join("")}</div>
-      <div class="hero"><div class="time-controls"><button id="run" class="primary">${game.running ? "Pause" : "Play"}</button><label>Speed<select id="speed">${[1,2,5,10,30,60].map(s => `<option value="${s}" ${game.speed === s ? "selected" : ""}>${s}×</option>`).join("")}</select></label></div></div>
-    </section>
-    <div class="workspace"><aside class="side-nav"><div class="nav-caption">GAME</div>${[["home","⌂","Overview"],["priorities","◎","Priorities"],["character","♙","Character"],["education","▤","Education"],["work","▣","Work"],["city","⌖","City"],["finance","€","Finance"]].map(([id,icon,label]) => `<button data-page="${id}" class="${activePage===id?"active":""}"><span>${icon}</span>${label}${id==="priorities"?`<em>${game.actions.filter(a=>a.priority>0).length}</em>`:""}</button>`).join("")}<div class="nav-foot"><button id="reset" class="text-button">Reset save</button></div></aside>
-      <section class="page-area"><div class="mobile-page-title"><span>${pageTitles[activePage] ?? "Overview"}</span><button data-page="priorities">◎ Priorities</button></div>${pageContent}</section>
-    </div>
-    <nav class="bottom-nav">${[["home","⌂","Home"],["priorities","◎","Tasks"],["character","♙","Person"],["work","▣","Work"],["city","⌖","City"]].map(([id,icon,label]) => `<button data-page="${id}" class="${activePage===id?"active":""}"><span>${icon}</span><small>${label}</small></button>`).join("")}</nav>
-    <footer><span>OpenLate · Web prototype</span><span>Autosaved</span></footer>
+  let pageContent = activePage === "home" ? dashboardPage(dashHost) : activePage === "do" ? prioritiesView() : activePage === "life" ? lifeView() : activePage === "city" ? cityView() + cityDirectoryView() : activePage === "money" ? financeView() + activityAverageGraph() : activePage === "biz" ? placeholderView("biz") : placeholderView(activePage);
+  app.innerHTML = `<main class="shell refit-shell ${activePage==="city"?"city-mode":""}">
+    <header id="top" class="refit-top">
+      <div class="refit-top-row"><div class="refit-identity">${avatar("OpenLate player",38)}<strong class="refit-brand">OPEN<span>LATE</span></strong></div><div class="refit-wallet"><small>WALLET</small><strong id="wallet">€${game.cash.toFixed(0)}</strong></div></div>
+      <div class="refit-top-row refit-meta"><span>Home: ${game.properties.find(p=>p.kind==="home")?.name??"No home"} · Day <b id="day">${game.day}</b> · <b id="clock">${clock(game.minute)}</b></span><div class="refit-controls"><button id="run" class="primary">${game.running?"Pause":"Play"}</button><label>Speed <select id="speed">${[1,4,16,64].map(v=>`<option value="${v}" ${game.speed===v?"selected":""}>${v}×</option>`).join("")}</select></label></div></div>
+      <div class="refit-current"><small>CURRENT TASK</small><strong id="current-activity">${game.city.travel?`Travelling to ${cityLocations.find(x=>x.id===game.city.travel!.target)?.name??"destination"}`:game.current}</strong><span id="activity-remaining">${game.city.travel?`${Math.ceil(game.city.travel.remaining)} min travel remaining`:game.active?`${Math.ceil(game.active.remaining)} min remaining`:"Ready for the next activity"}</span><div class="activity-progress" id="activity-progress" style="${game.active||game.city.travel?"":"display:none"}"><i style="width:${game.active?Math.round((1-game.active.remaining/game.active.total)*100):game.city.travel?Math.round((1-game.city.travel.remaining/game.city.travel.total)*100):0}%"></i></div></div>
+    </header>
+    ${activePage==="do"?`<section id="status" class="status-strip"><div class="needs">${activeNeedKeys(game.traits).map(key=>needBar(key)).join("")}</div></section>`:""}
+    <section id="panel" class="page-area">${pageContent}</section>
+    <nav id="tabs" class="refit-tabs"><div class="inner">${[["home","Home"],["do","Do"],["life","Life"],["city","City"],["biz","Biz"],["money","Money"]].map(([id,label])=>`<button data-page="${id}" aria-selected="${activePage===id}">${label}</button>`).join("")}</div></nav>
+    <footer><span>OpenLate</span><button id="reset" class="text-button">Reset save</button></footer>
   </main>`;
   setupCityMapGestures();
   if (activePage === "home") bindDashboard(app);
@@ -640,6 +651,7 @@ function render() {
   app.querySelectorAll<HTMLSelectElement>("[data-routine-variant]").forEach(s=>s.addEventListener("change",()=>{const cur=(game.routine??[]).find(x=>x.activityId===s.dataset.activity&&x.placeId===s.dataset.place&&(x.ref??"")===(s.dataset.ref??""));if(!cur)return;game.routine=setPriority(game.routine??[],cur.activityId,slotOf(s),cur.priority,s.value);save();render();}));
   app.querySelectorAll<HTMLButtonElement>("[data-routine-do]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();if(game.active)return;const slot=slotOf(b);const entry:RoutineEntry={id:"now",activityId:b.dataset.activity!,placeId:slot.placeId,ref:slot.ref,priority:1,variantId:b.dataset.variantId!};if(!startEntry(entry))addLog(`Can't do that here right now.`);save();render();}));
   app.querySelectorAll<HTMLButtonElement>("[data-open-place]").forEach(b=>b.addEventListener("click",()=>{activePage="city";game.city.selectedLocationId=b.dataset.openPlace!;openCityPopup();save();render();}));
+  app.querySelectorAll<HTMLButtonElement>("[data-city-list]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.cityList;if(id){selectMapNode(id);}}));
   app.querySelectorAll<HTMLButtonElement>("[data-apply]").forEach(b => b.addEventListener("click", () => { const job = jobs.find(x => x.id === b.dataset.apply); if (!job || game.employments.some(e => e.jobId === job.id) || !requirementMet(job.requires)) return; game.employments.push({ jobId: job.id, hours: 0, period: currentWeek(), totalHours: 0, level: 0 }); game.jobId = game.jobId ?? job.id; game.selectedJobId = job.id; game.workPerformance = 100; addLog(`Hired as ${job.title} at ${cityLocations.find(p=>p.id===job.employer)?.name ?? job.employer ?? "the employer"} (${job.weeklyHours} h/week).`); save(); render(); }));
   app.querySelectorAll<HTMLButtonElement>("[data-quit-job]").forEach(b => b.addEventListener("click", () => { const id=b.dataset.quitJob; const job=jobs.find(x=>x.id===id); if(id&&confirm(`Resign from ${job?.employer ?? "this job"}?`)){game.employments=game.employments.filter(e=>e.jobId!==id);if(game.selectedJobId===id)game.selectedJobId=game.employments[0]?.jobId??null;game.jobId=game.employments[0]?.jobId??null;addLog(`You resigned from ${job?.employer??"your job"}.`);save();render();} }));
   app.querySelectorAll<HTMLButtonElement>("[data-select-job]").forEach(b=>b.addEventListener("click",()=>{game.selectedJobId=b.dataset.selectJob??null;save();render();}));

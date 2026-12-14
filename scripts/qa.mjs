@@ -10,7 +10,7 @@ const jsFiles = assets.filter((name) => name.endsWith(".js"));
 assert.ok(jsFiles.length > 0, "production JavaScript bundle exists");
 const bundle = (await Promise.all(jsFiles.map((name) => readFile(join("dist/assets", name), "utf8")))).join("\n");
 
-const requiredPages = ["Overview", "Priorities", "Character", "Education", "Work", "City", "Finance"];
+const requiredPages = ["Home", "Do", "Life", "City", "Biz", "Money"];
 for (const page of requiredPages) assert.ok(source.includes(page), `page exists: ${page}`);
 assert.match(html, /assets\/.*\.js/, "built HTML references a JavaScript bundle");
 assert.match(bundle, /OPEN/, "built bundle contains the application");
@@ -46,7 +46,8 @@ for (const id of ["eat", "sleep", "shower", "work", "study", "workout", "movie"]
   assert.ok(activityIds.includes(id), `core activity exists: ${id}`);
 }
 
-console.log("QA smoke checks passed: production bundle, seven pages, city destinations, services, interactions and core activities.");
+assert.match(source, /\["home","Home"\].*\["do","Do"\].*\["life","Life"\].*\["city","City"\].*\["biz","Biz"\].*\["money","Money"\]/s, "six reference tabs render in order");
+console.log("QA smoke checks passed: production bundle, six tabs, city destinations, services, interactions and core activities.");
 
 assert.ok((await liveData("locations")).every((item) => Number.isFinite(item.x) && Number.isFinite(item.y)), "city destinations have map coordinates");
 assert.match(source, /mapDistance\(current.id,selected.id\)/, "popup travel estimates use map distance");
@@ -90,7 +91,7 @@ assert.match(source, /routine=isWeekend\(\)\?-100/, "work is strongly deprioriti
 assert.match(source, /routine=isWeekend\(\)\?\(hour>=12&&hour<23\?22:-8\)/, "weekend leisure receives a daytime and evening preference");
 assert.match(source, /Today: \$\{weekdayName\(\)\}/, "employment page displays the current weekday and schedule type");
 
-assert.match(source, /header-current-task/, "current task is rendered in the header");
+assert.match(source, /class="refit-current"><small>CURRENT TASK/, "current task is rendered in the header");
 assert.match(source, /function moveHomeToNeighbourhood\(/, "moving home updates its city position");
 assert.match(source, /game\.city\.map\.positions\.home=/, "moving home relocates the home map node");
 assert.match(source, /game\.city\.map\.roads=network\.roads;game\.city\.map\.bends=network\.bends/, "moving home rebuilds its road connections");
@@ -103,7 +104,7 @@ assert.match(source, /Two street connections per destination create loops and al
 assert.match(source, /new Set\(Object\.keys\(map\.positions\)\)/, "route finding includes street intersections");
 assert.match(source, /game\.city\.map\.roads=network\.roads;game\.city\.map\.bends=network\.bends/, "moving home reconnects it to the street network");
 
-assert.match(source, /let activePage = "city"/, "city map is the main screen on launch");
+assert.match(source, /let activePage = "home"/, "home dashboard is the main screen on launch");
 assert.match(styles, /\.city-mode \.city-map\{position:absolute;inset:0;width:100%;height:100%/, "city map fills the viewport");
 assert.match(source, /function setupCityMapGestures\(/, "map supports touch gestures");
 assert.match(source, /pointermove/, "map supports drag and pinch");
