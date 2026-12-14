@@ -14,6 +14,7 @@ const live = <T extends { status?: string }>(database: Database<T>): T[] =>
   database.items.filter(item => item.status === "live");
 export const liveNeeds = live(needs);
 export const liveSkills = live(skills);
+export const allSkills = skills.items;
 export const liveTraits = live(traits);
 export const liveActivities = live(activities);
 export const liveJobs = live(jobs);
