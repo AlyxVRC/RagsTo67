@@ -2,6 +2,33 @@ import type { SkillKey, SkillLevels } from "./skills";
 
 export type TraitId = "disciplined" | "bookworm" | "workaholic" | "lazy";
 export type QualificationId = "computer-science";
+export type NeedKey = "hunger" | "energy" | "hygiene" | "mood" | "routine" | "stimulation" | "purpose" | "comfort";
+export type NeedDefinition = { label: string; description: string; decay: number };
+export const needDefinitions: Record<NeedKey, NeedDefinition> = {
+  hunger: { label: "Hunger", description: "Food and nourishment", decay: 0.035 },
+  energy: { label: "Energy", description: "Rest and recovery", decay: 0.018 },
+  hygiene: { label: "Hygiene", description: "Cleanliness and self-care", decay: 0.009 },
+  mood: { label: "Mood", description: "Enjoyment and emotional wellbeing", decay: 0.006 },
+  routine: { label: "Routine", description: "Structure and a predictable daily rhythm", decay: 0.012 },
+  stimulation: { label: "Stimulation", description: "Mental activity, learning and discovery", decay: 0.014 },
+  purpose: { label: "Purpose", description: "Meaningful work and visible progress", decay: 0.01 },
+  comfort: { label: "Comfort", description: "Relaxation and low-pressure downtime", decay: 0.008 }
+};
+const baseNeeds: NeedKey[] = ["hunger", "energy", "hygiene", "mood"];
+export function activeNeedKeys(traits: TraitId[]): NeedKey[] {
+  const keys = new Set<NeedKey>(baseNeeds);
+  for (const trait of traits) {
+    const changes = traitInfo[trait].needChanges;
+    for (const key of changes.remove ?? []) keys.delete(key);
+    for (const [from, to] of Object.entries(changes.replace ?? {}) as [NeedKey, NeedKey][]) { keys.delete(from); keys.add(to); }
+    for (const key of changes.add ?? []) keys.add(key);
+  }
+  return [...keys];
+}
+export function startingNeeds(traits: TraitId[]): Record<NeedKey, number> {
+  const defaults: Record<NeedKey, number> = { hunger: 72, energy: 82, hygiene: 88, mood: 70, routine: 72, stimulation: 68, purpose: 70, comfort: 72 };
+  return Object.fromEntries(activeNeedKeys(traits).map(key => [key, defaults[key]])) as Record<NeedKey, number>;
+}
 
 type TraitProfile = {
   name: string;
@@ -12,6 +39,7 @@ type TraitProfile = {
   activityPreferences: Partial<Record<string, number>>;
   startingSkills: Partial<Record<SkillKey, number>>;
   skillLearning: Partial<Record<SkillKey, number>>;
+  needChanges: { add?: NeedKey[]; remove?: NeedKey[]; replace?: Partial<Record<NeedKey, NeedKey>> };
 };
 
 export const traitInfo: Record<TraitId, TraitProfile> = {
@@ -23,7 +51,8 @@ export const traitInfo: Record<TraitId, TraitProfile> = {
     studyInterest: 12,
     activityPreferences: { study: 14, workout: 12, work: 5 },
     startingSkills: { discipline: 7, fitness: 3, communication: 1, cooking: -1 },
-    skillLearning: { discipline: 0.2, fitness: 0.1, business: 0.05 }
+    skillLearning: { discipline: 0.2, fitness: 0.1, business: 0.05 },
+    needChanges: { replace: { mood: "routine" } }
   },
   bookworm: {
     name: "Bookworm",
@@ -33,7 +62,8 @@ export const traitInfo: Record<TraitId, TraitProfile> = {
     studyInterest: 28,
     activityPreferences: { study: 28, movie: 4 },
     startingSkills: { accounting: 7, business: 4, communication: 2, fitness: -2 },
-    skillLearning: { accounting: 0.2, business: 0.1, communication: 0.05, fitness: -0.1 }
+    skillLearning: { accounting: 0.2, business: 0.1, communication: 0.05, fitness: -0.1 },
+    needChanges: { add: ["stimulation"] }
   },
   workaholic: {
     name: "Workaholic",
@@ -43,7 +73,8 @@ export const traitInfo: Record<TraitId, TraitProfile> = {
     studyInterest: 0,
     activityPreferences: { work: 28, study: 5 },
     startingSkills: { business: 7, accounting: 4, communication: 3, cooking: -2 },
-    skillLearning: { business: 0.2, accounting: 0.1, communication: 0.1, cooking: -0.1 }
+    skillLearning: { business: 0.2, accounting: 0.1, communication: 0.1, cooking: -0.1 },
+    needChanges: { add: ["purpose"] }
   },
   lazy: {
     name: "Lazy",
@@ -53,7 +84,8 @@ export const traitInfo: Record<TraitId, TraitProfile> = {
     studyInterest: -22,
     activityPreferences: { movie: 24, sleep: 12, study: -18, workout: -12, work: -8 },
     startingSkills: { fitness: -7, discipline: -5, accounting: -2, cooking: 2 },
-    skillLearning: { fitness: -0.2, discipline: -0.15, accounting: -0.1, cooking: 0.05 }
+    skillLearning: { fitness: -0.2, discipline: -0.15, accounting: -0.1, cooking: 0.05 },
+    needChanges: { replace: { hygiene: "comfort" } }
   }
 };
 
