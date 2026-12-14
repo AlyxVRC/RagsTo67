@@ -1,6 +1,6 @@
 import "./style.css";
 import { addSkill, decaySkills, skillNames, type SkillKey } from "./systems/skills";
-import { activityInterest, learningMultiplier, startingSkillLevels, traitInfo, type TraitId, type QualificationId } from "./systems/character";
+import { activityInterest, learningMultiplier, skillLearningMultiplier, startingSkillLevels, traitInfo, type TraitId, type QualificationId } from "./systems/character";
 
 type Priority = 0 | 1 | 2 | 3 | 4;
 type NeedKey = "hunger" | "energy" | "hygiene" | "mood";
