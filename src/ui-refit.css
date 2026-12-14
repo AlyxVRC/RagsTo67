@@ -60,8 +60,8 @@ body{background:var(--bg);color:var(--text);overflow-x:hidden}
 .city-mode .city-location-popup{position:relative;left:auto;right:auto;bottom:auto;width:100%;max-height:48dvh;margin:8px 0;overflow-y:auto;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:none}
 .city-mode .city-directory{position:relative;margin:8px 0}
 .city-mode .city-map-node span{font-size:10px}
-.city-filter-chips{display:flex;gap:6px;overflow-x:auto;max-width:100%;padding:2px 0 7px;scrollbar-width:thin}
-.city-filter-chips button{flex:0 0 auto;min-height:38px;padding:0 11px;border-radius:18px;font-size:10px;text-transform:capitalize}
+.city-filter-chips{display:flex;flex-wrap:wrap;gap:6px;overflow:visible;max-width:100%;min-width:0;padding:2px 0 7px}
+.city-filter-chips button{flex:0 1 auto;min-width:0;min-height:44px;padding:0 11px;border-radius:18px;font-size:10px;text-transform:capitalize}
 .city-filter-chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#16181f;font-weight:750}
 @media(max-width:390px){.city-mode .city-map{height:42dvh;min-height:250px}.city-mode .city-location-popup{max-height:45dvh}}
 
