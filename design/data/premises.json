@@ -1,0 +1,155 @@
+{
+  "_doc": "Commercial properties for businesses. footTraffic multiplies customer arrivals. kind must match a business type's premisesKinds. Rooms: shopfloor (customer-facing: counters, displays, seating), backroom (storage: shelves; production: stove/oven/printer/workbench), workspace (office desks for admin staff).",
+  "items": [
+    {
+      "id": "kiosk_station",
+      "name": "Station kiosk",
+      "kind": "kiosk",
+      "neighbourhood": "centre",
+      "floorSize": 9,
+      "rooms": [
+        {
+          "id": "shopfloor",
+          "name": "Counter",
+          "floorSize": 6
+        },
+        {
+          "id": "backroom",
+          "name": "Store cupboard",
+          "floorSize": 3
+        }
+      ],
+      "rentPerMonth": 900,
+      "footTraffic": 1.6,
+      "depositMonths": 2,
+      "agent": "commercial_agent",
+      "description": "Tiny, expensive, huge commuter traffic.",
+      "status": "planned"
+    },
+    {
+      "id": "kiosk_park",
+      "name": "Park kiosk",
+      "kind": "kiosk",
+      "neighbourhood": "suburbs",
+      "floorSize": 10,
+      "rooms": [
+        {
+          "id": "shopfloor",
+          "name": "Counter",
+          "floorSize": 6
+        },
+        {
+          "id": "backroom",
+          "name": "Store cupboard",
+          "floorSize": 4
+        }
+      ],
+      "rentPerMonth": 380,
+      "footTraffic": 0.8,
+      "depositMonths": 2,
+      "agent": "commercial_agent",
+      "description": "Cheap, weekend walkers.",
+      "status": "planned"
+    },
+    {
+      "id": "shop_highstreet",
+      "name": "High street unit",
+      "kind": "shop",
+      "neighbourhood": "centre",
+      "floorSize": 42,
+      "rooms": [
+        {
+          "id": "shopfloor",
+          "name": "Shop floor",
+          "floorSize": 30
+        },
+        {
+          "id": "backroom",
+          "name": "Back room",
+          "floorSize": 12
+        }
+      ],
+      "rentPerMonth": 2200,
+      "footTraffic": 1.4,
+      "depositMonths": 2,
+      "agent": "commercial_agent",
+      "description": "Prime spot, prime rent.",
+      "status": "planned"
+    },
+    {
+      "id": "shop_corner",
+      "name": "Corner shop unit",
+      "kind": "shop",
+      "neighbourhood": "residential",
+      "floorSize": 32,
+      "rooms": [
+        {
+          "id": "shopfloor",
+          "name": "Shop floor",
+          "floorSize": 22
+        },
+        {
+          "id": "backroom",
+          "name": "Back room",
+          "floorSize": 10
+        }
+      ],
+      "rentPerMonth": 1100,
+      "footTraffic": 1.0,
+      "depositMonths": 2,
+      "agent": "commercial_agent",
+      "description": "Steady local trade.",
+      "status": "planned"
+    },
+    {
+      "id": "workshop_yard",
+      "name": "Workshop in a yard",
+      "kind": "workshop",
+      "neighbourhood": "industrial",
+      "floorSize": 38,
+      "rooms": [
+        {
+          "id": "shopfloor",
+          "name": "Front desk",
+          "floorSize": 8
+        },
+        {
+          "id": "backroom",
+          "name": "Workshop",
+          "floorSize": 30
+        }
+      ],
+      "rentPerMonth": 700,
+      "footTraffic": 0.6,
+      "depositMonths": 2,
+      "agent": "commercial_agent",
+      "description": "Space to work, few walk-ins.",
+      "status": "planned"
+    },
+    {
+      "id": "office_suite",
+      "name": "Small office suite",
+      "kind": "office",
+      "neighbourhood": "industrial",
+      "floorSize": 60,
+      "rooms": [
+        {
+          "id": "workspace",
+          "name": "Open workspace",
+          "floorSize": 40
+        },
+        {
+          "id": "meeting",
+          "name": "Meeting room",
+          "floorSize": 20
+        }
+      ],
+      "rentPerMonth": 1300,
+      "footTraffic": 0.5,
+      "depositMonths": 2,
+      "agent": "commercial_agent",
+      "description": "The existing 'Small office suite' (src propertyDefinitions.office) as a rentable listing.",
+      "status": "planned"
+    }
+  ]
+}

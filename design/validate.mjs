@@ -48,7 +48,7 @@ for (const j of ids("jobs").values()) {
   for (const k of Object.keys(j.skillXp)) ref(skills, k, `jobs.${j.id}.skillXp`, j);
 }
 for (const l of locs.values()) if (!hoods.has(l.neighbourhood)) errors.push(`locations.${l.id}: unknown neighbourhood ${l.neighbourhood}`);
-const roomIds = new Set(["studio", "workspace", "meeting", "bathroom"]);
+const roomIds = new Set(["studio", "workspace", "meeting", "bathroom", "shopfloor", "backroom"]);
 for (const h of ids("homes").values()) {
   if (!hoods.has(h.neighbourhood)) errors.push(`homes.${h.id}: unknown neighbourhood`);
   ref(locs, h.agent, `homes.${h.id}.agent`, h);
@@ -59,6 +59,20 @@ for (const h of ids("homes").values()) {
 for (const f of furniture.values()) for (const r of f.rooms) if (!roomIds.has(r)) errors.push(`furniture.${f.id}: room "${r}" not used by any home`);
 for (const a of ids("activities").values()) for (const v of a.variants) for (const k of Object.keys(v.effects)) ref(needs, k, `activities.${a.id}.${v.id}`, a);
 for (const b of ids("banks").values()) { ref(locs, b.location, `banks.${b.id}.location`, b); for (const p of b.products) req(p.requires, `banks.${b.id}.${p.id}`, b); }
+for (const b of ids("businesses").values()) {
+  for (const e of b.requiredEquipment) ref(furniture, e, `businesses.${b.id}.requiredEquipment`, b);
+  if (b.licence) ref(quals, b.licence, `businesses.${b.id}.licence`, b);
+  for (const k of Object.values(b.skills)) ref(skills, k, `businesses.${b.id}.skills`, b);
+  if (b.demandCurve.length !== 24) errors.push(`businesses.${b.id}: demandCurve must have 24 values`);
+}
+for (const p of ids("premises").values()) {
+  if (!hoods.has(p.neighbourhood)) errors.push(`premises.${p.id}: unknown neighbourhood`);
+  ref(locs, p.agent, `premises.${p.id}.agent`, p);
+  const sum = p.rooms.reduce((a, r) => a + r.floorSize, 0);
+  if (Math.abs(sum - p.floorSize) > 0.01) errors.push(`premises.${p.id}: rooms sum ${sum} != floorSize ${p.floorSize}`);
+}
+const kinds = new Set([...ids("premises").values()].map(p => p.kind));
+for (const b of ids("businesses").values()) for (const k of b.premisesKinds) if (!kinds.has(k)) errors.push(`businesses.${b.id}: no premises of kind ${k}`);
 for (const w of warnings) console.warn("warn:", w);
 for (const e of errors) console.error("ERROR:", e);
 console.log(`design data: ${files.length} files, ${errors.length} errors, ${warnings.length} warnings`);

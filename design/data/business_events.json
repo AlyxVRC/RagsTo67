@@ -1,0 +1,194 @@
+{
+  "_doc": "Random business events (only while a business exists). chancePerDay; choices apply effects. Effect keys: cash, reputation, awareness, demandMult+days, supplyCostMult+days, staffMorale, stock.",
+  "items": [
+    {
+      "id": "inspection",
+      "title": "Health inspection",
+      "status": "planned",
+      "chancePerDay": 0.02,
+      "onlyFor": [
+        "coffee_kiosk",
+        "street_food"
+      ],
+      "text": "An inspector arrives unannounced.",
+      "choices": [
+        {
+          "label": "Show them round",
+          "effects": {
+            "reputation": "+3 if cleanliness>=60 else -8",
+            "cash": "0 if cleanliness>=60 else -300"
+          }
+        },
+        {
+          "label": "Close for the day to deep clean",
+          "effects": {
+            "closedDays": 1,
+            "cleanliness": 100
+          }
+        }
+      ]
+    },
+    {
+      "id": "big_order",
+      "title": "Big order",
+      "status": "planned",
+      "chancePerDay": 0.03,
+      "text": "A local firm wants 40 units by tomorrow, paying 1.3x price.",
+      "choices": [
+        {
+          "label": "Accept",
+          "effects": {
+            "order": {
+              "units": 40,
+              "priceMult": 1.3,
+              "dueDays": 1,
+              "failRep": -6
+            }
+          }
+        },
+        {
+          "label": "Decline",
+          "effects": {}
+        }
+      ]
+    },
+    {
+      "id": "supplier_hike",
+      "title": "Supplier price hike",
+      "status": "planned",
+      "chancePerDay": 0.02,
+      "text": "Your supplier raises prices 20% for a month.",
+      "choices": [
+        {
+          "label": "Accept",
+          "effects": {
+            "supplyCostMult": 1.2,
+            "days": 30
+          }
+        },
+        {
+          "label": "Switch supplier",
+          "effects": {
+            "supplyCostMult": 1.05,
+            "days": 30,
+            "awareness": -3
+          }
+        }
+      ]
+    },
+    {
+      "id": "raise",
+      "title": "Raise request",
+      "status": "planned",
+      "chancePerDay": 0.015,
+      "requires": "staff",
+      "text": "A staff member asks for 10% more.",
+      "choices": [
+        {
+          "label": "Give it",
+          "effects": {
+            "wageMult": 1.1,
+            "staffMorale": 15
+          }
+        },
+        {
+          "label": "Refuse",
+          "effects": {
+            "staffMorale": -20,
+            "quitChance": 0.15
+          }
+        }
+      ]
+    },
+    {
+      "id": "rival_opens",
+      "title": "Competitor opens nearby",
+      "status": "planned",
+      "chancePerDay": 0.01,
+      "text": "A new rival in your niche opens down the street.",
+      "choices": [
+        {
+          "label": "Run a promotion (€300)",
+          "effects": {
+            "cash": -300,
+            "awareness": 15,
+            "demandMult": 0.9,
+            "days": 14
+          }
+        },
+        {
+          "label": "Hold steady",
+          "effects": {
+            "demandMult": 0.8,
+            "days": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Food blogger",
+      "status": "planned",
+      "chancePerDay": 0.015,
+      "text": "A local reviewer visits.",
+      "choices": [
+        {
+          "label": "Free meal",
+          "effects": {
+            "cash": -20,
+            "reputation": "+8 if quality>=60 else +2"
+          }
+        },
+        {
+          "label": "Treat like anyone",
+          "effects": {
+            "reputation": "+4 if quality>=70 else -4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "breakdown",
+      "title": "Equipment breakdown",
+      "status": "planned",
+      "chancePerDay": 0.012,
+      "text": "Your main machine fails.",
+      "choices": [
+        {
+          "label": "Repair now (€250)",
+          "effects": {
+            "cash": -250
+          }
+        },
+        {
+          "label": "Limp on",
+          "effects": {
+            "prepSpeedMult": 0.6,
+            "days": 7
+          }
+        }
+      ]
+    },
+    {
+      "id": "festival",
+      "title": "Street festival",
+      "status": "planned",
+      "chancePerDay": 0.01,
+      "text": "A festival this weekend.",
+      "choices": [
+        {
+          "label": "Pay for a pitch (€120)",
+          "effects": {
+            "cash": -120,
+            "demandMult": 1.8,
+            "days": 2
+          }
+        },
+        {
+          "label": "Skip",
+          "effects": {}
+        }
+      ]
+    }
+  ]
+}

@@ -120,7 +120,13 @@
         8,
         18
       ],
-      "status": "live"
+      "status": "live",
+      "services": {
+        "registerBusiness": {
+          "fee": 150,
+          "minutes": 60
+        }
+      }
     },
     {
       "id": "cinema",
@@ -456,6 +462,114 @@
         8,
         19
       ],
+      "status": "planned"
+    },
+    {
+      "id": "commercial_agent",
+      "name": "Keystone Commercial",
+      "neighbourhood": "centre",
+      "kind": "Commercial agent",
+      "companyType": "letting",
+      "description": "Shops, kiosks, workshops and offices to let.",
+      "x": 50,
+      "y": 34,
+      "open": [
+        9,
+        18
+      ],
+      "services": {
+        "premises": "all"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "wholesale_cheap",
+      "name": "BulkBarn Wholesale",
+      "neighbourhood": "industrial",
+      "kind": "Wholesaler",
+      "companyType": "wholesale",
+      "description": "Cheap supplies in bulk. Delivery in 3 days.",
+      "x": 84,
+      "y": 78,
+      "open": [
+        6,
+        16
+      ],
+      "services": {
+        "wholesale": {
+          "priceMult": 0.8,
+          "deliveryDays": 3,
+          "minOrder": 50
+        }
+      },
+      "status": "planned"
+    },
+    {
+      "id": "wholesale_fast",
+      "name": "NextDay Trade Supply",
+      "neighbourhood": "industrial",
+      "kind": "Wholesaler",
+      "companyType": "wholesale",
+      "description": "Pricier, delivered next morning.",
+      "x": 72,
+      "y": 70,
+      "open": [
+        7,
+        19
+      ],
+      "services": {
+        "wholesale": {
+          "priceMult": 1.0,
+          "deliveryDays": 1,
+          "minOrder": 10
+        }
+      },
+      "status": "planned"
+    },
+    {
+      "id": "rival_coffee",
+      "name": "Bean There",
+      "neighbourhood": "centre",
+      "kind": "Café",
+      "companyType": "rival:coffee_kiosk",
+      "description": "Established coffee rival.",
+      "x": 56,
+      "y": 41,
+      "open": [
+        7,
+        17
+      ],
+      "services": {
+        "rival": {
+          "business": "coffee_kiosk",
+          "price": 3.0,
+          "quality": 55,
+          "reputation": 60
+        }
+      },
+      "status": "planned"
+    },
+    {
+      "id": "rival_print",
+      "name": "PrintPoint",
+      "neighbourhood": "centre",
+      "kind": "Print shop",
+      "companyType": "rival:print_shop",
+      "description": "Chain print shop. Cheap, impersonal.",
+      "x": 45,
+      "y": 46,
+      "open": [
+        8,
+        19
+      ],
+      "services": {
+        "rival": {
+          "business": "print_shop",
+          "price": 12,
+          "quality": 45,
+          "reputation": 50
+        }
+      },
       "status": "planned"
     }
   ]

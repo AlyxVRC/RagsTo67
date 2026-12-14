@@ -25,3 +25,13 @@ Implement `specs/housing.md` with `homes.json` + two letting agents (`letting_bu
 
 ## T-004 · Competing shops (groceries, furniture) — open
 Activate the planned grocery and furniture stores in `locations.json`. Grocery `services.groceries` sets price/quality/illness risk per portion (store the quality of portions bought). Furniture stores sell `furniture.json` items by `tier` (`budget` store: budget+standard at ×0.75; `premium` store: standard+premium at ×1.6; standard store: standard at ×1.0). City page: filter chips by `companyType`.
+
+## T-006 · Business, part 1: start and run a shop solo — open
+Implement `specs/business.md` §1–4 and §7 for the owner alone (no staff yet): start flow (lease at `commercial_agent`, register at `civic`, fit out required equipment), hourly sim as a pure function `simulateBusinessHour(biz, ctx)` in `src/systems/business.ts` (no DOM), supplies (errand + orders from both wholesalers), daily close with ledger and satisfaction → reputation, business tasks in the priority list, rivals as static `rivalShare`. Biz tab per §9 (without staff). Flip used data to `live`. Add a headless check (in `npm run qa`) for the §10 coffee kiosk target.
+
+## T-007 · Business, part 2: staff — open
+`specs/business.md` §5: candidates, hiring/firing, per-staff priority rows in the Do tab (person chips), shifts within opening hours, wages, morale/quitting, staff cap, staff skill growth. Add the §10 street-food-with-one-hire check.
+
+## T-008 · Business events — open
+`business_events.json` as modal choices that pause time (only while a business exists). Effect strings with `if` conditions may be simplified; ask in QUESTIONS.md if unclear.
+

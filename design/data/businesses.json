@@ -1,0 +1,257 @@
+{
+  "_doc": "Business types the player (and later AI competitors) can run. demandCurve: 24 hourly weights (0 = closed/no demand), weekendMult applies Sat/Sun. baseCustomersPerHour = customers at weight 1.0, footTraffic 1.0, awareness 100, reputation 50, fair price. products: what is sold; unitCost = supplies per unit, fairPrice = price customers consider normal, prepMinutes = owner/staff minutes to make one unit (0 = resold as bought). requiredEquipment: furniture ids that must be placed in the premises to open. licence: qualification needed by the owner OR any staff member.",
+  "items": [
+    {
+      "id": "coffee_kiosk",
+      "label": "Coffee kiosk",
+      "status": "planned",
+      "premisesKinds": [
+        "kiosk",
+        "shop"
+      ],
+      "defaultHours": [
+        7,
+        15
+      ],
+      "weekendMult": 0.8,
+      "baseCustomersPerHour": 14,
+      "demandCurve": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.3,
+        1.0,
+        1.4,
+        1.1,
+        0.8,
+        0.7,
+        0.8,
+        0.7,
+        0.5,
+        0.4,
+        0.3,
+        0.2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "products": [
+        {
+          "id": "coffee",
+          "label": "Coffee",
+          "unitCost": 0.6,
+          "fairPrice": 3.2,
+          "prepMinutes": 2,
+          "shelfLifeDays": 30
+        },
+        {
+          "id": "pastry",
+          "label": "Pastry",
+          "unitCost": 0.9,
+          "fairPrice": 2.8,
+          "prepMinutes": 0,
+          "shelfLifeDays": 2
+        }
+      ],
+      "requiredEquipment": [
+        "counter",
+        "espresso_machine"
+      ],
+      "licence": "food-hygiene",
+      "skills": {
+        "serve": "customer_service",
+        "produce": "cooking"
+      },
+      "description": "Quick, cheap to start, morning rush."
+    },
+    {
+      "id": "street_food",
+      "label": "Street food stall",
+      "status": "planned",
+      "premisesKinds": [
+        "kiosk",
+        "shop"
+      ],
+      "defaultHours": [
+        11,
+        21
+      ],
+      "weekendMult": 1.4,
+      "baseCustomersPerHour": 10,
+      "demandCurve": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.2,
+        0.6,
+        1.3,
+        1.2,
+        0.6,
+        0.4,
+        0.5,
+        0.8,
+        1.2,
+        1.1,
+        0.8,
+        0.4,
+        0,
+        0
+      ],
+      "products": [
+        {
+          "id": "bowl",
+          "label": "Hot bowl",
+          "unitCost": 2.4,
+          "fairPrice": 8.5,
+          "prepMinutes": 6,
+          "shelfLifeDays": 1
+        }
+      ],
+      "requiredEquipment": [
+        "counter",
+        "stove"
+      ],
+      "licence": "food-hygiene",
+      "skills": {
+        "serve": "customer_service",
+        "produce": "cooking"
+      },
+      "description": "Lunch and dinner peaks; weekends busy. Unsold food spoils daily."
+    },
+    {
+      "id": "print_shop",
+      "label": "Copy & print shop",
+      "status": "planned",
+      "premisesKinds": [
+        "shop",
+        "office"
+      ],
+      "defaultHours": [
+        8,
+        18
+      ],
+      "weekendMult": 0.4,
+      "baseCustomersPerHour": 5,
+      "demandCurve": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.6,
+        1.0,
+        1.1,
+        1.0,
+        0.8,
+        0.9,
+        1.0,
+        1.0,
+        0.8,
+        0.5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "products": [
+        {
+          "id": "print_job",
+          "label": "Print job",
+          "unitCost": 3.0,
+          "fairPrice": 14,
+          "prepMinutes": 12,
+          "shelfLifeDays": null
+        }
+      ],
+      "requiredEquipment": [
+        "counter",
+        "printer"
+      ],
+      "licence": null,
+      "skills": {
+        "serve": "customer_service",
+        "produce": "programming"
+      },
+      "description": "Weekday business customers; jobs are made to order (no spoilage)."
+    },
+    {
+      "id": "repair_shop",
+      "label": "Repair bench",
+      "status": "planned",
+      "premisesKinds": [
+        "shop",
+        "workshop"
+      ],
+      "defaultHours": [
+        9,
+        18
+      ],
+      "weekendMult": 0.7,
+      "baseCustomersPerHour": 2.5,
+      "demandCurve": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.8,
+        1.0,
+        1.0,
+        0.9,
+        0.9,
+        1.0,
+        1.0,
+        1.0,
+        0.8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "products": [
+        {
+          "id": "repair_job",
+          "label": "Repair",
+          "unitCost": 8,
+          "fairPrice": 45,
+          "prepMinutes": 50,
+          "shelfLifeDays": null
+        }
+      ],
+      "requiredEquipment": [
+        "counter",
+        "workbench"
+      ],
+      "licence": "repair-cert",
+      "skills": {
+        "serve": "customer_service",
+        "produce": "repair"
+      },
+      "description": "Few customers, high value, skill-heavy. Backlog of jobs instead of stock."
+    }
+  ]
+}

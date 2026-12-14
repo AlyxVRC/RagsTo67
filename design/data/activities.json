@@ -384,6 +384,164 @@
           "skill": 0
         }
       ]
+    },
+    {
+      "id": "biz_serve",
+      "name": "Serve customers",
+      "category": "Business",
+      "priority": 1,
+      "selectedVariant": "normal",
+      "status": "planned",
+      "description": "Sell to waiting customers while open. Nobody serving = customers leave.",
+      "location": "premises",
+      "variants": [
+        {
+          "id": "normal",
+          "label": "Serve",
+          "minutes": 60,
+          "cost": 0,
+          "effects": {
+            "energy": -8,
+            "hunger": -6
+          },
+          "skill": 2
+        }
+      ]
+    },
+    {
+      "id": "biz_produce",
+      "name": "Prepare stock",
+      "category": "Business",
+      "priority": 2,
+      "selectedVariant": "normal",
+      "status": "planned",
+      "description": "Turn supplies into sellable units (or work the job backlog).",
+      "location": "premises",
+      "variants": [
+        {
+          "id": "normal",
+          "label": "Prepare",
+          "minutes": 60,
+          "cost": 0,
+          "effects": {
+            "energy": -10,
+            "hunger": -6
+          },
+          "skill": 2
+        }
+      ]
+    },
+    {
+      "id": "biz_restock",
+      "name": "Restock supplies",
+      "category": "Business",
+      "priority": 2,
+      "selectedVariant": "normal",
+      "status": "planned",
+      "description": "Travel to a wholesaler and buy supplies (or place an order). Errand-type task.",
+      "location": "premises",
+      "variants": [
+        {
+          "id": "normal",
+          "label": "Restock run",
+          "minutes": 45,
+          "cost": 0,
+          "effects": {
+            "energy": -5
+          },
+          "skill": 0
+        }
+      ]
+    },
+    {
+      "id": "biz_marketing",
+      "name": "Marketing",
+      "category": "Business",
+      "priority": 3,
+      "selectedVariant": "normal",
+      "status": "planned",
+      "description": "Flyers, posts, word of mouth. Raises awareness.",
+      "location": "premises",
+      "variants": [
+        {
+          "id": "normal",
+          "label": "Market",
+          "minutes": 60,
+          "cost": 25,
+          "effects": {
+            "energy": -6
+          },
+          "skill": 2
+        }
+      ]
+    },
+    {
+      "id": "biz_books",
+      "name": "Bookkeeping",
+      "category": "Business",
+      "priority": 3,
+      "selectedVariant": "normal",
+      "status": "planned",
+      "description": "Clear the admin backlog. Backlog > 10h on the 1st of the month = €200 fine.",
+      "location": "premises",
+      "variants": [
+        {
+          "id": "normal",
+          "label": "Books",
+          "minutes": 60,
+          "cost": 0,
+          "effects": {
+            "energy": -6,
+            "stimulation": 4
+          },
+          "skill": 2
+        }
+      ]
+    },
+    {
+      "id": "biz_manage",
+      "name": "Manage staff",
+      "category": "Business",
+      "priority": 3,
+      "selectedVariant": "normal",
+      "status": "planned",
+      "description": "One-to-ones, training. Raises staff morale and their skill gain.",
+      "location": "premises",
+      "variants": [
+        {
+          "id": "normal",
+          "label": "Manage",
+          "minutes": 60,
+          "cost": 0,
+          "effects": {
+            "energy": -6
+          },
+          "skill": 2
+        }
+      ]
+    },
+    {
+      "id": "biz_clean",
+      "name": "Clean premises",
+      "category": "Business",
+      "priority": 4,
+      "selectedVariant": "normal",
+      "status": "planned",
+      "description": "Keeps the cleanliness score up (satisfaction factor).",
+      "location": "premises",
+      "variants": [
+        {
+          "id": "normal",
+          "label": "Clean",
+          "minutes": 30,
+          "cost": 0,
+          "effects": {
+            "energy": -5,
+            "hygiene": -4
+          },
+          "skill": 0
+        }
+      ]
     }
   ]
 }

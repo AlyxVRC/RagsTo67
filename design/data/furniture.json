@@ -372,7 +372,8 @@
       "rooms": [
         "workspace",
         "meeting",
-        "kitchen"
+        "kitchen",
+        "backroom"
       ],
       "description": "Keeps the team going.",
       "buff": "Staff morale up.",
@@ -380,6 +381,211 @@
         {
           "business": "staffMorale",
           "add": 5
+        }
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "counter",
+      "name": "Service counter",
+      "area": 3,
+      "price": 600,
+      "tier": "standard",
+      "decor": 0,
+      "rooms": [
+        "shopfloor"
+      ],
+      "description": "Where customers are served.",
+      "buff": "+1 serving point (max simultaneous customers served).",
+      "effects": [
+        {
+          "business": "servePoints",
+          "add": 1
+        }
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "till",
+      "name": "Card terminal & till",
+      "area": 0.5,
+      "price": 250,
+      "tier": "standard",
+      "decor": 0,
+      "rooms": [
+        "shopfloor"
+      ],
+      "description": "Faster checkout.",
+      "buff": "Serving speed +20%.",
+      "effects": [
+        {
+          "business": "serveSpeed",
+          "mult": 1.2
+        }
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "espresso_machine",
+      "name": "Espresso machine",
+      "area": 1,
+      "price": 1800,
+      "tier": "standard",
+      "decor": 0,
+      "rooms": [
+        "shopfloor",
+        "backroom"
+      ],
+      "description": "Required for coffee.",
+      "buff": "Coffee prep -30%.",
+      "effects": [
+        {
+          "business": "prepSpeed",
+          "product": "coffee",
+          "mult": 1.3
+        }
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "stove",
+      "name": "Commercial stove",
+      "area": 3,
+      "price": 2200,
+      "tier": "standard",
+      "decor": 0,
+      "rooms": [
+        "backroom",
+        "shopfloor"
+      ],
+      "description": "Required for hot food.",
+      "buff": "Enables cooking.",
+      "effects": [
+        {
+          "business": "enablesProduction"
+        }
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "printer",
+      "name": "Production printer",
+      "area": 3,
+      "price": 3500,
+      "tier": "standard",
+      "decor": 0,
+      "rooms": [
+        "backroom",
+        "shopfloor"
+      ],
+      "description": "Required for print jobs.",
+      "buff": "Enables print jobs.",
+      "effects": [
+        {
+          "business": "enablesProduction"
+        }
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "workbench",
+      "name": "Repair workbench",
+      "area": 4,
+      "price": 900,
+      "tier": "standard",
+      "decor": 0,
+      "rooms": [
+        "backroom"
+      ],
+      "description": "Required for repairs.",
+      "buff": "Enables repairs; +1 parallel job.",
+      "effects": [
+        {
+          "business": "enablesProduction"
+        },
+        {
+          "business": "parallelJobs",
+          "add": 1
+        }
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "stock_shelf",
+      "name": "Stock shelving",
+      "area": 2,
+      "price": 300,
+      "tier": "standard",
+      "decor": 0,
+      "rooms": [
+        "backroom"
+      ],
+      "description": "Storage for supplies and goods.",
+      "buff": "+60 stock units capacity.",
+      "effects": [
+        {
+          "business": "stockCapacity",
+          "add": 60
+        }
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "display_case",
+      "name": "Display case",
+      "area": 2,
+      "price": 700,
+      "tier": "standard",
+      "decor": 0,
+      "rooms": [
+        "shopfloor"
+      ],
+      "description": "Shows off the goods.",
+      "buff": "Demand +8%, decor +2.",
+      "effects": [
+        {
+          "business": "demandMult",
+          "mult": 1.08
+        }
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "seating",
+      "name": "Customer seating",
+      "area": 4,
+      "price": 500,
+      "tier": "standard",
+      "decor": 0,
+      "rooms": [
+        "shopfloor"
+      ],
+      "description": "A few chairs and a table.",
+      "buff": "Satisfaction +5 (comfort).",
+      "effects": [
+        {
+          "business": "satisfaction",
+          "add": 5
+        }
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "fridge_display",
+      "name": "Chilled display",
+      "area": 2,
+      "price": 1200,
+      "tier": "standard",
+      "decor": 0,
+      "rooms": [
+        "shopfloor"
+      ],
+      "description": "Keeps food fresh.",
+      "buff": "Spoilage halved.",
+      "effects": [
+        {
+          "business": "spoilageMult",
+          "mult": 0.5
         }
       ],
       "status": "planned"
