@@ -355,3 +355,28 @@
 .furniture-buy-options button:disabled,.property-listings button:disabled{opacity:.45}
 .property-interior>button{margin:5px 5px 0 0;background:#7659d8;border:0}
 @media(max-width:620px){.furniture-shop-list article{display:block}.furniture-buy-options{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:7px}.property-listings article{align-items:flex-start;flex-direction:column}.property-listings button{width:100%}}
+
+.city-map-panel{overflow:hidden}
+.city-map{position:relative;width:100%;height:clamp(280px,76vw,440px);background:#050608;border:1px solid #3c4656;border-radius:10px;overflow:hidden;margin-top:8px}
+.city-map:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:24px 24px;pointer-events:none}
+.city-map-roads{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.city-map-roads polyline{fill:none;stroke:#f2f4f8;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;opacity:.88}
+.city-map-node{position:absolute;z-index:2;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;padding:3px 4px;background:transparent;border:0;color:#e8edf5;font-size:9px;white-space:nowrap;text-shadow:0 1px 3px #000;cursor:pointer}
+.city-map-node i{display:block;width:11px;height:11px;border:2px solid #f4f6fa;background:#080a0e;border-radius:50%;box-shadow:0 0 0 3px #050608}
+.city-map-node.is-here i{width:15px;height:15px;background:#fff;border:3px solid #050608;outline:2px solid #fff}
+.city-map-node.is-selected:not(.is-here) i{background:#fff;box-shadow:0 0 0 4px #ffffff38}
+.city-map-node span{max-width:92px;overflow:hidden;text-overflow:ellipsis}
+.city-map-legend{display:flex;flex-wrap:wrap;gap:8px 14px;padding:8px 2px 0;color:#aab5c7;font-size:9px}
+.city-location-popup{margin-top:9px}
+.city-popup-heading{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.city-popup-heading small{font-size:8px;letter-spacing:.1em;color:#9eabc0}
+.city-popup-heading h2{font-size:16px;margin:3px 0}
+.city-popup-heading p,.city-popup-actions p{font-size:10px;color:#aab5c7;margin:4px 0}
+.city-popup-travel,.city-popup-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+.city-popup-travel span{font-size:10px;color:#aab5c7;margin-right:auto}
+.city-popup-travel button,.city-popup-actions button{font-size:9px;padding:7px 9px;border:1px solid #46536a;border-radius:7px;background:#252f40;color:#edf0f7}
+.city-popup-actions{padding-top:8px;border-top:1px solid #30394a}
+.city-popup-actions p{flex-basis:100%}
+.city-popup-actions button:disabled,.city-popup-travel button:disabled{opacity:.45}
+.city-location-popup .property-interior{margin-top:8px}
+@media(max-width:480px){.city-map{height:320px}.city-map-node{font-size:8px}.city-map-node span{max-width:76px}.city-map-legend{font-size:8px}}
