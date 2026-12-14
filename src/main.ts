@@ -13,7 +13,7 @@ type Course = { id: string; title: string; totalHours: number; monthlyHours: num
 type Enrolment = { courseId: string; progressMinutes: number; monthHours: number; period: number };
 type ActivityStats = Record<string, { totalMinutes: number; sessions: number }>;
 type CityMapData = { seed: number; positions: Record<string,{x:number;y:number}>; roads: [string,string][]; bends: Record<string,number> };
-type CityState = { homeNeighbourhood: string; locationId: string; selectedLocationId?: string; map: CityMapData };
+type CityState = { homeNeighbourhood: string; locationId: string; selectedLocationId?: string; map: CityMapData; travel?: { target: string; remaining: number; total: number } };
 type CityLocation = { id: string; name: string; neighbourhood: string; kind: string; description: string; x: number; y: number };
 type PropertyRoom = { id: string; name: string; floorSize: number; furniture: string[] };
 type Property = { id: string; name: string; kind: "home" | "office"; floorSize: number; owned: boolean; furniture: string[]; rooms: PropertyRoom[] };
@@ -107,8 +107,8 @@ function autoTravelTo(target:string):number {
  if(target===game.city.locationId)return 0;
  const distance=cityRouteDistance(game.city.locationId,target,game.city.homeNeighbourhood,game.city.map);
  const minutes=Math.max(3,Math.round(4+distance*7));
- game.city.locationId=target; game.city.selectedLocationId=target;
- addLog(`Automatically travelled to ${cityLocations.find(x=>x.id===target)?.name??target} (${minutes} min walk).`);
+ game.city.travel={target,remaining:minutes,total:minutes};
+ addLog(`Started walking to ${cityLocations.find(x=>x.id===target)?.name??target} (${minutes} min).`);
  return minutes;
 }
 function chooseAction() {
@@ -175,17 +175,19 @@ function simulate(minutes: number) {
   let remaining = minutes;
   let guard = 0;
   while (remaining > 0.0001 && guard++ < 100) {
+    if (!game.active && game.city.travel) {
+      const trip=game.city.travel;
+      const slice=Math.min(remaining,trip.remaining);
+      tickNeeds(slice); advanceClock(slice); trip.remaining-=slice; remaining-=slice;
+      if(trip.remaining<=0.0001){game.city.locationId=trip.target;game.city.selectedLocationId=trip.target;game.city.travel=undefined;addLog(`Arrived at ${cityLocations.find(x=>x.id===trip.target)?.name??trip.target}.`);}
+      if(remaining<=0.0001)break;
+      continue;
+    }
     if (!game.active) {
       const next = chooseAction();
       if (next) {
         const target=activityTargetLocation(next);
-        if(target && target!==game.city.locationId) {
-          const travel=autoTravelTo(target);
-          const elapsed=Math.min(remaining,travel);
-          tickNeeds(elapsed); advanceClock(elapsed); remaining-=elapsed;
-          if(elapsed<travel) break;
-          if(remaining<=0.0001) break;
-        }
+        if(target && target!==game.city.locationId) { autoTravelTo(target); continue; }
         startActivity(next, true);
       } else {
         tickNeeds(remaining); advanceClock(remaining); remaining = 0;
