@@ -48,7 +48,7 @@ npm run preview
 - [x] Location popup with travel and local actions that remains open after actions.
 - [x] Coordinate-based locations and distance-scaled travel.
 - [x] Property ownership, floor area and furnishing.
-- [ ] Replace hand-authored coordinates and road links with a reusable city layout data model and route graph.
+- [x] Store location coordinates and road links in a reusable city layout model; estimate travel over the shortest connected road route.
 - [ ] Room-by-room interiors, property variety, rent and recurring bills.
 
 ### Phase 3 — Business ownership and operations
