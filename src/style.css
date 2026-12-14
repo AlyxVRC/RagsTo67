@@ -340,3 +340,18 @@
 @media(max-width:370px){.city-current-service{align-items:stretch;flex-direction:column}.city-current-service button{width:100%}}
 
 .city-market-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.city-market-actions button{width:100%;padding:7px 5px;font-size:9px}
+
+.property-interior,.furniture-shop,.property-listings{margin-top:9px}
+.property-floor{height:7px;background:#30394a;border-radius:20px;overflow:hidden;margin:8px 0 4px}
+.property-floor i{display:block;height:100%;background:#61c99a;border-radius:20px}
+.furniture-list,.furniture-shop-list{display:grid;gap:6px}
+.furniture-list>div,.furniture-shop-list article,.property-listings article{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;background:#1a2331;border:1px solid #2c394d;border-radius:8px}
+.furniture-list strong,.furniture-list small,.furniture-shop-list strong,.furniture-shop-list small{display:block}
+.furniture-list small,.furniture-shop-list small{font-size:9px;color:#aab5c7;margin-top:3px}
+.furniture-shop-list article{align-items:flex-start}
+.furniture-shop-list article p{font-size:9px;color:#aab5c7;margin:4px 0}
+.furniture-buy-options{display:grid;gap:4px;min-width:120px}
+.furniture-buy-options button,.property-interior>button,.property-listings button{padding:7px 8px;font-size:9px;border:1px solid #46536a;border-radius:7px;background:#252f40;color:#edf0f7}
+.furniture-buy-options button:disabled,.property-listings button:disabled{opacity:.45}
+.property-interior>button{margin:5px 5px 0 0;background:#7659d8;border:0}
+@media(max-width:620px){.furniture-shop-list article{display:block}.furniture-buy-options{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:7px}.property-listings article{align-items:flex-start;flex-direction:column}.property-listings button{width:100%}}
