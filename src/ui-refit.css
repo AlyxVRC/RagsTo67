@@ -64,3 +64,37 @@ body{background:var(--bg);color:var(--text);overflow-x:hidden}
 .city-filter-chips button{flex:0 0 auto;min-height:38px;padding:0 11px;border-radius:18px;font-size:10px;text-transform:capitalize}
 .city-filter-chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#16181f;font-weight:750}
 @media(max-width:390px){.city-mode .city-map{height:42dvh;min-height:250px}.city-mode .city-location-popup{max-height:45dvh}}
+
+/* T-005: compact Open Late reference header and Do status block */
+.refit-top{gap:3px;padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:5px}
+.refit-identity-row{min-height:26px}
+.refit-identity-row .refit-identity svg{width:26px;height:26px}
+.refit-identity-row .refit-brand{font-size:15px}
+.refit-home-line{display:flex;align-items:baseline;gap:7px;min-width:0;color:var(--dim);font-size:10px;line-height:16px}
+.refit-home-line>span{font-size:8px;font-weight:800;letter-spacing:.1em}
+.refit-home-line strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font-size:10px}
+.refit-home-line small{flex:0 0 auto;font-size:9px;color:var(--dim)}
+.refit-time-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;color:var(--dim);font-size:10px;font-variant-numeric:tabular-nums}
+.refit-time-row>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.refit-time-row b{color:var(--text)}
+.refit-time-row .refit-controls button{min-height:32px}
+.refit-time-row .refit-controls select{min-height:32px}
+#status.status-strip{display:grid;grid-template-columns:1fr;gap:7px;padding-top:7px}
+#status .status-activity{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;min-width:0;padding:7px 9px;background:var(--panel);border:1px solid var(--line);border-radius:9px}
+#status .status-activity small{grid-column:1/-1;color:var(--dim);font-size:8px;font-weight:800;letter-spacing:.1em}
+#status .status-activity strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+#status .status-activity>span{font-size:10px;color:var(--dim);text-align:right}
+#status .status-activity .activity-progress{grid-column:1/-1;height:4px;margin:2px 0 0;background:#11131a;border-radius:4px;overflow:hidden}
+#status .status-activity .activity-progress i{display:block;height:100%;background:var(--accent)}
+#status .needs{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 9px}
+#panel .routine-row .priority{min-width:44px;width:44px;height:44px;min-height:44px}
+#panel .routine-row .routine-do{min-height:44px}
+@media(max-width:390px){
+ .refit-top{padding-left:8px;padding-right:8px}
+ .refit-time-row{font-size:9px}
+ .refit-home-line{gap:5px}
+ #status.status-strip{padding-left:8px;padding-right:8px}
+ #status .needs{gap:4px 7px}
+ #status .need{font-size:10px}
+ #tabs button{min-height:52px;height:52px;font-size:10px}
+}
