@@ -23,10 +23,10 @@ type Game = { properties: Property[]; groceries: number; city: CityState; activi
 function generateCityMap(seed=Math.floor(Math.random()*2147483646)+1):CityMapData {
  let state=seed>>>0; const rand=()=>{state=(state*1664525+1013904223)>>>0;return state/4294967296;};
  const districts:Record<string,{x:number;y:number}>={centre:{x:52,y:43},residential:{x:31,y:61},suburbs:{x:22,y:22},industrial:{x:79,y:73}};
- const groups:Record<string,string[]>={centre:["market","civic","cinema","furniture"],residential:["home","deli"],suburbs:["park","college"],industrial:["logistics","office"]};
+ const groups:Record<string,string[]>={centre:["market","civic","cinema","furniture","cafe","restaurant"],residential:["home","deli"],suburbs:["park","college","gym"],industrial:["logistics","office","nightlife","arcade"]};
  const positions:Record<string,{x:number;y:number}>={};
  for(const [district,ids] of Object.entries(groups)){const hub=districts[district];ids.forEach((id,index)=>{const angle=(index/ids.length)*Math.PI*2+rand()*.45;const radius=4+rand()*9;positions[id]={x:Math.max(7,Math.min(93,hub.x+Math.cos(angle)*radius)),y:Math.max(7,Math.min(93,hub.y+Math.sin(angle)*radius))};});}
- const roads:[string,string][]=[["market","civic"],["civic","cinema"],["market","furniture"],["home","deli"],["park","college"],["logistics","office"],["home","market"],["market","park"],["civic","college"],["furniture","logistics"],["deli","logistics"]];
+ const roads:[string,string][]=[["market","civic"],["civic","cinema"],["market","furniture"],["home","deli"],["park","college"],["logistics","office"],["home","market"],["market","park"],["civic","college"],["furniture","logistics"],["deli","logistics"],["cafe","restaurant"],["restaurant","cinema"],["gym","park"],["nightlife","arcade"],["arcade","cinema"],["gym","college"]];
  const bends:Record<string,number>={}; roads.forEach(([a,b])=>{bends[a+":"+b]=rand()>.5?1:0;});
  return {seed,positions,roads,bends};
 }
@@ -284,7 +284,12 @@ const cityLocations: CityLocation[] = [
  { id: "logistics", name: "North Logistics", neighbourhood: "industrial", kind: "Workplace", description: "Warehousing and distribution.", x: 82, y: 72 },
  { id: "college", name: "Community College", neighbourhood: "suburbs", kind: "Education", description: "Classes, courses and study spaces.", x: 69, y: 15 },
  { id: "furniture", name: "Home & Office Furnishings", neighbourhood: "centre", kind: "Furniture store", description: "Furniture for apartments, houses and offices.", x: 64, y: 47 },
- { id: "office", name: "Your Office", neighbourhood: "industrial", kind: "Property", description: "Your own business premises and workspace.", x: 89, y: 83 }
+ { id: "office", name: "Your Office", neighbourhood: "industrial", kind: "Property", description: "Your own business premises and workspace.", x: 89, y: 83 },
+ { id: "cafe", name: "Corner Café", neighbourhood: "centre", kind: "Food & drink", description: "Coffee, snacks and a place to sit awhile.", x: 58, y: 36 },
+ { id: "restaurant", name: "The Lantern Restaurant", neighbourhood: "centre", kind: "Dining", description: "Sit-down meals and an evening out.", x: 62, y: 50 },
+ { id: "gym", name: "City Fitness Club", neighbourhood: "suburbs", kind: "Fitness", description: "Train, shower and build fitness.", x: 16, y: 29 },
+ { id: "nightlife", name: "The Night Owl", neighbourhood: "industrial", kind: "Nightlife", description: "Meet people and enjoy a late night.", x: 86, y: 63 },
+ { id: "arcade", name: "Pixel Arcade", neighbourhood: "industrial", kind: "Entertainment", description: "Games, friendly competition and fun.", x: 70, y: 83 }
 ];
 function cityRouteDistance(fromId:string,toId:string,homeNeighbourhood:string,map=game.city.map):number {
  const point=(id:string)=>map.positions[id]??cityLocations.find(p=>p.id===id);
@@ -330,12 +335,18 @@ function educationView() {
 function cityService(id: string) {
  const services: Record<string,{label:string;minutes:number;cost:number;description:string}> = {
   deli:{label:"Buy and eat a meal",minutes:30,cost:12,description:"A fresh meal from the deli."},
+  cafe:{label:"Coffee and a snack",minutes:35,cost:8,description:"Take a break with coffee and something small."},
+  restaurant:{label:"Eat out",minutes:75,cost:28,description:"A proper sit-down meal and evening out."},
   cinema:{label:"Watch a film",minutes:120,cost:18,description:"A cinema visit and a proper break."},
   park:{label:"Take a park walk",minutes:30,cost:0,description:"A little exercise and fresh air."},
+  gym:{label:"Gym session",minutes:60,cost:10,description:"A full workout at the fitness club."},
+  nightlife:{label:"Socialise for the evening",minutes:120,cost:22,description:"Meet people, socialise and enjoy the evening."},
+  arcade:{label:"Play arcade games",minutes:60,cost:14,description:"A fun break with games and friendly competition."},
   college:{label:"Study in the library",minutes:60,cost:0,description:"A focused study session away from home."}
  };
  return services[id];
 }
+
 function propertyForLocation(locationId: string) {
  return game.properties.find(p => locationId==="home" ? p.kind==="home" : p.id===locationId);
 }
@@ -473,7 +484,12 @@ function render() {
     if(game.running || game.active || b.dataset.cityService!==game.city.locationId) return;
     const id=b.dataset.cityService!; const service=cityService(id); if(!service || game.cash<service.cost) return;
     game.cash-=service.cost; tickNeeds(service.minutes); advanceClock(service.minutes);
-    if(id==="deli" && "hunger" in game.needs) game.needs.hunger=clamp(game.needs.hunger+30);
+    if((id==="deli"||id==="restaurant") && "hunger" in game.needs) game.needs.hunger=clamp(game.needs.hunger+(id==="restaurant"?42:30));
+    if(id==="cafe"){if("energy" in game.needs)game.needs.energy=clamp(game.needs.energy+8);if("mood" in game.needs)game.needs.mood=clamp(game.needs.mood+7);}
+    if(id==="restaurant"){if("mood" in game.needs)game.needs.mood=clamp(game.needs.mood+14);if("comfort" in game.needs)game.needs.comfort=clamp(game.needs.comfort+16);}
+    if(id==="gym"){gainSkill("fitness",3);if("mood" in game.needs)game.needs.mood=clamp(game.needs.mood+8);}
+    if(id==="nightlife"||id==="arcade"){if("mood" in game.needs)game.needs.mood=clamp(game.needs.mood+20);if("comfort" in game.needs)game.needs.comfort=clamp(game.needs.comfort+12);if("stimulation" in game.needs)game.needs.stimulation=clamp(game.needs.stimulation+18);}
+
     if(id==="cinema"){ if("mood" in game.needs) game.needs.mood=clamp(game.needs.mood+25); if("comfort" in game.needs) game.needs.comfort=clamp(game.needs.comfort+16); }
     if(id==="park"){ if("mood" in game.needs) game.needs.mood=clamp(game.needs.mood+12); if("comfort" in game.needs) game.needs.comfort=clamp(game.needs.comfort+8); gainSkill("fitness",1); }
     if(id==="college"){ if("stimulation" in game.needs) game.needs.stimulation=clamp(game.needs.stimulation+15); if("routine" in game.needs) game.needs.routine=clamp(game.needs.routine+4); gainSkill("discipline",1); gainSkill("business",2); }
