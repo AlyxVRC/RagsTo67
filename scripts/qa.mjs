@@ -124,3 +124,7 @@ assert.match(source, /data-build-close/, "Build sheet has close controls");
 assert.match(source, /data-build-property/, "Build sheet can switch properties");
 assert.match(source, /data-open-build/, "City and Money property views open Build");
 assert.match(refitStyles, /\.build-sheet\{position:fixed/, "Build sheet is full-height and fixed");
+
+assert.match(source, /function pauseForSheet\(/, "opening a sheet soft-pauses simulation");
+assert.match(source, /function resumeAfterSheet\(/, "closing a sheet restores its prior running state");
+assert.match(source, /sheetAutoPaused=false;\s*game\.running = true/, "manual Play overrides the automatic sheet pause");
