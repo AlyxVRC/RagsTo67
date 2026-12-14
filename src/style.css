@@ -380,3 +380,12 @@
 .city-popup-actions button:disabled,.city-popup-travel button:disabled{opacity:.45}
 .city-location-popup .property-interior{margin-top:8px}
 @media(max-width:480px){.city-map{height:320px}.city-map-node{font-size:8px}.city-map-node span{max-width:76px}.city-map-legend{font-size:8px}}
+
+.property-rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}
+.property-room{min-width:0;padding:8px;border:1px solid #354154;border-radius:8px;background:#111722}
+.property-room-heading{display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:10px}
+.property-room-heading small{font-size:9px;color:#aab5c7;white-space:nowrap}
+.property-room .property-floor{margin:6px 0}
+.property-room .furniture-list{gap:4px}
+.property-room .furniture-list>div{padding:4px 0;border-top:1px solid #293345}
+@media(max-width:420px){.property-rooms{grid-template-columns:1fr}}
